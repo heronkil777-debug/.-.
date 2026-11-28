@@ -1,4 +1,5 @@
 import { PROVAS_DEMO } from "./demo";
+import { slug } from "./agregados";
 import type { Prova } from "./types";
 
 const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -69,6 +70,26 @@ export async function buscarProvas(metodo?: string): Promise<Resultado> {
       ? { provas: demo(metodo), origem: "demo", erro }
       : { provas: [], origem: "erro", erro };
   }
+}
+
+/**
+ * O arquivo inteiro, para as páginas de análise (ranking, produtores, diário,
+ * plano, comparação). Nenhuma delas pede "tudo menos a atual" ao banco: uma
+ * consulta só serve todas, porque o caderno é pequeno por natureza.
+ */
+export async function buscarArquivo(): Promise<Resultado> {
+  return buscarProvas();
+}
+
+export async function buscarProdutor(slugAlvo: string): Promise<{
+  provas: Prova[];
+  origem: Origem;
+}> {
+  const { provas, origem } = await buscarProvas();
+  return {
+    provas: provas.filter((p) => slug(p.produtor) === slugAlvo),
+    origem,
+  };
 }
 
 export async function buscarProva(id: string): Promise<Prova | null> {
