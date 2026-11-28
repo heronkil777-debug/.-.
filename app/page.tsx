@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FichaProva } from "@/components/ficha-prova";
-import { buscarProvas, configurado } from "@/lib/supabase";
+import { buscarProvas } from "@/lib/supabase";
 import { formatarNota, METODOS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -12,16 +12,7 @@ type Props = {
 export default async function Home({ searchParams }: Props) {
   const { metodo } = await searchParams;
 
-  let provas = [] as Awaited<ReturnType<typeof buscarProvas>>;
-  let erro: string | null = null;
-
-  if (configurado) {
-    try {
-      provas = await buscarProvas(metodo);
-    } catch (e) {
-      erro = e instanceof Error ? e.message : String(e);
-    }
-  }
+  const { provas, origem, erro } = await buscarProvas(metodo);
 
   const melhor = provas.reduce(
     (acc, p) => (acc === null || p.total > acc.total ? p : acc),
@@ -80,16 +71,26 @@ export default async function Home({ searchParams }: Props) {
           ))}
         </ul>
 
-        {!configurado && (
+        {origem === "erro" && (
           <p className="vazio">
             Supabase não configurado. Copie <code>.env.example</code> para{" "}
             <code>.env.local</code> e preencha as duas variáveis.
           </p>
         )}
 
-        {erro && <p className="aviso">Não consegui ler o banco: {erro}</p>}
+        {origem === "demo" && (
+          <p className="aviso">
+            Modo demonstração — o banco não respondeu, então estas 11 fichas vêm
+            do espelho local do seed. Nada aqui é leitura real do Supabase.
+            {erro ? ` (${erro.slice(0, 120)})` : ""}
+          </p>
+        )}
 
-        {configurado && !erro && provas.length === 0 && (
+        {origem === "erro" && (
+          <p className="aviso">Não consegui ler o banco: {erro}</p>
+        )}
+
+        {origem !== "erro" && provas.length === 0 && (
           <p className="vazio">
             Nenhuma prova encontrada{metodo ? ` no método ${metodo}` : ""}.{" "}
             <Link href="/" style={{ color: "var(--clay)" }}>

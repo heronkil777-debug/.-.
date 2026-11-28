@@ -1,5 +1,6 @@
 -- ============================================================
 -- MESA — dados de demonstração
+-- Aplicar DEPOIS de 0001_schema.sql.
 -- Produtores e lotes são fictícios; regiões, variedades e processos são reais.
 -- As notas são inventadas com critério (88+ só para lotes de fermentação/geisha).
 -- ============================================================
@@ -36,7 +37,7 @@ select l.id, v.data::date, v.provador, v.metodo, v.dose_g, v.agua_ml, v.temp_c, 
 from (values
   ('Reserva do Vale',  '2026-10-20', 'casa',   'v60',            15.0, 240.0, 93.0, 165, 'media fina',   9.0, 8.6, 8.2, 9.2, 8.8, 'Doçura abre antes da acidez; final longo.'),
   ('Reserva do Vale',  '2026-10-24', 'casa',   'espresso',       18.0,  40.0, 92.0,  28, 'fina',         8.6, 8.9, 9.0, 8.4, 8.2, 'Bomba em 28s; acidez de tangerina domina.'),
-  ('Bourbon Amarelo',  '2026-10-18', 'casa',   'aeropress',      16.0, 220.0, 88.0, 120, 'media fina',   8.2, 7.6, 8.0, 8.4, 7.8, 'Caramelo claro, corpo cremoso.'),
+  ('Lote da Nascente', '2026-10-18', 'casa',   'aeropress',      16.0, 220.0, 88.0, 120, 'media fina',   8.2, 7.6, 8.0, 8.4, 7.8, 'Caramelo claro, corpo cremoso.'),
   ('Cerrado Clássico', '2026-10-15', 'casa',   'prensa francesa',20.0, 300.0, 94.0, 240, 'grossa',       7.8, 6.9, 8.6, 8.0, 7.6, 'Seguro e redondo; pouca acidez.'),
   ('Meia-Lua Honey',   '2026-10-22', 'casa',   'v60',            15.0, 250.0, 92.0, 180, 'media',        8.4, 8.0, 7.8, 8.6, 8.2, 'Mel evidente, damasco ao esfriar.'),
   ('Caparaó Geisha',   '2026-10-25', 'casa',   'v60',            14.0, 250.0, 94.0, 195, 'media fina',   9.4, 9.0, 7.4, 9.2, 9.0, 'Jasmim no aroma; pêssego do início ao fim.'),

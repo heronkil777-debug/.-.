@@ -43,8 +43,10 @@ create table if not exists public.provas (
                 'v60','aeropress','espresso','prensa francesa','moka','sifao','cold brew')),
   dose_g      numeric(5,1) check (dose_g > 0),
   agua_ml     numeric(6,1) check (agua_ml > 0),
-  temp_c      numeric(5,1) check (temp_c between 60 and 100),
-  tempo_s     integer check (tempo_s between 0 and 3600),
+  -- 0–100 °C: métodos quentes ficam em 60–100, cold brew em 4–25.
+  temp_c      numeric(5,1) check (temp_c between 0 and 100),
+  -- até 48 h: cold brew passa fácil de 12 h (3600 s era curto demais).
+  tempo_s     integer check (tempo_s between 0 and 172800),
   moagem      text check (moagem in ('fina','media fina','media','media grossa','grossa')),
   ratio       numeric(6,2) generated always as (agua_ml / nullif(dose_g, 0)) stored,
 

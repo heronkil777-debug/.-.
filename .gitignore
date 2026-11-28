@@ -9,3 +9,6 @@ build/
 !.env.example
 .DS_Store
 *.log
+
+*.tsbuildinfo
+next-env.d.ts
