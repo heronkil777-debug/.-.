@@ -36,10 +36,12 @@ PADRAO = {
     # nomes de processo que nunca são candidatos a fechar. O TAMPA vivo também
     # é protegido por heurística (ver _e_o_proprio_tampa), porque ele aparece
     # como "python3" — e bloquear todo "python3" esconderia o que o usuário roda.
+    # só quem derruba a sessão inteira se cair. Gerenciador de arquivos,
+    # portal, sshd e afins o usuário pode querer fechar: não entram aqui.
     "protegidos": [
         "systemd", "dbus-daemon", "Xorg", "Xwayland", "kwin_wayland",
-        "gnome-shell", "plasmashell", "pipewire", "wireplumber", "xdg-desktop-portal",
-        "xdg-desktop-por", "sshd", "tampa",
+        "kwin_x11", "gnome-shell", "plasmashell", "pipewire", "wireplumber",
+        "tampa",
     ],
 }
 
@@ -148,7 +150,12 @@ class AmostradorCPU:
         return 0.0 if dt <= 0 else max(0.0, min(1.0, (dt - di) / dt))
 
     def processo(self, pid: int, chave: str) -> float:
-        """CPU% do processo desde a última chamada (pode passar de 100% em vários núcleos)."""
+        """CPU% do processo na janela desde a última leitura.
+
+        Devolve 0 na primeira vez que vê o processo: sem duas amostras não há
+        como saber, e chutar 1000% (o que o código antigo fazia) enche a tela
+        de mentira.
+        """
         stat = _ler(f"/proc/{pid}/stat")
         if not stat:
             return 0.0
@@ -159,17 +166,41 @@ class AmostradorCPU:
             utime, stime = int(campos[11]), int(campos[12])
         except (IndexError, ValueError):
             return 0.0
-        agora = utime + stime
-        antes = self._anterior.get(chave, (agora, 0))[0]
-        self._anterior[chave] = (agora, 0)
-        seg = max(1e-3, time.monotonic() - self._t) if self._t else 1e-3
-        return max(0.0, (agora - antes) / (os.sysconf("SC_CLK_TCK") * seg) * 100.0)
+        tiques = utime + stime
+        agora_mono = time.monotonic()
+        antes = self._anterior.get(chave)
+        self._anterior[chave] = (tiques, agora_mono)
+        if antes is None:
+            return 0.0
+        delta_tiques = max(0, tiques - antes[0])
+        delta_seg = max(1e-3, agora_mono - antes[1])
+        hertz = os.sysconf("SC_CLK_TCK")
+        return delta_tiques / (hertz * delta_seg) * 100.0
 
     def marcar(self) -> None:
         self._t = time.monotonic()
+        # nada de limpar _anterior aqui: as chaves já carregam o instante de
+        # início do processo, então pid reciclado não confunde a conta — e
+        # limpar a cada varredura zerava todas as diferenças
+
+    def aquecer(self, procs: "list[Processo]") -> None:
+        """Registra a primeira amostra de todo mundo e espera o intervalo pedido.
+
+        Serve para o `--uma-vez` (e o painel ao abrir) mostrar CPU real em vez
+        de zeros. Nunca passa de 1 s: o painel não pode parecer travado.
+        """
+        for p in procs:
+            self.processo(p.pid, _chave_cpu(p))
+        time.sleep(0.4)
 
 
 _SMP = AmostradorCPU()
+
+
+def _chave_cpu(p: Processo) -> str:
+    """Identidade do processo para o histórico de CPU (pid + instante de início),
+    para um pid reciclado não herdar a contagem do processo anterior."""
+    return f"{p.pid}:{int(round(p.inicio * os.sysconf('SC_CLK_TCK')))}"
 
 
 def medir_pressao() -> Pressao:
@@ -281,8 +312,53 @@ def _navegador_do_nome(nome: str) -> str:
 
 
 def _e_o_proprio_tampa(p: Processo) -> bool:
-    """O TAMPA roda como `python3 -m tampa`; não pode se matar."""
-    return "tampa" in p.cmdline or p.pid == os.getpid() or p.pid == os.getppid()
+    """O TAMPA roda como `python3 -m tampa`; não pode se matar.
+
+    Também protege o shell que o lançou (e o `sh -c` do .desktop): são a
+    árvore do próprio TAMPA, não um app esquecido do usuário.
+    """
+    if "tampa" in p.cmdline or p.pid in (os.getpid(), os.getppid()):
+        return True
+    try:
+        stat = _ler(f"/proc/{p.pid}/stat")
+        if stat:
+            campos = stat[stat.rfind(")") + 2:].split()
+            return int(campos[1]) == os.getpid()      # filho direto do TAMPA
+    except (OSError, IndexError, ValueError):
+        pass
+    return False
+
+
+def _o_que_e(p: Processo) -> str:
+    """Uma linha que explica o processo, mesmo sem janela.
+
+    "python3" e "node" sozinhos não dizem nada: o que interessa é o script, o
+    módulo ou o caminho que está rodando.
+    """
+    partes = (p.cmdline or "").split()
+    if not partes:
+        return p.nome
+    if len(partes) >= 3 and partes[1] == "-m":
+        return f"{os.path.basename(partes[0])} -m {partes[2]}"
+    interessantes = [x for x in partes[1:] if not x.startswith("-")]
+    if not interessantes:
+        return p.nome
+    primeiro = interessantes[0]
+    if primeiro.startswith("/"):
+        return os.path.basename(primeiro)
+    return _varrer(partes[1:])
+
+
+def _varrer(partes: list[str]) -> str:
+    """Junta os primeiros argumentos que dizem algo, sem encher a coluna."""
+    saida: list[str] = []
+    for pedaco in partes[:4]:
+        if pedaco.startswith("-"):
+            continue
+        saida.append(pedaco)
+        if sum(len(x) for x in saida) > 34:
+            break
+    return " ".join(saida) or partes[0]
 
 
 def _navegador_do_cmdline(cmd: str) -> str:
@@ -342,7 +418,7 @@ def listar_processos(somente_meus: bool = True) -> list[Processo]:
                         inicio=float(inicio_ticks) / os.sysconf("SC_CLK_TCK"))
         if proc.rss <= 0:
             continue
-        proc.cpu = _SMP.processo(pid, f"{pid}:{inicio_ticks}")
+        proc.cpu = _SMP.processo(pid, f"{pid}:{inicio_ticks}")   # mesma chave de _chave_cpu
         _classificar(proc)
         saida.append(proc)
     return saida
@@ -713,7 +789,7 @@ def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict
             continue
         alvos.append(Alvo(
             chave=f"pid:{p.pid}", tipo="app",
-            app=p.nome, titulo=titulos.get(p.pid, ""),
+            app=p.nome, titulo=titulos.get(p.pid, "") or _o_que_e(p),
             pid=p.pid, rss=p.rss, cpu=p.cpu,
             ultimo_uso=0.0, ocioso=0.0,
             pode_fechar=True,
@@ -898,7 +974,17 @@ class Motor:
         self.alvos: list[Alvo] = []
         self.abas: list[dict] = []
 
-    def rodada(self) -> Decisao:
+    def _aquecer_cpu(self, procs: list[Processo]) -> None:
+        """Dá um tempo curto e relê, para a primeira tela não mostrar CPU zerada.
+
+        Só a primeira rodada paga esse custo (0,4 s); o serviço e as rodadas
+        seguintes medem normalmente pela diferença entre leituras.
+        """
+        _SMP.aquecer(procs)
+        for p in procs:
+            p.cpu = _SMP.processo(p.pid, _chave_cpu(p))
+
+    def rodada(self, aquecer: bool = False) -> Decisao:
         pressao = self.coletor.pressao()
         if self.forcar:
             # finge pressão só na decisão: nada de medir diferente nem de mexer em /proc
@@ -907,6 +993,8 @@ class Motor:
                               ram_usada=pressao.ram_usada, ram_total=pressao.ram_total,
                               swap=pressao.swap, carga=pressao.carga, nproc=pressao.nproc)
         procs = self.coletor.processos()
+        if aquecer:
+            self._aquecer_cpu(procs)
         titulos = self.coletor.janelas()
         self.abas = self.coletor.abas()
         self.alvos = pontuar(montar_alvos(procs, titulos, self.abas, self.cfg), pressao)

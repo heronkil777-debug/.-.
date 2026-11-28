@@ -136,6 +136,54 @@ def _pares(curses) -> None:
         pass
 
 
+def _colunas(maxx: int) -> dict:
+    """Posições e larguras das colunas; em terminal estreito, esconde as menos úteis."""
+    visiveis = ["tipo", "app", "mb", "cpu", "ocioso"]
+    if maxx < 64:
+        visiveis.remove("ocioso")      # o tempo ocioso volta no ALVO/rodapé
+    if maxx < 52:
+        visiveis.remove("tipo")
+    larguras = {"tipo": 10, "app": 15, "mb": 8, "cpu": 5, "ocioso": 8}
+    minimos = {"tipo": 7, "app": 8, "mb": 5, "cpu": 4, "ocioso": 5}
+    vao, sobra_alvo = 2, 10
+
+    def total() -> int:
+        return 1 + sum(larguras[n] for n in visiveis) + vao * (len(visiveis) - 1)
+
+    while total() + sobra_alvo > maxx:
+        candidatas = [n for n in visiveis if larguras[n] > minimos[n]]
+        if not candidatas:
+            break
+        gorda = max(candidatas, key=lambda k: larguras[k] - minimos[k])
+        larguras[gorda] -= 1
+
+    col: dict = {"visiveis": visiveis, "larguras": {}}
+    x = 1
+    for n in visiveis:
+        col[n] = x
+        col["larguras"][n] = larguras[n]
+        x += larguras[n] + vao
+    col["alvo"] = x
+    col["larguras"]["alvo"] = max(6, maxx - x - 1)
+    return col
+
+
+def _encurtar(texto: str, limite: int) -> str:
+    texto = texto or ""
+    return texto if len(texto) <= limite else texto[:limite - 1] + "…"
+
+
+def _cor_da_linha(a) -> int:
+    """Cor por gravidade: o que trava a máquina fica laranja, o resto é texto."""
+    if a.cpu >= 150:
+        return 4                          # crítico
+    if a.cpu >= 60 or a.mb >= 2048:
+        return 5                          # atenção
+    if a.tipo == "navegador":
+        return 2
+    return 3
+
+
 def _somar(win, y: int, x: int, texto: str, par: int = 3, largura: int | None = None) -> None:
     maxy, maxx = win.getmaxyx()
     if y < 0 or y >= maxy or x >= maxx:
@@ -218,8 +266,13 @@ def dashboard(cfg_path: Path | None = None) -> int:
     estado = {"rolagem": 0, "selecao": 0, "aviso": ""}
 
     def desenhar(stdscr, decisao: Decisao) -> None:
-        stdscr.erase()
         maxy, maxx = stdscr.getmaxyx()
+        if estado.get("tamanho") != (maxy, maxx):
+            # terminal redimensionado (ou primeira tela): repinta tudo, senão
+            # sobram pedaços do quadro anterior nas bordas
+            stdscr.clearok(True)
+            estado["tamanho"] = (maxy, maxx)
+        stdscr.erase()
         p = decisao.pressao
         cfg = motor.cfg
 
@@ -232,73 +285,111 @@ def dashboard(cfg_path: Path | None = None) -> int:
 
         # pressão
         cor_nivel = {"ok": 1, "cheio": 5, "critico": 4}[decisao.nivel]
-        _somar(stdscr, 2, 1, "RAM", 2)
-        _somar(stdscr, 2, 5, barra(p.ram), cor_nivel)
-        _somar(stdscr, 2, 29, f"{p.ram * 100:5.1f}%  {p.ram_mb:>5}/{p.total_mb} MB", 3)
-        _somar(stdscr, 3, 1, "CPU", 2)
-        _somar(stdscr, 3, 5, barra(p.cpu), cor_nivel)
-        _somar(stdscr, 3, 29, f"{p.cpu * 100:5.1f}%  carga {p.carga:4.2f} · {p.nproc} núcleos", 3)
-        _somar(stdscr, 4, 1, "SWAP", 2)
-        _somar(stdscr, 4, 5, barra(p.swap), 5 if p.swap > 0.2 else 3)
-        _somar(stdscr, 4, 29, f"{p.swap * 100:5.1f}%", 3)
+        largura_barra = max(8, min(22, maxx - 46))
+        x_num = 3 + largura_barra + 2          # números colados na barra, sem buraco
+        for linha, rotulo, valor, extra, cor in (
+                (2, "RAM", p.ram, f"{p.ram_mb:>5}/{p.total_mb} MB", cor_nivel),
+                (3, "CPU", p.cpu, f"carga {p.carga:4.2f} · {p.nproc} núcleos", cor_nivel),
+                (4, "SWAP", p.swap, "", 5 if p.swap > 0.2 else 3)):
+            _somar(stdscr, linha, 1, f"{rotulo:<5}", 2)
+            _somar(stdscr, linha, 1 + 5, barra(valor, largura_barra), cor)
+            texto = f"{valor * 100:5.1f}%" + (f"  {extra}" if extra else "")
+            _somar(stdscr, linha, x_num, texto, 3, maxx - x_num - 1)
 
-        # limites
-        _somar(stdscr, 6, 1,
-               f"cheio em RAM {cfg['ram'] * 100:.0f}% / CPU {cfg['cpu'] * 100:.0f}%   "
-               f"crítico em {cfg['ram_critica'] * 100:.0f}% / {cfg['cpu_critica'] * 100:.0f}%   "
-               f"esquecida após {cfg['ocioso'] // 60} min   cooldown {cfg['cooldown']}s", 2)
+        # limites (só quando há altura para isso)
+        compacto = maxy < 20
+        if not compacto:
+            _somar(stdscr, 6, 1,
+                   f"cheio em RAM {cfg['ram'] * 100:.0f}% / CPU {cfg['cpu'] * 100:.0f}%   "
+                   f"crítico em {cfg['ram_critica'] * 100:.0f}% / {cfg['cpu_critica'] * 100:.0f}%   "
+                   f"esquecida após {cfg['ocioso'] // 60} min   cooldown {cfg['cooldown']}s", 2)
 
-        # cabeçalho da tabela
-        y = 8
-        _somar(stdscr, y, 1, "TIPO", 2)
-        _somar(stdscr, y, 12, "APP", 2)
-        _somar(stdscr, y, 27, "MB", 2)
-        _somar(stdscr, y, 34, "CPU", 2)
-        _somar(stdscr, y, 40, "OCIOSO", 2)
-        _somar(stdscr, y, 49, "ALVO", 2, max(10, maxx - 50))
+        # colunas calculadas: nada de largura fixa que gruda número em número
+        col = _colunas(maxx)
+        topo_tabela = 7 if compacto else 9
+        y = topo_tabela - 1
+        for nome, titulo in (("tipo", "TIPO"), ("app", "APP"), ("mb", "MB"),
+                             ("cpu", "CPU"), ("ocioso", "OCIOSO")):
+            if nome in col["visiveis"]:
+                _somar(stdscr, y, col[nome], _encurtar(titulo, col["larguras"][nome]), 2)
+        _somar(stdscr, y, col["alvo"], "ALVO", 2, col["larguras"]["alvo"])
 
         ordem = sorted(motor.alvos, key=lambda a: (a.rss, a.cpu), reverse=True)
-        # 8 linhas de topo + 5 de rodapé: o resto é a tabela
-        visiveis = max(1, maxy - 13)
+        ybase = maxy - 4
+        reserva = 0 if compacto else 3      # 2 linhas de resumo + 1 de folga
+        visiveis = max(1, ybase - topo_tabela - reserva)
         estado["rolagem"] = max(0, min(estado["rolagem"], max(0, len(ordem) - visiveis)))
         estado["selecao"] = max(0, min(estado["selecao"], max(0, len(ordem) - 1)))
+        if len(ordem) > visiveis and col["larguras"]["alvo"] >= 18:
+            _somar(stdscr, y, col["alvo"],
+                   f"{len(ordem)} alvos · j/k rola", 2, col["larguras"]["alvo"])
         for i, a in enumerate(ordem[estado["rolagem"]: estado["rolagem"] + visiveis]):
             indice = i + estado["rolagem"]
-            linha = 9 + i
+            linha = topo_tabela + i
             escolhido = decisao.alvo is not None and a.chave == decisao.alvo.chave
             cursor = indice == estado["selecao"]
-            if escolhido:
-                cor = 1
-            elif a.tipo == "navegador":
-                cor = 2
-            else:
-                cor = 3
-            prefixo = "▸" if cursor else " "
-            _somar(stdscr, linha, 0, prefixo, 1)
-            _somar(stdscr, linha, 1, a.tipo[:10], cor)
-            _somar(stdscr, linha, 12, a.app[:15], cor)
-            _somar(stdscr, linha, 27, _arred(a.mb), cor)
-            _somar(stdscr, linha, 34, f"{a.cpu:4.0f}%", cor)
-            _somar(stdscr, linha, 40, a.ocioso_txt, cor)
-            _somar(stdscr, linha, 49, ("← " if escolhido else "") + a.titulo, cor, max(10, maxx - 50))
+            cor = _cor_da_linha(a)
+            _somar(stdscr, linha, col[col["visiveis"][0]] - 1, "▸" if cursor else " ", 1)
+            larg = col["larguras"]
+            if "tipo" in col["visiveis"]:
+                _somar(stdscr, linha, col["tipo"], _encurtar(a.tipo, larg["tipo"]), cor)
+            _somar(stdscr, linha, col["app"], _encurtar(a.app, larg["app"]), cor)
+            _somar(stdscr, linha, col["mb"], _arred(a.mb).rjust(larg["mb"]), cor)
+            _somar(stdscr, linha, col["cpu"], _encurtar(f"{a.cpu:4.0f}%", larg["cpu"]), cor)
+            if "ocioso" in col["visiveis"]:
+                _somar(stdscr, linha, col["ocioso"],
+                       _encurtar(a.ocioso_txt, larg["ocioso"]), cor)
+            largura_alvo = col["larguras"]["alvo"]
+            _somar(stdscr, linha, col["alvo"],
+                   ("← " if escolhido else "") + a.titulo, 1 if escolhido else cor,
+                   largura_alvo)
 
-        # rodapé — calculado de baixo para cima para caber em qualquer altura
-        ybase = maxy - 5
+        # resumo logo abaixo da lista e, se sobrar espaço, o que nunca é tocado
+        fim_lista = topo_tabela + min(len(ordem), visiveis)
+        resumo = ""
+        if not compacto:
+            soma_mb = sum(a.mb for a in ordem)
+            pesado = max(ordem, key=lambda a: a.mb, default=None)
+            resumo = f"{len(ordem)} alvos · {_arred(soma_mb)} MB no total"
+            if pesado is not None:
+                resumo += f" · o maior é {pesado.app} ({_arred(pesado.mb)} MB)"
+            if fim_lista + 1 < ybase:
+                _somar(stdscr, fim_lista + 1, 1, resumo, 2, maxx - 2)
+
+        sobra = 0 if compacto else ybase - (fim_lista + 3)
+        if sobra >= 3:
+            _somar(stdscr, fim_lista + 2, 1, "nunca são fechados", 2, maxx - 2)
+            linha, coluna = fim_lista + 3, 1
+            for nome in motor.cfg["protegidos"]:
+                if coluna + len(nome) + 2 > maxx - 2:
+                    linha, coluna = linha + 1, 1
+                    if linha >= ybase - 1:
+                        break
+                _somar(stdscr, linha, coluna, nome, 3, maxx - coluna - 2)
+                coluna += len(nome) + 2
+            if sobra >= 6:
+                dica = ("f liga o fechamento de verdade · m troca o modo · "
+                        "enter age no alvo marcado · ? explica tudo")
+                if linha + 2 < ybase:
+                    _somar(stdscr, linha + 2, 1, dica, 2, maxx - 2)
+
+        # rodapé fixo, de baixo para cima: a tabela nunca escreve por cima dele
         _somar(stdscr, ybase, 0, " " * maxx, 6)
         _somar(stdscr, ybase, 1, f" {decisao.nivel.upper()} ", 6)
         _somar(stdscr, ybase, len(decisao.nivel) + 4,
-               f"modo {decisao.modo} · {'AGE' if decisao.executar else ('sugere' if decisao.alvo else 'espera')}"
-               f" · {decisao.porque}", 6)
+               f"modo {decisao.modo} · "
+               f"{'AGE' if decisao.executar else ('sugere' if decisao.alvo else 'espera')}"
+               f" · {decisao.porque}", 6, maxx - len(decisao.nivel) - 5)
         _somar(stdscr, ybase + 1, 1,
-               f"fechar: {'SIM' if cfg['fechar_abas'] else 'não'}   "
-               f"ordem: {cfg['ordem']}   protegidos: {len(cfg['protegidos'])}", 2)
-        if estado["aviso"]:
-            _somar(stdscr, ybase + 2, 1, estado["aviso"], 5, maxx - 2)
-        else:
-            _somar(stdscr, ybase + 2, 1,
-                   "q sai · enter fecha · f fecha de verdade · ? ajuda", 2, maxx - 2)
-        _somar(stdscr, maxy - 1, 1,
-               "tampa · vigia RAM/CPU · aperte ? para a ajuda", 2, maxx - 2)
+               f"fechar: {'SIM' if motor.cfg['fechar_abas'] else 'não'}   "
+               f"ordem: {motor.cfg['ordem']}   protegidos: {len(motor.cfg['protegidos'])}",
+               2, maxx - 2)
+        _somar(stdscr, ybase + 2, 1, estado["aviso"] or
+               "q sai · enter fecha · f fecha de verdade · ? ajuda", 5 if estado["aviso"] else 2,
+               maxx - 2)
+        rodape = "tampa · vigia RAM/CPU · ? abre a ajuda"
+        if maxy - 1 > ybase + 2:      # só quando sobra linha: nada de corte
+            _somar(stdscr, maxy - 1, 1, rodape, 2, maxx - 2)
         stdscr.refresh()
 
     def laco(stdscr) -> int:
@@ -310,7 +401,7 @@ def dashboard(cfg_path: Path | None = None) -> int:
             pass
         stdscr.timeout(1200)      # redesenha a cada 1,2 s; -1 quando ninguém toca em nada
         _pares(curses)
-        decisao = motor.rodada()
+        decisao = motor.rodada(aquecer=True)     # CPU real já na primeira tela
         proxima = time.time()
         while True:
             if time.time() >= proxima:
@@ -492,7 +583,7 @@ def vigiar(cfg: dict, simular: bool, uma_vez: bool, json_saida: bool,
            forcar: str | None = None) -> int:
     motor = Motor(cfg, simular=simular, forcar=forcar)
     if uma_vez:
-        decisao = motor.rodada()
+        decisao = motor.rodada(aquecer=True)
         print(relatorio_json(motor, decisao) if json_saida else relatorio_texto(motor, decisao))
         return 0
     # laço de serviço: sai sozinho em erro repetido de leitura

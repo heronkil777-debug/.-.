@@ -123,3 +123,78 @@ class TestBarra(unittest.TestCase):
 
     def test_meia_barra_representa_o_resto(self):
         self.assertTrue(cli.barra(0.766, 22).startswith("█" * 16))
+
+
+class TestCpuDeVerdade(unittest.TestCase):
+    """A tela mostrava 445% e 865% para qualque coisa: era o chute de 1 ms."""
+
+    def test_primeira_leitura_e_zero_e_segunda_mede(self):
+        amostrador = nucleo.AmostradorCPU()
+        self.assertEqual(amostrador.processo(os.getpid(), "eu"), 0.0,
+                         "primeira amostra não pode inventar porcentagem")
+        tempo = 0.6
+        amostrador._anterior["eu"] = (amostrador._anterior["eu"][0] - int(tempo * 100), 
+                                      amostrador._anterior["eu"][1] - tempo)
+        valor = amostrador.processo(os.getpid(), "eu")
+        self.assertGreaterEqual(valor, 0.0)
+        self.assertLess(valor, 100 * 200, "porcentagem absurda de novo")
+
+    def test_cpu_de_processo_que_queima_fica_perto_de_100(self):
+        import subprocess
+        import sys as _sys
+        queimador = subprocess.Popen([_sys.executable, "-c", "while True: pass"],
+                                     start_new_session=True)
+        try:
+            amostrador = nucleo.AmostradorCPU()
+            amostrador.processo(queimador.pid, "fogo")
+            valor = 0.0
+            for _ in range(6):
+                time.sleep(0.25)
+                valor = amostrador.processo(queimador.pid, "fogo")
+                if valor > 50:
+                    break
+            self.assertGreater(valor, 50.0, "não mediu um processo que está a 100%")
+            self.assertLess(valor, 250.0, f"porcentagem inventada: {valor}")
+        finally:
+            queimador.kill()
+            queimador.wait()
+
+
+class TestTelaNaoQuebra(unittest.TestCase):
+    """O painel escrevia fora da tela e o curses derrubava tudo."""
+
+    def test_colunas_cabem_em_terminal_estreito(self):
+        for largura in (30, 40, 52, 64, 80, 120, 200):
+            col = cli._colunas(largura)
+            ultima = col["visiveis"][-1]
+            self.assertGreaterEqual(col["alvo"], col[ultima] + col["larguras"][ultima] + 2,
+                                    f"ALVO colado na coluna anterior em {largura}")
+            self.assertLess(col["alvo"], largura, f"ALVO fora da tela em {largura}")
+            total = col["alvo"] + col["larguras"]["alvo"]
+            self.assertLessEqual(total, largura, f"tabela passa da tela em {largura}")
+
+    def test_encurtar_respeita_o_limite(self):
+        self.assertEqual(cli._encurtar("curto", 10), "curto")
+        self.assertEqual(len(cli._encurtar("x" * 50, 10)), 10)
+
+    def test_cor_da_linha_destaca_quem_trava_a_maquina(self):
+        pesado = nucleo.Alvo("x", "app", "x", "", 1, 120, 300.0, 0.0, 0.0)
+        self.assertEqual(cli._cor_da_linha(pesado), 4)
+        leve = nucleo.Alvo("y", "app", "y", "", 2, 10, 0.0, 0.0, 0.0)
+        self.assertEqual(cli._cor_da_linha(leve), 3)
+
+
+class TestNaoSeMatar(unittest.TestCase):
+    def test_shell_que_lancou_o_tampa_e_protegido(self):
+        falsos = [nucleo.Processo(pid=os.getppid(), ppid=1, nome="bash", cmdline="bash",
+                                  rss=1 << 20, cpu=0.0, usuario="eu", cgroup="",
+                                  inicio=0.0)]
+        alvos = nucleo.montar_alvos(falsos, {}, [], dict(nucleo.PADRAO))
+        self.assertFalse([a for a in alvos if a.pids and os.getppid() in a.pids])
+
+    def test_portal_e_sshd_nao_sao_intocaveis(self):
+        protegidos = nucleo.PADRAO["protegidos"]
+        for nome in ("xdg-desktop-por", "sshd", "flatpak-session"):
+            self.assertNotIn(nome, protegidos, f"{nome} não derruba a sessão")
+        for nome in ("systemd", "pipewire", "gnome-shell", "plasmashell"):
+            self.assertIn(nome, protegidos)
