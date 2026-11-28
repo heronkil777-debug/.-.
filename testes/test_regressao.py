@@ -198,3 +198,95 @@ class TestNaoSeMatar(unittest.TestCase):
             self.assertNotIn(nome, protegidos, f"{nome} não derruba a sessão")
         for nome in ("systemd", "pipewire", "gnome-shell", "plasmashell"):
             self.assertIn(nome, protegidos)
+
+
+class TestNomeDoPrograma(unittest.TestCase):
+    """A tela mostrava '19', '30', '2157' e 'run' como nome de app."""
+
+    def test_script_em_python_vira_o_nome_do_script(self):
+        self.assertEqual(
+            nucleo._programa("python3 /usr/lib/simpmusic-lyrics-sync.py", "python3"),
+            "simpmusic-lyrics-sync")
+
+    def test_modulo_python_mantem_o_ponto(self):
+        self.assertEqual(nucleo._programa("/usr/bin/python3 -m http.server 8877", "python3"),
+                         "http.server")
+
+    def test_bash_c_nao_vira_o_nome_do_app(self):
+        self.assertEqual(nucleo._programa('bash -c bash "$0/run.cmd" > log', "bash"), "run")
+
+    def test_thread_numerica_nao_e_nome(self):
+        self.assertEqual(nucleo._programa("", "2157"), "2157")
+        self.assertEqual(nucleo._programa("", "node-MainThread8"), "node-MainThread")
+
+    def test_binario_normal_fica_como_esta(self):
+        self.assertEqual(nucleo._programa("/usr/share/dank-material-shell/qs -p quickshell", "qs"), "qs")
+
+
+class TestAgrupamento(unittest.TestCase):
+    def _p(self, pid, nome, cmd, mb):
+        return nucleo.Processo(pid=pid, ppid=1, nome=nome, cmdline=cmd,
+                               rss=int(mb * 1024 * 1024), cpu=0.0, usuario="eu",
+                               cgroup="", inicio=0.0)
+
+    def test_irmãos_do_mesmo_app_viram_uma_linha(self):
+        procs = [self._p(10, "python3", "python3 /usr/lib/simpmusic-lyrics-sync.py", 20),
+                 self._p(11, "python3", "python3 /usr/lib/simpmusic-position.py", 9)]
+        alvos = [a for a in nucleo.montar_alvos(procs, {}, [], dict(nucleo.PADRAO))
+                 if a.tipo == "app"]
+        self.assertEqual(len(alvos), 1)
+        self.assertEqual(alvos[0].app, "simpmusic")
+        self.assertEqual(sorted(alvos[0].pids), [10, 11])
+        self.assertEqual(alvos[0].mb, 29)
+
+    def test_programas_diferentes_nao_se_juntam(self):
+        procs = [self._p(10, "python3", "python3 /x/alpha-sync.py", 20),
+                 self._p(11, "python3", "python3 /x/beta-position.py", 9)]
+        alvos = [a for a in nucleo.montar_alvos(procs, {}, [], dict(nucleo.PADRAO))
+                 if a.tipo == "app"]
+        self.assertEqual(len(alvos), 2)
+
+    def test_fechar_grupo_manda_sinal_para_todos_os_pids(self):
+        enviados = []
+        alvo = nucleo.Alvo("grupo:1,2", "app", "simpmusic", "", 1,
+                           20 << 20, 0.0, 0.0, 0.0, pids=[1, 2])
+        ok, detalhe = nucleo.executar(
+            nucleo.Decisao("cheio", "MANUAL", alvo, True, "teste",
+                           nucleo.Pressao(0.9, 0.1, 1, 1, 0.0, 0.0, 1)),
+            matar=lambda pid, sig: enviados.append(pid))
+        self.assertTrue(ok)
+        self.assertEqual(enviados, [1, 2])
+
+
+class TestTravandoAUmaquina(unittest.TestCase):
+    """RAM a 78% com o qs a 200% de CPU e a tela dizia 'nada a fazer'."""
+
+    def _alvo(self, app, mb, cpu, tipo="app"):
+        return nucleo.Alvo(app, tipo, app, "", 1, int(mb * 1024 * 1024), cpu,
+                           0.0, 0.0)
+
+    def test_processo_pesado_e_quente_vira_alvo(self):
+        pressao = nucleo.Pressao(0.79, 0.098, 4526 << 20, 5793 << 20, 0.57, 1.77, 8)
+        alvos = [self._alvo("qs", 248, 200),
+                 self._alvo("Zen", 4104, 25, "navegador")]
+        d = nucleo.decidir(alvos, pressao, dict(nucleo.PADRAO))
+        self.assertIsNotNone(d.alvo, "ignorou o processo travando a máquina")
+        self.assertEqual(d.alvo.app, "qs")
+        self.assertIn("CPU", d.porque)
+
+    def test_processo_leve_nao_vira_alvo(self):
+        pressao = nucleo.Pressao(0.79, 0.098, 4526 << 20, 5793 << 20, 0.57, 1.77, 8)
+        alvos = [self._alvo("slurp", 15, 0)]
+        d = nucleo.decidir(alvos, pressao, dict(nucleo.PADRAO))
+        self.assertIsNone(d.alvo)
+
+
+class TestFormatacaoDaTabela(unittest.TestCase):
+    def test_mb_grande_nao_perde_digito(self):
+        self.assertEqual(cli._mb(1248, 8), "1.248")
+        self.assertEqual(cli._mb(1248, 4), "1.2k", "estreito demais precisa encurtar")
+
+    def test_barra_colore_so_o_que_esta_cheio(self):
+        barra = cli.barra(0.077, 22)
+        cheio = barra.rstrip("·")
+        self.assertLessEqual(len(cheio), 3, "barra vazia pintada inteira vira tarja")

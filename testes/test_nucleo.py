@@ -133,6 +133,8 @@ class TestDecisao(unittest.TestCase):
 
     def test_critico_pega_a_mais_pesada_quando_nao_ha_esquecida(self):
         alvos = [a for a in self.alvos if a.tipo != "aba"]
+        for a in alvos:                      # ninguém "travando": só peso
+            a.cpu = 0.0
         d = n.decidir(alvos, pressao(0.95, 0.2), CFG)
         self.assertEqual(d.nivel, "critico")
         self.assertEqual(d.alvo.app, "krita")

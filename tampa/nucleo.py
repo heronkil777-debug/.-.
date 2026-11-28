@@ -27,7 +27,7 @@ PADRAO = {
     "ram_critica": 0.90,
     "cpu_critica": 0.90,
     "ocioso": 900,     # s de inatividade para a aba contar como esquecida
-    "min_mb": 250,     # abaixo disso não vale a pena fechar
+    "min_mb": 150,     # abaixo disso não vale a pena fechar
     "cooldown": 45,    # s entre duas ações
     "intervalo": 2.0,  # s entre leituras
     "modo": "FECHAR_ABAS",
@@ -292,7 +292,7 @@ def _classificar(proc: Processo) -> None:
         proc.app = "Chromium"
     else:
         proc.tipo = "app"
-        proc.app = os.path.basename(cmd.split(" ")[0]) or proc.nome
+        proc.app = _programa(cmd, proc.nome)
 
 
 # navegadores cujos processos-filho aparecem como "Isolated Web Content" e
@@ -327,6 +327,54 @@ def _e_o_proprio_tampa(p: Processo) -> bool:
     except (OSError, IndexError, ValueError):
         pass
     return False
+
+
+_INTERPRETADORES = {"python", "python3", "node", "electron", "deno", "ruby",
+                    "perl", "java", "bash", "sh", "dash", "zsh", "fish", "env"}
+_LIXO_ARG = re.compile(r"\.(so|pyc|pyd|dll|dylib)$", re.I)
+_NOMES_DE_ENTRADA = {"main.js", "index.js", "cli.js", "main.py", "__main__.py",
+                     "run.py", "app.py", "start.py", "gui.py"}
+
+
+def _tirar_numero(nome: str) -> str:
+    """`node-MainThread` e `glycin-image-rs8` são nomes de thread em /proc, não
+    de programa: o número no fim é enfeite do cmdline."""
+    return re.sub(r"-?\d+$", "", nome) or nome
+
+
+def _programa(cmdline: str, nome: str) -> str:
+    """O programa que o usuário reconhece: `simpmusic`, `imhex`, `qs`.
+
+    O nome em /proc mente (vira "python3", "node-MainThread", "2157"), então a
+    resposta vem da linha de comando: o primeiro argumento que não é
+    interpretador, opção nem biblioteca.
+    """
+    partes = [x for x in (cmdline or "").split() if x]
+    if not partes:
+        return _tirar_numero(nome)
+    base = os.path.basename(partes[0]).split(":")[0]
+    if base.lower() not in _INTERPRETADORES:
+        return _tirar_numero(base)
+    # `python3 -m pacote` é o jeito mais comum de um serviço rodar
+    if len(partes) >= 3 and partes[1] == "-m":
+        return _tirar_numero(partes[2])          # -m http.server vira http.server
+    for arg in partes[1:]:
+        if arg.startswith("-") or _LIXO_ARG.search(arg):
+            continue
+        if arg.lower() in _INTERPRETADORES:
+            continue                      # `bash -c bash ...`: o nome útil vem depois
+        caminho = arg.rstrip("/")
+        limpo = os.path.basename(caminho)
+        pai = os.path.basename(os.path.dirname(caminho))
+        if limpo.lower() in _NOMES_DE_ENTRADA and pai:
+            limpo = pai                       # .../imhex/app/main.js -> imhex
+        elif pai and pai.lower() in ("app", "application", "resources") and len(partes) > 1:
+            # .../imhex/app/main.js: o nome do programa está um nível acima
+            avo = os.path.basename(os.path.dirname(os.path.dirname(caminho)))
+            if avo:
+                limpo = avo
+        return _tirar_numero(os.path.splitext(limpo)[0] or limpo)
+    return _tirar_numero(nome)
 
 
 def _o_que_e(p: Processo) -> str:
@@ -669,6 +717,7 @@ class Alvo:
     motivo: str = ""
     pode_fechar: bool = True
     como: str = ""
+    pids: list[int] = field(default_factory=list)   # grupo inteiro (app com vários processos)
 
     @property
     def mb(self) -> float:
@@ -781,22 +830,90 @@ def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict
             motivo=aba["url"][:70],
         ))
 
-    # 3. aplicativos comuns
+    # 3. aplicativos comuns — agrupados pelo programa, não pelo pid: um app
+    #    como o simpmusic aparece como 3 processos e virava 3 linhas na tela
+    grupos: dict[str, list[Processo]] = {}
     for p in procs:
         if p.tipo != "app":
             continue
         if p.nome in cfg["protegidos"] or _e_o_proprio_tampa(p):
             continue
+        if not (p.cmdline or "").strip():
+            continue            # kernel thread: não é app, não há o que fechar
+        grupos.setdefault(_familia(p.app or _programa(p.cmdline, p.nome)), []).append(p)
+
+    for nome, membros in grupos.items():
+        # a janela do grupo manda no título; sem janela, o que o processo é
+        com_janela = [m for m in membros if titulos.get(m.pid)]
+        titulo = titulos[com_janela[0].pid] if com_janela else ""
+        pesado = max(membros, key=lambda m: m.rss)
+        titulo = titulo or _o_que_e(pesado)
+        if len(membros) > 1:
+            distintos = sorted({_programa(m.cmdline, m.nome)
+                                for m in membros})[:3]
+            titulo = (f"{len(membros)} processos: " + ", ".join(distintos)
+                      if len(distintos) > 1
+                      else f"{len(membros)} processos · {titulo}")
+        pids = [m.pid for m in membros]
         alvos.append(Alvo(
-            chave=f"pid:{p.pid}", tipo="app",
-            app=p.nome, titulo=titulos.get(p.pid, "") or _o_que_e(p),
-            pid=p.pid, rss=p.rss, cpu=p.cpu,
+            chave=(f"pid:{pids[0]}" if len(pids) == 1
+                   else "grupo:" + ",".join(str(x) for x in sorted(pids))),
+            tipo="app", app=nome, titulo=_encurtar_meio(titulo, 70),
+            pid=pids[0], rss=sum(m.rss for m in membros),
+            cpu=sum(m.cpu for m in membros),
             ultimo_uso=0.0, ocioso=0.0,
             pode_fechar=True,
             como="SIGTERM no processo (educado: ele salva e sai)",
-            motivo=p.cmdline[:80] or p.nome,
+            motivo=(os.path.basename(membros[0].cmdline.split()[0])
+                    if membros[0].cmdline else membros[0].nome),
         ))
+        alvos[-1].pids = pids
     return alvos
+
+
+_NOMES_GENERICOS = {
+    "sh", "bash", "dash", "zsh", "fish", "python", "python3", "node", "electron",
+    "java", "perl", "ruby", "env", "wine", "wine64", "steam", "sh", "tmux", "xterm",
+}
+
+
+def _familia(nome: str) -> str:
+    """`simpmusic-lyrics-sync` e `simpmusic-position` são o mesmo app.
+
+    Só o primeiro pedaço antes do hífen entra como família quando ele tem
+    tamanho suficiente para ser um nome de verdade (`qs` e `dms` ficam como
+    estão; `gnome-shell` continua `gnome-shell`).
+    """
+    if not nome:
+        return nome
+    raiz = nome.split("-")[0].rstrip("_")
+    if len(raiz) < 4 or nome in _NOMES_GENERICOS:
+        return nome
+    return raiz
+
+
+def _encurtar_meio(texto: str, limite: int) -> str:
+    texto = (texto or "").strip()
+    if len(texto) <= limite:
+        return texto
+    return texto[: limite - 1] + "…"
+
+
+def ordem_da_tela(alvos: list[Alvo], cfg: dict) -> list[Alvo]:
+    """Ordem de leitura do painel: o alvo da decisão sempre em cima.
+
+    Antes a lista era só MB decrescente, então a aba esquecida (0 MB) aparecia
+    depois de onze processos irrelevantes. Agora: escolhido primeiro, depois o
+    que trava a máquina (CPU), e só então o peso.
+    """
+    escolhido = getattr(cfg, "_escolhido", None) or cfg.get("_escolhido")
+    chave_escolhida = escolhido.chave if escolhido is not None else None
+
+    def nota(a: Alvo) -> tuple:
+        return (0 if a.chave == chave_escolhida else 1,
+                0 if a.cpu >= 25 or a.ocioso >= 300 else 1,
+                -round(a.cpu, 1), -a.rss)
+    return sorted(alvos, key=nota)
 
 
 def pontuar(alvos: list[Alvo], pressao: Pressao) -> list[Alvo]:
@@ -866,18 +983,32 @@ def decidir(alvos: list[Alvo], pressao: Pressao, cfg: dict,
                        pressao)
 
     # FECHAR_ABAS — o modo da ideia: primeiro o que se esqueceu, depois o que pesa
-    esquecidas = [
-        a for a in abas
-        if a.ocioso >= cfg["ocioso"] and cfg["min_mb"] * 1024 * 1024 <= max(a.rss, cfg["min_mb"] * 1024 * 1024)
-    ]
+    esquecidas = [a for a in abas if a.ocioso >= cfg["ocioso"]]
     if cfg["ordem"] == "maior_consumo":
         esquecidas.sort(key=lambda a: a.rss, reverse=True)
     else:
         esquecidas.sort(key=lambda a: (-a.ocioso, -a.rss))
 
+    # processo que carrega a máquina sozinho e está aberto há tempo: também é
+    # "esquecido", mesmo sem janela. É o caso do qs a 200 MB sem você usar.
+    # quem come sozinho mais CPU do que o sistema inteiro está usando é o
+    # suspeito: com a máquina a 9,8% e o qs a 200%, não há dúvida de quem trava
+    piso = max(8.0, pressao.cpu * 30)
+    travando = [a for a in apps if a.mb >= cfg["min_mb"] and a.cpu >= piso]
+    travando.sort(key=lambda a: (a.cpu, a.mb), reverse=True)
+
+    criticou = nivel == "critico"
     if esquecidas:
         alvo = esquecidas[0]
         porque = f"esquecida há {alvo.ocioso_txt}"
+        if criticou:
+            porque = "crítico: " + porque
+    elif travando:
+        alvo = travando[0]
+        porque = (f"{alvo.app} está a {alvo.cpu:.0f}% de CPU "
+                  f"e {alvo.mb:.0f} MB há tempo")
+        if criticou:
+            porque = "crítico: " + porque
     else:
         pesadas = sorted(abas, key=lambda a: a.rss, reverse=True)
         if nivel == "critico" and pesadas:
@@ -887,8 +1018,13 @@ def decidir(alvos: list[Alvo], pressao: Pressao, cfg: dict,
             if gorduchos and nivel == "critico":
                 alvo, porque = gorduchos[0], "crítico: o processo que mais consome"
             else:
-                return Decisao(nivel, modo, None, False,
-                               "nenhuma aba esquecida acima do limite", pressao)
+                if abas or apps:
+                    motivo = ("nenhuma aba esquecida nem processo travando"
+                              if not abas else
+                              f"{len(abas)} abas, nenhuma esquecida há {cfg['ocioso'] // 60} min")
+                else:
+                    motivo = "nada para fechar agora"
+                return Decisao(nivel, modo, None, False, motivo, pressao)
     if resfriando:
         return Decisao(nivel, modo, alvo, False, porque + " · aguardando resfriamento", pressao)
     return Decisao(nivel, modo, alvo, bool(cfg["fechar_abas"]), porque, pressao)
@@ -927,14 +1063,21 @@ def executar(decisao: Decisao, simular: bool = False, matar=None) -> tuple[bool,
         return False, "nada a fazer"
     matar = matar or os.kill
     if alvo.tipo == "app" and alvo.pid:
+        alvos_pid = alvo.pids or [alvo.pid]
         if simular:
-            return True, f"[simulado] SIGTERM em {alvo.app} (pid {alvo.pid})"
-        try:
-            matar(alvo.pid, signal.SIGTERM)
-        except ProcessLookupError:
+            return True, (f"[simulado] SIGTERM em {alvo.app} "
+                          f"(pid {', '.join(str(x) for x in alvos_pid)})")
+        enviados = 0
+        for pid in alvos_pid:
+            try:
+                matar(pid, signal.SIGTERM)
+                enviados += 1
+            except ProcessLookupError:
+                continue
+            except PermissionError:
+                return False, f"sem permissão para {alvo.app} (pid {pid})"
+        if not enviados:
             return False, f"{alvo.app} já não existia"
-        except PermissionError:
-            return False, f"sem permissão para {alvo.app}"
         _registrar({"acao": "sigterm", "app": alvo.app, "pid": alvo.pid,
                     "mb": round(alvo.mb, 1), "porque": decisao.porque})
         return True, f"SIGTERM em {alvo.app} (pid {alvo.pid}, {alvo.mb:.0f} MB)"

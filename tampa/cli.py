@@ -143,7 +143,7 @@ def _colunas(maxx: int) -> dict:
         visiveis.remove("ocioso")      # o tempo ocioso volta no ALVO/rodapé
     if maxx < 52:
         visiveis.remove("tipo")
-    larguras = {"tipo": 10, "app": 15, "mb": 8, "cpu": 5, "ocioso": 8}
+    larguras = {"tipo": 10, "app": 18, "mb": 8, "cpu": 5, "ocioso": 8}
     minimos = {"tipo": 7, "app": 8, "mb": 5, "cpu": 4, "ocioso": 5}
     vao, sobra_alvo = 2, 10
 
@@ -166,6 +166,16 @@ def _colunas(maxx: int) -> dict:
     col["alvo"] = x
     col["larguras"]["alvo"] = max(6, maxx - x - 1)
     return col
+
+
+def _mb(valor: float, largura: int = 8) -> str:
+    """MB sem estourar a coluna: 1.248, 999, e 1.2k quando não cabe."""
+    texto = _arred(valor)
+    if len(texto) <= largura:
+        return texto
+    if valor >= 1000:
+        return f"{valor / 1000:.1f}k"
+    return texto[:largura]
 
 
 def _encurtar(texto: str, limite: int) -> str:
@@ -233,16 +243,15 @@ AJUDA = [
     "  q / esc   sai do painel",
     "  j / ↓     desce a lista",
     "  k / ↑     sobe a lista",
-    "  enter     fecha o alvo marcado",
+    "  enter     age no alvo marcado (fecha o app ou arquiva a aba)",
     "  f         liga/desliga fechar de verdade (padrão: só avisa)",
-    "  m         alterna o modo (observar / fechar abas / agressivo)",
+    "  m         alterna o modo (AVISAR / GERENCIAR / FECHAR_ABAS)",
     "  o         troca a ordem (mais_antiga / maior_consumo)",
-    "  k         mata à força o alvo marcado",
-    "  s         salva a configuração em ~/.config/tampa.toml",
+    "  s         salva a configuração em ~/.config/tampa/config.json",
     "  r         recalcula agora",
     "",
     "  abas: lidas do sessionstore do Zen/Firefox sem abrir o navegador.",
-    "  protegidos: navegador, terminal, gerenciador de janelas, o TAMPA.",
+    "  protegidos: systemd, pipewire, o compositor e o próprio TAMPA.",
     "  pressione qualquer tecla para voltar",
 ]
 
@@ -278,10 +287,10 @@ def dashboard(cfg_path: Path | None = None) -> int:
 
         # tarja
         titulo = " TAMPA "
-        _somar(stdscr, 0, 0, " " * maxx, 6)
-        _somar(stdscr, 0, 1, titulo, 6)
-        _somar(stdscr, 0, len(titulo) + 2,
-               "fecha o que se esqueceu · nunca o que você está usando", 6)
+        _somar(stdscr, 0, 0, "  ", 2)
+        _somar(stdscr, 0, 2, titulo, 4)
+        _somar(stdscr, 0, 2 + len(titulo),
+               " fecha o que se esqueceu · nunca o que você está usando", 2, maxx - 4)
 
         # pressão
         cor_nivel = {"ok": 1, "cheio": 5, "critico": 4}[decisao.nivel]
@@ -292,7 +301,12 @@ def dashboard(cfg_path: Path | None = None) -> int:
                 (3, "CPU", p.cpu, f"carga {p.carga:4.2f} · {p.nproc} núcleos", cor_nivel),
                 (4, "SWAP", p.swap, "", 5 if p.swap > 0.2 else 3)):
             _somar(stdscr, linha, 1, f"{rotulo:<5}", 2)
-            _somar(stdscr, linha, 1 + 5, barra(valor, largura_barra), cor)
+            # trilho em cinza, só a parte preenchida recebe a cor do nível:
+            # a barra inteira colorida virava uma tarja chapada na tela
+            cheia = barra(valor, largura_barra, vazio="·")
+            corte = len(cheia.rstrip("·"))
+            _somar(stdscr, linha, 1 + 5, cheia[:corte], cor)
+            _somar(stdscr, linha, 1 + 5 + corte, cheia[corte:], 2, largura_barra - corte)
             texto = f"{valor * 100:5.1f}%" + (f"  {extra}" if extra else "")
             _somar(stdscr, linha, x_num, texto, 3, maxx - x_num - 1)
 
@@ -306,21 +320,28 @@ def dashboard(cfg_path: Path | None = None) -> int:
 
         # colunas calculadas: nada de largura fixa que gruda número em número
         col = _colunas(maxx)
-        topo_tabela = 7 if compacto else 9
-        y = topo_tabela - 1
+        topo_tabela = 8 if compacto else 10
+        y = topo_tabela - 2
         for nome, titulo in (("tipo", "TIPO"), ("app", "APP"), ("mb", "MB"),
                              ("cpu", "CPU"), ("ocioso", "OCIOSO")):
             if nome in col["visiveis"]:
                 _somar(stdscr, y, col[nome], _encurtar(titulo, col["larguras"][nome]), 2)
-        _somar(stdscr, y, col["alvo"], "ALVO", 2, col["larguras"]["alvo"])
+        _somar(stdscr, y + 0, 0, "", 2)
+        _somar(stdscr, y, col["alvo"], "O QUE É", 2, col["larguras"]["alvo"])
 
-        ordem = sorted(motor.alvos, key=lambda a: (a.rss, a.cpu), reverse=True)
+        ordem = nucleo.ordem_da_tela(motor.alvos, {"_escolhido": decisao.alvo})
         ybase = maxy - 4
         reserva = 0 if compacto else 3      # 2 linhas de resumo + 1 de folga
         visiveis = max(1, ybase - topo_tabela - reserva)
+        # se a lista é curta, o resumo sobe para logo depois dela (já é assim);
+        # se é longa, a tabela usa tudo o que o rodapé não precisa
         estado["rolagem"] = max(0, min(estado["rolagem"], max(0, len(ordem) - visiveis)))
         estado["selecao"] = max(0, min(estado["selecao"], max(0, len(ordem) - 1)))
-        if len(ordem) > visiveis and col["larguras"]["alvo"] >= 18:
+        if (len(ordem) > visiveis and col["larguras"]["alvo"] >= 26
+                and len(ordem) < 100):
+            _somar(stdscr, y, col["alvo"] + col["larguras"]["alvo"] - 15,
+                   f"{len(ordem)} alvos · j/k", 2, 15)
+        elif False:
             _somar(stdscr, y, col["alvo"],
                    f"{len(ordem)} alvos · j/k rola", 2, col["larguras"]["alvo"])
         for i, a in enumerate(ordem[estado["rolagem"]: estado["rolagem"] + visiveis]):
@@ -334,7 +355,7 @@ def dashboard(cfg_path: Path | None = None) -> int:
             if "tipo" in col["visiveis"]:
                 _somar(stdscr, linha, col["tipo"], _encurtar(a.tipo, larg["tipo"]), cor)
             _somar(stdscr, linha, col["app"], _encurtar(a.app, larg["app"]), cor)
-            _somar(stdscr, linha, col["mb"], _arred(a.mb).rjust(larg["mb"]), cor)
+            _somar(stdscr, linha, col["mb"], _mb(a.mb, larg["mb"]).rjust(larg["mb"]), cor)
             _somar(stdscr, linha, col["cpu"], _encurtar(f"{a.cpu:4.0f}%", larg["cpu"]), cor)
             if "ocioso" in col["visiveis"]:
                 _somar(stdscr, linha, col["ocioso"],
@@ -374,8 +395,9 @@ def dashboard(cfg_path: Path | None = None) -> int:
                     _somar(stdscr, linha + 2, 1, dica, 2, maxx - 2)
 
         # rodapé fixo, de baixo para cima: a tabela nunca escreve por cima dele
-        _somar(stdscr, ybase, 0, " " * maxx, 6)
-        _somar(stdscr, ybase, 1, f" {decisao.nivel.upper()} ", 6)
+        _somar(stdscr, ybase, 0, " " * maxx, 2)
+        _somar(stdscr, ybase, 1, f" {decisao.nivel.upper()} ",
+               {"ok": 5, "cheio": 6, "critico": 6}[decisao.nivel])
         _somar(stdscr, ybase, len(decisao.nivel) + 4,
                f"modo {decisao.modo} · "
                f"{'AGE' if decisao.executar else ('sugere' if decisao.alvo else 'espera')}"
@@ -438,7 +460,8 @@ def dashboard(cfg_path: Path | None = None) -> int:
             elif tecla == ord("?"):
                 _ajuda(stdscr)
             elif tecla == ord("k"):
-                ordem = sorted(motor.alvos, key=lambda a: (a.rss, a.cpu), reverse=True)
+                ordem = nucleo.ordem_da_tela(motor.alvos,
+                                             {"_escolhido": decisao.alvo})
                 if ordem and 0 <= estado["selecao"] < len(ordem):
                     alvo = ordem[estado["selecao"]]
                     if alvo.tipo == "app" and alvo.pid:
