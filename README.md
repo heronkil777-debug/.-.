@@ -23,7 +23,7 @@ então localmente o app cai no espelho do seed. A verificação real roda no bui
 da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
 
 ```
-[verificar-banco] ✓ 200 em 142 ms
+[verificar-banco] ✓ 200 em 140 ms
     88   Caparaó Geisha (Sítio Canaã) · v60
     87.6 Reserva do Vale (Sítio Serra Alta) · v60
     87.2 Caparaó Geisha (Sítio Canaã) · sifao
@@ -33,8 +33,40 @@ da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
 Mesma chave, mesmo endpoint, mesma query que o site usa em produção. E a
 tentativa de escrita negada é o RLS fazendo o trabalho.
 
-Esse log é do deploy `dpl_2wMxwvu1a5gydB1YkSr5FcKFzHbv` (commit `7507450`),
+Esse log é do deploy `dpl_6NmeueCv9tNSmnWoARBeKHqJH8jq` (commit `0956ce3`),
 o mesmo que serve `mesa-taupe.vercel.app` hoje.
+
+---
+
+## A camada de experiência
+
+O site não é um documento estático. O que rola por baixo:
+
+| Peça | O que faz | Onde |
+| --- | --- | --- |
+| Lenis | scroll com inércia e âncoras suaves | `components/provedor-experiencia.tsx` |
+| IntersectionObserver | o que entra na janela sobe, sai do borrão, em cascata | mesma |
+| Vidro líquido | tinta + frost + aro especular + reflexo diagonal | `globals.css` seção 4 |
+| Aurora | lima e água atrás do vidro, à deriva lenta | seção 3 |
+| Refração | `feDisplacementMap` dobrando a borda (Chromium) | `components/filtro-liquido.tsx` |
+| Fio de progresso | 2px no topo, escala com o scroll | `globals.css` |
+| Nota animada | a nota se conta sozinha ao aparecer | `components/nota-animada.tsx` |
+| Arco da nota | traçado do arco no detalhe | `app/prova/[id]/page.tsx` |
+| Transição de página | `app/template.tsx` remonta a cada rota | `app/template.tsx` |
+
+Duas decisões que valem registro, porque são onde esse tipo de camada
+costuma quebrar:
+
+**Sem JS, nada fica invisível.** O `<html>` recebe `.js` num script inline
+antes da primeira pintura. O CSS só esconde o que vai surgir quando `.js`
+existe. Sem JavaScript, a página aparece inteira — e nunca há flash.
+
+**Vidro não recebe `filter` na animação.** `filter` cria um *backdrop root*,
+e o `backdrop-filter` do próprio elemento passa a amostrar um recorte vazio —
+o vidro vira um retângulo chapado. Por isso os elementos de vidro surgem com
+`data-surgir="seco"`: opacidade e deslocamento, sem borrão de entrada.
+
+Tudo isso respeita `prefers-reduced-motion` e `prefers-reduced-transparency`.
 
 ---
 
