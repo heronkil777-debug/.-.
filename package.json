@@ -1,0 +1,24 @@
+{
+  "name": "mesa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MESA — caderno de degustação de café. Fichas de prova com nota SCA, métodos e lotes.",
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0 -p 3000",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "5.9.3"
+  }
+}
