@@ -1,183 +1,181 @@
-# MESA
+# TAMPA
 
-Caderno de degustação de café. Cada prova vira uma ficha com nota na escala
-SCA (0–100), decomposta em cinco atributos, com o preparo registrado junto.
+Um AppImage para Arch Linux que **faz o que você descreve em português**.
 
-**Stack:** Next.js 16 (App Router) · TypeScript · Supabase (Postgres 17) · Vercel
-**Sem** framework de CSS, sem ORM, sem chave secreta no front-end.
-
-## Onde está
-
-| Peça | Endereço |
-| --- | --- |
-| Site | **[mesa-taupe.vercel.app](https://mesa-taupe.vercel.app)** |
-| Banco | Supabase `xefgngdhjciuzfzqeomz` (Postgres 17, us-east-1) |
-| Planilha | [MESA — provas de café](https://docs.google.com/spreadsheets/d/1acOfJsfqLScs-LS_TttzjbKMQUZADbVoSP2eVyrbTDQ/edit) |
-| Notion | [MESA — caderno de degustação](https://app.notion.com/p/MESA-caderno-de-degusta-o-4261a5b668c1817892aad19ff43bfb6b) |
-| Linear | projeto `MESA`, issues ARE-5 a ARE-10 (todas concluídas) |
-
-## Como sei que o banco funciona de verdade
-
-O ambiente onde o código foi escrito não tem saída de rede para `*.supabase.co`,
-então localmente o app cai no espelho do seed. A verificação real roda no build
-da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
-
-```
-[verificar-banco] ✓ 200 em 114 ms
-    88   Caparaó Geisha (Sítio Canaã) · v60
-    87.6 Reserva do Vale (Sítio Serra Alta) · v60
-    87.2 Caparaó Geisha (Sítio Canaã) · sifao
-[verificar-banco] escrita com chave publicável: HTTP 401 ✓ negada (esperado)
-```
-
-Mesma chave, mesmo endpoint, mesma query que o site usa em produção. E a
-tentativa de escrita negada é o RLS fazendo o trabalho.
-
-Esse log é do deploy `dpl_4quGpag7a8C2YpFPpYUYe38cbfrD` (commit `e557fed`),
-o mesmo que serve `mesa-taupe.vercel.app` hoje.
-
----
-
-## A camada de experiência
-
-O site não é um documento estático. O que rola por baixo:
-
-| Peça | O que faz | Onde |
-| --- | --- | --- |
-| Lenis | scroll com inércia e âncoras suaves | `components/provedor-experiencia.tsx` |
-| IntersectionObserver | o que entra na janela sobe, sai do borrão, em cascata | mesma |
-| Vidro líquido | tinta + frost + aro especular + reflexo diagonal | `globals.css` seção 4 |
-| Aurora | lima e água atrás do vidro, à deriva lenta | seção 3 |
-| Refração | `feDisplacementMap` dobrando a borda (Chromium) | `components/filtro-liquido.tsx` |
-| Fio de progresso | 2px no topo, escala com o scroll | `globals.css` |
-| Nota animada | a nota se conta sozinha ao aparecer | `components/nota-animada.tsx` |
-| Arco da nota | traçado do arco no detalhe | `app/prova/[id]/page.tsx` |
-| Transição de página | `app/template.tsx` remonta a cada rota | `app/template.tsx` |
-| Altímetro | régua 74–90 na capa com a melhor nota marcada | `components/altimetro.tsx` |
-
-Duas decisões que valem registro, porque são onde esse tipo de camada
-costuma quebrar:
-
-**Sem JS, nada fica invisível.** O `<html>` recebe `.js` num script inline
-antes da primeira pintura. O CSS só esconde o que vai surgir quando `.js`
-existe. Sem JavaScript, a página aparece inteira — e nunca há flash.
-
-**Vidro não recebe `filter` na animação.** `filter` cria um *backdrop root*,
-e o `backdrop-filter` do próprio elemento passa a amostrar um recorte vazio —
-o vidro vira um retângulo chapado. Por isso os elementos de vidro surgem com
-`data-surgir="seco"`: opacidade e deslocamento, sem borrão de entrada.
-
-Tudo isso respeita `prefers-reduced-motion` e `prefers-reduced-transparency`.
-
----
-
-## Por que assim
-
-A nota não é opinião: é escala pública. Cinco atributos de 0 a 10, média × 10 =
-pontuação SCA. Isso permite comparar provas entre si, entre pessoas e ao longo
-do tempo — e é o que faz o site ser ferramenta, não vitrine.
-
-O preparo (dose, água, temperatura, tempo, moagem) fica na mesma ficha porque a
-mesma nota com ratio diferente é outro café.
-
-## Como a segurança funciona
-
-O site usa **apenas a chave publicável** do Supabase — ela vai para o navegador
-e isso é intencional. O que protege os dados é Row Level Security:
-
-| Papel | select | insert / update / delete |
-| --- | --- | --- |
-| `anon` (navegador) | ✅ liberado | ❌ revogado |
-| `service_role` (seu painel) | ✅ | ✅ |
-
-Nenhuma chave secreta existe neste repositório.
-
-## Modelo de dados
-
-```
-produtores ──< lotes ──< provas
-```
-
-- `produtores` — nome, região, estado, altitude
-- `lotes` — variedade, processo, torra, safra
-- `provas` — método, dose, água, temperatura, tempo, moagem, 5 notas
-- `total` — coluna gerada (`generated always as ... stored`): média das 5 notas × 10
-- `ratio` — coluna gerada: `agua_ml / dose_g`
-
-O site lê a view `vw_provas`, que junta as três tabelas.
-
-## Rodar local
+Você escreve o que quer, o TAMPA traduz para uma configuração, gera o script,
+mostra o script e aplica na sua máquina (serviço de usuário do systemd e, se
+você pedir, autostart). Nada de sudo, nada de conta em nuvem, nada de telemetria.
 
 ```bash
-npm install
-cp .env.example .env.local   # preencha URL e chave publishable
-npm run dev                  # http://localhost:3000
+./TAMPA-x86_64.AppImage "quando a memória passar de 80%, fecha as abas
+esquecidas há mais de meia hora; em crítico, fecha o que mais consome"
 ```
 
-Sem `.env.local` o site sobe e mostra um aviso — não quebra.
+O que sai disso:
 
-## Banco
+```
+TAMPA · entendi assim:
+  pedido:  "quando a memória passar de 80%, fecha as abas esquecidas..."
+  · fecha de verdade
+  · quem cai primeiro: o mais antigo
+  · olhando a RAM
+  · limite de RAM em 80%
+  · aba esquecida depois de 30 minutos
+  · procura abas no Firefox (o Chromium precisa de extensão)
 
-As migrations ficam em `supabase/migrations/`:
+  modo FECHAR_ABAS · RAM 80% · CPU 70% · ocioso 30 min · fecha de verdade: sim
+
+script gerado (nada foi aplicado):
+  ...
+```
+
+Aplicar é um passo separado e explícito:
 
 ```bash
-# no SQL Editor do painel Supabase, nesta ordem:
-# 0001_schema.sql   tabelas, view, RLS
-# 0002_seed.sql     6 produtores, 8 lotes, 11 provas
+./TAMPA-x86_64.AppImage "quando a memória passar de 80%, ..." --aplicar
 ```
 
-## Deploy
+## O que ele instala
 
-Projeto na Vercel apontando para este repositório. Variáveis de ambiente:
-
-```
-NEXT_PUBLIC_SUPABASE_URL
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-```
-
-## Rotas
-
-Nove rotas, todas lendo a mesma view `vw_provas` — nenhuma inventa dado.
-
-| Rota | O que é |
+| Peça | Onde |
 | --- | --- |
-| `/` | capa com o altímetro, lista de provas, filtro por método |
-| `/prova/[id]` | ficha completa, nota em sangria, perfil, preparo, comentário |
-| `/ranking` | ordem por nota, barra relativa ao topo, filtro por método |
-| `/produtores` | grade de sítios com média, região e altitude |
-| `/produtores/[slug]` | as provas de um produtor, ordenadas |
-| `/metodos` | média, piso e teto por método + faixa de dispersão |
-| `/diario` | o arquivo em ordem de data, com o comentário de cada prova |
-| `/plano` | plano sensorial em SVG, eixos escolhidos, médias como quadrante |
-| `/comparar` | duas provas lado a lado, atributo por atributo |
-| `/sobre` | método de avaliação e faixas de nota |
+| configuração | `~/.config/tampa/config.json` |
+| serviço de usuário | `~/.config/systemd/user/tampa.service` |
+| autostart (se pedido) | `~/.config/autostart/tampa.desktop` |
+| histórico de ações | `~/.local/state/tampa/` |
 
-### Onde o vidro aparece
+O serviço roda como **você** (`systemd --user`), com `Nice=5` e I/O ocioso: ele
+não compete com o que você está fazendo. Para desfazer:
 
-Só em superfície de controle, como o iOS faz com barras e botões — nunca
-vestindo texto ou cartão de dado. No CSS servido são três seletores:
-`.vidro` (pílulas de navegação), `.filtros` (barra de filtros) e
-`.segmentado` (eixos do plano). A tira de estatísticas virou folha sólida,
-o cabeçalho ao rolar virou fio de papel e a folha de seções é papel.
+```bash
+./TAMPA-x86_64.AppImage --remover
+```
 
-## A planilha
+## Como ele decide
 
-Três abas, cada uma fazendo o que só uma planilha sabe fazer:
+Três níveis de pressão, medidos no `/proc` a cada 2 segundos:
 
-| Aba | Para quê |
+| nível | quando | o que acontece |
+| --- | --- | --- |
+| `ok` | abaixo dos limites | nada |
+| `cheio` | RAM ≥ 78% ou CPU ≥ 70% | cai a **aba esquecida** mais antiga |
+| `critico` | RAM ≥ 90% ou CPU ≥ 90% | cai o **maior consumidor** |
+
+Modos: `FECHAR_ABAS` (padrão, foca no que você esqueceu), `GERENCIAR` (cuida do
+processo inteiro) e `AVISAR` (não fecha nada, só registra e mostra).
+
+### Sobre fechar abas
+
+Abrir aba viva é destrutivo — dá para perder um formulário pela metade. Então:
+
+* o TAMPA **lê** o `sessionstore` do Firefox (só leitura, sem tocar no perfil)
+  para saber quais abas estão paradas há quanto tempo;
+* quando decide agir numa aba, ele **arquiva a URL em markdown** em
+  `~/.local/state/tampa/abas/` e avisa — a aba não é morta;
+* em nível crítico, o alvo é o **processo** que mais consome (janela inteira);
+* Chromium/Chrome não expõem as abas sem extensão: neles o TAMPA trata a
+  janela, não a aba. Ele avisa isso quando você pede por navegador.
+
+### Quem nunca é tocado
+
+`systemd`, `dbus-daemon`, `Xorg`, `Xwayland`, `kwin_wayland`, `gnome-shell`,
+`plasmashell`, `pipewire`, `wireplumber`, `xdg-desktop-portal`, `sshd`, o próprio
+`tampa`. A lista fica em `protegidos`, na configuração.
+
+## O painel
+
+Sem argumentos, num terminal, abre o painel:
+
+```
+TAMPA · 28/11 07:11:30
+  RAM    7% (283/3939 MB) · CPU    0% · carga 0.17 · swap   0%
+  nível: OK   modo: FECHAR_ABAS   ação: não
+  porque: pressão dentro do combinado
+
+  tipo       app                 mb    cpu   ocioso  alvo
+  app        bash                 3     0%    agora
+```
+
+Fora do terminal (menu do sistema), ele abre um terminal sozinho e, se não
+houver nenhum, cai para uma leitura em texto.
+
+## Ver antes de agir
+
+```bash
+./TAMPA-x86_64.AppImage --vigiar --uma-vez --simular      # não faz nada, só mostra
+./TAMPA-x86_64.AppImage --vigiar --uma-vez --simular --teste-pressao critico
+./TAMPA-x86_64.AppImage "sua frase" --aplicar --simular   # mostra o script sem aplicar
+./TAMPA-x86_64.AppImage "sua frase" --gerar-script ~/tampa.sh
+bash ~/tampa.sh --conferir                                # o script também sabe se explicar
+```
+
+## O que a frase entende
+
+| você escreve | vira |
 | --- | --- |
-| `Provas` | as 11 provas com nota, os cinco atributos, preparo e comentário — o mesmo dado que o site lê |
-| `Resumo` | médias por método com gráfico de barras nativo, recalculado sozinho |
-| `Site` | o mapa das rotas, o que cada uma calcula, a origem do dado, e a paleta |
+| "memória/RAM acima de 85%" · "cpu acima de 90%" | limites de pressão |
+| "abas esquecidas/paradas há meia hora" · "há 2 horas" | tempo de ociosidade |
+| "o mais antigo" · "o que mais consome" | ordem da fila |
+| "fecha/mata/derruba" · "só avisa/não fecha nada" | modo |
+| "junto com o sistema" · "sobe automaticamente" | autostart |
+| "firefox" · "chrome/chromium" | qual navegador ler |
 
-`Site` é documento, não duplicata: serve para bater o site contra a planilha
-quando alguém quiser saber de onde vem a barra do ranking ou o quadrante do
-plano. Cada linha diz a rota, o que ela mostra e de que parte do Postgres
-sai — `vw_provas`, um `group by`, uma ordenação por data ou dois atributos
-cruzados. As três últimas linhas são a prova de produção: `200 em 114 ms`
-no preflight do build, escrita negada com a chave publicável (RLS), e as
-nove rotas renderizadas.
+O que não for reconhecido aparece como aviso (`!`) na saída — melhor assumir o
+padrão e dizer do que inventar.
 
-## Licença
+## Instalar
 
-MIT
+Pré-requisitos no Arch: `python` (o resto é biblioteca padrão).
+
+```bash
+# se você baixou o AppImage
+chmod +x TAMPA-x86_64.AppImage
+./TAMPA-x86_64.AppImage --aplicar
+
+# ou, para ter o comando no PATH
+mkdir -p ~/.local/bin && mv TAMPA-x86_64.AppImage ~/.local/bin/tampa
+```
+
+## Compilar do zero
+
+```bash
+python3 build/empacotar.py
+```
+
+Isso compila o runtime em C (`build/runtime.c`), monta o AppDir e gera a imagem
+squashfs — **sem** `mksquashfs` e **sem** root: a imagem é escrita em Python
+puro (`packaging/imagem.py`). Precisa só de `gcc` e da `zlib`.
+
+O runtime procura a imagem depois do ELF e tenta, em ordem: montar pelo kernel
+(dispositivo de laço), montar por FUSE (`/dev/fuse`) e, se nada funcionar,
+**extrair para um diretório temporário e rodar**. `TAMPA_VERBOSO=1` mostra qual
+caminho foi usado; `TAMPA_MODO_MONTAGEM=extrair` força o último.
+
+Testes:
+
+```bash
+python3 -m unittest discover -s testes -t . -v
+```
+
+## Estrutura
+
+```
+tampa/nucleo.py       medição (/proc), abas do Firefox, decisão, execução
+tampa/pedido.py       português → receita → script → aplicação
+tampa/cli.py          painel curses, argumentos, serviço de usuário
+build/runtime.c       runtime do AppImage (loop, FUSE, extração)
+build/empacotar.py    compila o runtime e monta o AppImage
+packaging/imagem.py   escritor de squashfs 4.0 em Python puro
+testes/               41 testes, sem rede e sem root
+```
+
+## Limites, sem rodeio
+
+* **Chromium** não expõe abas: sem extensão, o TAMPA não sabe o que está parado
+  dentro da janela.
+* O `sessionstore` do Firefox é um retrato do momento — abas abertas depois da
+  última gravação só aparecem no próximo retrato.
+* Fechar processo é irreversível. Por isso o padrão é simular/arquivar, e o
+  `--fechar` é opt-in.
+* O caminho FUSE depende de `/dev/fuse`; em ambiente sem FUSE o TAMPA extrai e
+  roda, o que custa alguns segundos na primeira execução.

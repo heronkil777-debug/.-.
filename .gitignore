@@ -1,14 +1,11 @@
-node_modules/
-.next/
-out/
+# artefatos de build
 dist/
 build/
-.vercel/
-.env
-.env.*
-!.env.example
-.DS_Store
-*.log
+*.AppDir/
+*.AppImage
+__pycache__/
+*.pyc
+.pytest_cache/
 
-*.tsbuildinfo
-next-env.d.ts
+# estado local
+*.log

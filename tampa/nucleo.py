@@ -1,0 +1,724 @@
+"""núcleo do TAMPA: mede pressão, escolhe a vítima, age.
+
+Sem dependência de nada fora da biblioteca padrão do Python 3.11+.
+Todas as leituras são de /proc (só o que o próprio usuário pode ler).
+O modo `--simular` impede qualquer escrita em disco e qualquer sinal.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import time
+from dataclasses import dataclass, field, asdict
+from pathlib import Path
+
+# ---------------------------------------------------------------- configuração
+
+PADRAO = {
+    "ram": 0.78,       # fração de RAM usada que conta como "cheio"
+    "cpu": 0.70,       # fração de CPU usada que conta como "cheio"
+    "ram_critica": 0.90,
+    "cpu_critica": 0.90,
+    "ocioso": 900,     # s de inatividade para a aba contar como esquecida
+    "min_mb": 250,     # abaixo disso não vale a pena fechar
+    "cooldown": 45,    # s entre duas ações
+    "intervalo": 2.0,  # s entre leituras
+    "modo": "FECHAR_ABAS",
+    "ordem": "mais_antiga",   # mais_antiga | maior_consumo
+    "fechar_abas": False,     # fechar de verdade (senão só sugere)
+    "protegidos": [
+        "systemd", "dbus-daemon", "Xorg", "Xwayland", "kwin_wayland",
+        "gnome-shell", "plasmashell", "pipewire", "wireplumber", "xdg-desktop-portal",
+        "sshd", "tampa", "python3",
+    ],
+}
+
+MODOS = ("FECHAR_ABAS", "GERENCIAR", "AVISAR")
+ORDENS = ("mais_antiga", "maior_consumo")
+
+DIR_ESTADO = Path(os.environ.get("TAMPA_STATE", Path.home() / ".local/state/tampa"))
+
+
+def carregar_config(caminho: Path | None = None) -> dict:
+    cfg = dict(PADRAO)
+    caminho = caminho or Path.home() / ".config/tampa/config.json"
+    try:
+        cfg.update(json.loads(Path(caminho).read_text("utf-8")))
+    except (OSError, ValueError):
+        pass
+    return cfg
+
+
+def salvar_config(cfg: dict, caminho: Path | None = None) -> None:
+    caminho = Path(caminho or Path.home() / ".config/tampa/config.json")
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    limpo = {k: cfg[k] for k in PADRAO if k in cfg}
+    caminho.write_text(json.dumps(limpo, indent=2, ensure_ascii=False) + "\n", "utf-8")
+
+
+# --------------------------------------------------------------------- /proc
+
+def _ler(p: str | Path) -> str:
+    try:
+        return Path(p).read_text("utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def _nproc() -> int:
+    return os.cpu_count() or 1
+
+
+@dataclass
+class Pressao:
+    ram: float = 0.0            # 0..1
+    ram_usada: int = 0          # bytes
+    ram_total: int = 0
+    swap: float = 0.0
+    cpu: float = 0.0            # 0..1
+    carga: float = 0.0
+    nproc: int = 1
+
+    @property
+    def ram_mb(self) -> int:
+        return self.ram_usada // (1024 * 1024)
+
+    @property
+    def total_mb(self) -> int:
+        return self.ram_total // (1024 * 1024)
+
+    def resumo(self) -> str:
+        return (f"RAM {self.ram * 100:4.0f}% ({self.ram_mb}/{self.total_mb} MB) · "
+                f"CPU {self.cpu * 100:4.0f}% · carga {self.carga:.2f} · swap {self.swap * 100:3.0f}%")
+
+
+def ler_memoria() -> tuple[float, int, int, float]:
+    """Devolve (fração usada, usada em bytes, total em bytes, fração de swap)."""
+    texto = _ler("/proc/meminfo")
+    if not texto:
+        return 0.0, 0, 0, 0.0
+    campos = {}
+    for linha in texto.splitlines():
+        if ":" in linha:
+            chave, resto = linha.split(":", 1)
+            campos[chave] = resto.split()
+    def kb(k):
+        return int(campos.get(k, ["0"])[0]) * 1024
+    total = kb("MemTotal")
+    disp = kb("MemAvailable") or (kb("MemFree") + kb("Buffers") + kb("Cached"))
+    usada = max(0, total - disp)
+    swap_total = kb("SwapTotal")
+    swap_livre = kb("SwapFree")
+    swap = 0.0 if swap_total == 0 else (swap_total - swap_livre) / swap_total
+    return (usada / total if total else 0.0), usada, total, swap
+
+
+class AmostradorCPU:
+    """CPU total e por processo a partir do delta de /proc/stat e /proc/<pid>/stat."""
+
+    def __init__(self) -> None:
+        self._anterior: dict[str, tuple[int, int]] = {}
+        self._t = 0.0
+
+    @staticmethod
+    def _ler_stat_total() -> tuple[int, int]:
+        linha = _ler("/proc/stat").splitlines()[0].split()
+        vals = [int(v) for v in linha[1:]]
+        ocioso = vals[3] + (vals[4] if len(vals) > 4 else 0)
+        return sum(vals), ocioso
+
+    def total(self) -> float:
+        agora = self._ler_stat_total()
+        antes = self._anterior.get("cpu")
+        self._anterior["cpu"] = agora
+        if not antes:
+            return 0.0
+        dt = agora[0] - antes[0]
+        di = agora[1] - antes[1]
+        return 0.0 if dt <= 0 else max(0.0, min(1.0, (dt - di) / dt))
+
+    def processo(self, pid: int, chave: str) -> float:
+        """CPU% do processo desde a última chamada (pode passar de 100% em vários núcleos)."""
+        stat = _ler(f"/proc/{pid}/stat")
+        if not stat:
+            return 0.0
+        # o campo comm pode ter espaços e parênteses
+        fecha = stat.rfind(")")
+        campos = stat[fecha + 2:].split()
+        try:
+            utime, stime = int(campos[11]), int(campos[12])
+        except (IndexError, ValueError):
+            return 0.0
+        agora = utime + stime
+        antes = self._anterior.get(chave, (agora, 0))[0]
+        self._anterior[chave] = (agora, 0)
+        seg = max(1e-3, time.monotonic() - self._t) if self._t else 1e-3
+        return max(0.0, (agora - antes) / (os.sysconf("SC_CLK_TCK") * seg) * 100.0)
+
+    def marcar(self) -> None:
+        self._t = time.monotonic()
+
+
+_SMP = AmostradorCPU()
+
+
+def medir_pressao() -> Pressao:
+    ram, usada, total, swap = ler_memoria()
+    try:
+        carga = os.getloadavg()[0]
+    except OSError:
+        carga = 0.0
+    return Pressao(ram=ram, ram_usada=usada, ram_total=total, swap=swap,
+                   cpu=_SMP.total(), carga=carga, nproc=_nproc())
+
+
+# ----------------------------------------------------------------- processos
+
+@dataclass
+class Processo:
+    pid: int
+    ppid: int
+    nome: str
+    cmdline: str
+    rss: int
+    cpu: float
+    usuario: str
+    cgroup: str
+    tipo: str = "app"       # app | renderer | firefox-conteudo | navegador
+    app: str = ""
+    inicio: float = 0.0     # timestamp de boot do processo (epoch)
+
+    @property
+    def mb(self) -> float:
+        return self.rss / (1024 * 1024)
+
+
+def _cmdline(pid: int) -> str:
+    bruto = _ler(f"/proc/{pid}/cmdline")
+    return bruto.replace("\0", " ").strip()
+
+
+def _usuario(pid: int) -> str:
+    try:
+        return Path(f"/proc/{pid}").owner()
+    except (OSError, KeyError):
+        return "?"
+
+
+def _cgroup(pid: int) -> str:
+    return _ler(f"/proc/{pid}/cgroup").strip().splitlines()[-1] if _ler(f"/proc/{pid}/cgroup") else ""
+
+
+def _rss(pid: int) -> int:
+    for arquivo, chave in (("status", "VmRSS:"), ("statm", None)):
+        texto = _ler(f"/proc/{pid}/{arquivo}")
+        if not texto:
+            continue
+        if chave:
+            for linha in texto.splitlines():
+                if linha.startswith(chave):
+                    try:
+                        return int(linha.split()[1]) * 1024
+                    except (IndexError, ValueError):
+                        break
+        else:
+            try:
+                return int(texto.split()[1]) * os.sysconf("SC_PAGE_SIZE")
+            except (IndexError, ValueError):
+                pass
+    return 0
+
+
+def _classificar(proc: Processo) -> None:
+    cmd = proc.cmdline
+    if "--type=renderer" in cmd:
+        proc.tipo = "renderer"
+        proc.app = "Chromium/Electron" if proc.nome not in ("chromium", "chrome") else "Chromium"
+        m = re.search(r"--application-name=([\w .-]+)", cmd)
+        if m:
+            proc.app = m.group(1)
+    elif "firefox" in proc.nome.lower() or "/firefox" in cmd:
+        if "-contentproc" in cmd or "Isolated Web Content" in cmd:
+            proc.tipo = "firefox-conteudo"
+            proc.app = "Firefox"
+        else:
+            proc.tipo = "navegador"
+            proc.app = "Firefox"
+    elif any(n in proc.nome for n in ("chromium", "chrome", "brave", "vivaldi")):
+        proc.tipo = "navegador"
+        proc.app = "Chromium"
+    else:
+        proc.tipo = "app"
+        proc.app = os.path.basename(cmd.split(" ")[0]) or proc.nome
+
+
+def listar_processos(somente_meus: bool = True) -> list[Processo]:
+    eu = str(os.getuid())
+    saida: list[Processo] = []
+    _SMP.marcar()
+    for entrada in os.listdir("/proc"):
+        if not entrada.isdigit():
+            continue
+        pid = int(entrada)
+        stat = _ler(f"/proc/{pid}/stat")
+        if not stat or ")" not in stat:
+            continue
+        nome = stat[stat.find("(") + 1:stat.rfind(")")]
+        resto = stat[stat.rfind(")") + 2:].split()
+        try:
+            ppid = int(resto[1])
+            inicio_ticks = int(resto[19])
+        except (IndexError, ValueError):
+            continue
+        if somente_meus:
+            st = _ler(f"/proc/{pid}/status")
+            if "Uid:" in st and st.split("Uid:")[1].split()[0] != eu:
+                continue
+        proc = Processo(pid=pid, ppid=ppid, nome=nome, cmdline=_cmdline(pid),
+                        rss=_rss(pid), cpu=0.0, usuario=_usuario(pid), cgroup=_cgroup(pid),
+                        inicio=float(inicio_ticks) / os.sysconf("SC_CLK_TCK"))
+        if proc.rss <= 0:
+            continue
+        proc.cpu = _SMP.processo(pid, f"{pid}:{inicio_ticks}")
+        _classificar(proc)
+        saida.append(proc)
+    return saida
+
+
+# -------------------------------------------------------------------- janelas
+
+def _exec(cmd: list[str], timeout: float = 2.0) -> str:
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+        return r.stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def janelas() -> dict[int, str]:
+    """pid -> título da janela. wmctrl, depois xdotool, depois hyprctl. Sem eles, vazio."""
+    titulos: dict[int, str] = {}
+    if shutil.which("wmctrl"):
+        for linha in _exec(["wmctrl", "-lp"]).splitlines():
+            partes = linha.split(None, 4)
+            if len(partes) >= 5 and partes[2].isdigit():
+                titulos[int(partes[2])] = partes[4]
+    if not titulos and shutil.which("xdotool"):
+        for wid in _exec(["xdotool", "search", "--onlyvisible", "--name", "."]).split():
+            pid = _exec(["xdotool", "getwindowpid", wid]).strip()
+            nome = _exec(["xdotool", "getwindowname", wid]).strip()
+            if pid.isdigit():
+                titulos.setdefault(int(pid), nome)
+    if not titulos and shutil.which("hyprctl"):
+        try:
+            dados = json.loads(_exec(["hyprctl", "clients", "-j"]) or "[]")
+            for c in dados:
+                if c.get("pid"):
+                    titulos[int(c["pid"])] = c.get("title", "")
+        except ValueError:
+            pass
+    return titulos
+
+
+# ------------------------------------------------------- abas do Firefox
+
+_URLS_IGNORADAS = ("about:newtab", "about:blank", "about:home", "about:welcome",
+                   "about:sessionrestore", "about:privatebrowsing")
+
+
+def _descomprimir(dados: bytes) -> bytes:
+    import zlib
+    if dados[:6] == b"mozLz4":   # cabeçalho: "mozLz4\0\0" (8 bytes)
+        # cabeçalho é magic(4) + versão(4); algumas versões gravam 12 bytes
+        for corte in (8, 12):
+            try:
+                return zlib.decompress(dados[corte:])
+            except zlib.error:
+                continue
+        return b""
+    try:
+        return zlib.decompress(dados)
+    except zlib.error:
+        return dados
+
+
+def abas_firefox(perfis: list[Path] | None = None) -> list[dict]:
+    """Abas recuperáveis do sessionstore, com o instante do último acesso.
+
+    Só leitura: nada é escrito no perfil. Devolve abas não fixadas e não vazias.
+    """
+    if perfis is None:
+        forca = os.environ.get("TAMPA_FIREFOX")
+        bases = ([Path(forca)] if forca else [
+            Path.home() / ".mozilla/firefox",
+            # Firefox do Flatpak guarda o perfil no sandbox
+            Path.home() / ".var/app/org.mozilla.firefox/.mozilla/firefox",
+        ])
+        perfis = [p for base in bases if base.is_dir()
+                  for p in base.glob("*") if (p / "sessionstore-backups").is_dir()]
+    abas: list[dict] = []
+    for perfil in perfis:
+        for nome in ("recovery.jsonlz4", "recovery.baklz4", "previous.jsonlz4"):
+            arq = perfil / "sessionstore-backups" / nome
+            if not arq.exists():
+                continue
+            try:
+                dados = json.loads(_descomprimir(arq.read_bytes()) or b"{}")
+            except (OSError, ValueError):
+                continue
+            for janela in dados.get("windows", []):
+                for aba in janela.get("tabs", []):
+                    if aba.get("pinned"):
+                        continue
+                    entradas = aba.get("entries") or []
+                    if not entradas:
+                        continue
+                    idx = min(max(0, aba.get("index", 1) - 1), len(entradas) - 1)
+                    entrada = entradas[idx]
+                    url = entrada.get("url", "")
+                    if url.startswith(_URLS_IGNORADAS) or not url:
+                        continue
+                    abas.append({
+                        "titulo": (entrada.get("title") or url)[:120],
+                        "url": url,
+                        "ultimo_uso": float(aba.get("lastAccessed", 0)) / 1000.0,
+                        "janela": dados.get("selectedWindow", 1),
+                        "arquivo": str(arq),
+                        "perfil": perfil.name,
+                    })
+            break
+    return abas
+
+
+# ------------------------------------------------------------------ alvos
+
+@dataclass
+class Alvo:
+    chave: str
+    tipo: str
+    app: str
+    titulo: str
+    pid: int | None
+    rss: int
+    cpu: float
+    ultimo_uso: float
+    ocioso: float
+    motivo: str = ""
+    pode_fechar: bool = True
+    como: str = ""
+
+    @property
+    def mb(self) -> float:
+        return self.rss / (1024 * 1024)
+
+    @property
+    def ocioso_txt(self) -> str:
+        m = int(self.ocioso // 60)
+        return "agora" if m < 1 else (f"{m} min" if m < 60 else f"{m // 60} h {m % 60:02d}")
+
+    def linha(self) -> dict:
+        d = asdict(self)
+        d["mb"] = round(self.mb, 1)
+        d["ocioso_txt"] = self.ocioso_txt
+        return d
+
+
+class Coletor:
+    """Reúne a matéria-prima. Cada método pode ser trocado por um dublê nos testes."""
+
+    def pressao(self) -> Pressao:
+        return medir_pressao()
+
+    def processos(self) -> list[Processo]:
+        return listar_processos()
+
+    def janelas(self) -> dict[int, str]:
+        return janelas()
+
+    def abas(self) -> list[dict]:
+        return abas_firefox()
+
+    def ociosidade_sistema(self) -> float:
+        """Segundos desde o último input do usuário. /dev/input não é legível como
+        usuário comum, então usamos o relógio de sessão do idle."""
+        for cmd in (["xprintidle"], ["hyprctl", "cursorpos"]):
+            out = _exec(cmd).strip()
+            if out.isdigit():
+                return int(out) / 1000.0
+        minutos = _ler("/proc/uptime").split()
+        return 0.0 if not minutos else 0.0
+
+
+def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict],
+                 cfg: dict, agora: float | None = None) -> list[Alvo]:
+    agora = agora or time.time()
+    for p in procs:                     # aceita processo cru ou já classificado
+        if p.tipo == "app" and not p.app:
+            _classificar(p)
+    alvos: list[Alvo] = []
+
+    # 1. navegadores: soma por árvore (pai + filhos identificados pelo cgroup/cmdline)
+    por_pid = {p.pid: p for p in procs}
+    arvores: dict[int, list[Processo]] = {}
+    for p in procs:
+        if p.tipo in ("navegador", "renderer", "firefox-conteudo"):
+            raiz = p.pid
+            vistos = set()
+            while raiz in por_pid and por_pid[raiz].ppid in por_pid and raiz not in vistos:
+                vistos.add(raiz)
+                pai = por_pid[por_pid[raiz].ppid]
+                if pai.tipo in ("navegador", "renderer", "firefox-conteudo"):
+                    raiz = pai.pid
+                else:
+                    break
+            arvores.setdefault(raiz, []).append(p)
+    for raiz, membros in arvores.items():
+        rss = sum(m.rss for m in membros)
+        cpu = sum(m.cpu for m in membros)
+        topo = por_pid[raiz]
+        titulo = titulos.get(raiz, "")
+        n_abas = len([a for a in abas]) if abas else 0
+        alvos.append(Alvo(
+            chave=f"arvore:{raiz}", tipo="navegador",
+            app=topo.app or topo.nome,
+            titulo=titulo or f"{len(membros)} processos",
+            pid=raiz, rss=rss, cpu=cpu,
+            ultimo_uso=0.0, ocioso=0.0,
+            pode_fechar=False,
+            como="processo principal: nunca é fechado",
+            motivo=f"{len(membros)} processos · {n_abas} abas recuperáveis" if abas else f"{len(membros)} processos",
+        ))
+
+    # 2. abas do Firefox (fonte de verdade da ociosidade: sessionstore)
+    for aba in abas:
+        ocioso = max(0.0, agora - aba["ultimo_uso"]) if aba["ultimo_uso"] else float("inf")
+        alvos.append(Alvo(
+            chave=f"aba:{aba['url'][:120]}",
+            tipo="aba", app="Firefox", titulo=aba["titulo"],
+            pid=None, rss=0, cpu=0.0,
+            ultimo_uso=aba["ultimo_uso"], ocioso=ocioso,
+            pode_fechar=False,
+            como="aba do Firefox: fecha pelo navegador ou pelo arquivo de recuperação",
+            motivo=aba["url"][:70],
+        ))
+
+    # 3. aplicativos comuns
+    for p in procs:
+        if p.tipo != "app":
+            continue
+        if p.nome in cfg["protegidos"] or p.pid == os.getpid():
+            continue
+        alvos.append(Alvo(
+            chave=f"pid:{p.pid}", tipo="app",
+            app=p.nome, titulo=titulos.get(p.pid, ""),
+            pid=p.pid, rss=p.rss, cpu=p.cpu,
+            ultimo_uso=0.0, ocioso=0.0,
+            pode_fechar=True,
+            como="SIGTERM no processo (educado: ele salva e sai)",
+            motivo=p.cmdline[:80] or p.nome,
+        ))
+    return alvos
+
+
+def pontuar(alvos: list[Alvo], pressao: Pressao) -> list[Alvo]:
+    for a in alvos:
+        ram_p = a.rss / pressao.ram_total if pressao.ram_total else 0.0
+        cpu_p = min(1.0, a.cpu / 100.0 / pressao.nproc)
+        a.motivo = a.motivo or ""
+        setattr(a, "_consumo", ram_p * 0.7 + cpu_p * 0.3)
+    return alvos
+
+
+# ---------------------------------------------------------------- decisão
+
+@dataclass
+class Decisao:
+    nivel: str            # ok | cheio | critico
+    modo: str             # FECHAR_ABAS | GERENCIAR | AVISAR
+    alvo: Alvo | None
+    executar: bool
+    porque: str
+    pressao: Pressao = field(default_factory=Pressao)
+
+    def linha(self) -> dict:
+        return {
+            "nivel": self.nivel, "modo": self.modo,
+            "alvo": self.alvo.chave if self.alvo else None,
+            "app": self.alvo.app if self.alvo else None,
+            "executar": self.executar, "porque": self.porque,
+            "pressao": {"ram": round(self.pressao.ram, 3), "cpu": round(self.pressao.cpu, 3)},
+        }
+
+
+def nivel_de(pressao: Pressao, cfg: dict) -> str:
+    if pressao.ram >= cfg["ram_critica"] or pressao.cpu >= cfg["cpu_critica"]:
+        return "critico"
+    if pressao.ram >= cfg["ram"] or pressao.cpu >= cfg["cpu"]:
+        return "cheio"
+    return "ok"
+
+
+def decidir(alvos: list[Alvo], pressao: Pressao, cfg: dict,
+            ultima_acao: float = 0.0, agora: float | None = None) -> Decisao:
+    agora = agora or time.time()
+    nivel = nivel_de(pressao, cfg)
+    modo = cfg["modo"]
+    if nivel == "ok":
+        return Decisao(nivel, modo, None, False, "pressão dentro do combinado", pressao)
+
+    resfriando = (agora - ultima_acao) < cfg["cooldown"]
+    criticos = [a for a in alvos if a.tipo in ("app", "aba", "navegador")]
+    apps = [a for a in criticos if a.tipo == "app" and a.pode_fechar]
+    abas = [a for a in criticos if a.tipo == "aba"]
+    arvores = [a for a in criticos if a.tipo == "navegador"]
+
+    if modo == "AVISAR":
+        candidato = max(apps or arvores, key=lambda a: a.rss, default=None)
+        return Decisao(nivel, modo, candidato, False,
+                       "modo avisar: nada é fechado", pressao)
+
+    if modo == "GERENCIAR":
+        consumo = sorted((apps or arvores), key=lambda a: (a.rss, a.cpu), reverse=True)
+        if not consumo:
+            return Decisao(nivel, modo, None, False, "ninguém elegível", pressao)
+        alvo = consumo[0]
+        return Decisao(nivel, modo, alvo, not resfriando and cfg["fechar_abas"],
+                       "maior consumo" + (" (aguardando resfriamento)" if resfriando else ""),
+                       pressao)
+
+    # FECHAR_ABAS — o modo da ideia: primeiro o que se esqueceu, depois o que pesa
+    esquecidas = [
+        a for a in abas
+        if a.ocioso >= cfg["ocioso"] and cfg["min_mb"] * 1024 * 1024 <= max(a.rss, cfg["min_mb"] * 1024 * 1024)
+    ]
+    if cfg["ordem"] == "maior_consumo":
+        esquecidas.sort(key=lambda a: a.rss, reverse=True)
+    else:
+        esquecidas.sort(key=lambda a: (-a.ocioso, -a.rss))
+
+    if esquecidas:
+        alvo = esquecidas[0]
+        porque = f"esquecida há {alvo.ocioso_txt}"
+    else:
+        pesadas = sorted(abas, key=lambda a: a.rss, reverse=True)
+        if nivel == "critico" and pesadas:
+            alvo, porque = pesadas[0], "crítico: a mais pesada"
+        else:
+            gorduchos = sorted(apps, key=lambda a: a.rss, reverse=True)
+            if gorduchos and nivel == "critico":
+                alvo, porque = gorduchos[0], "crítico: o processo que mais consome"
+            else:
+                return Decisao(nivel, modo, None, False,
+                               "nenhuma aba esquecida acima do limite", pressao)
+    if resfriando:
+        return Decisao(nivel, modo, alvo, False, porque + " · aguardando resfriamento", pressao)
+    return Decisao(nivel, modo, alvo, bool(cfg["fechar_abas"]), porque, pressao)
+
+
+# ---------------------------------------------------------------- execução
+
+def _registrar(evento: dict) -> None:
+    try:
+        DIR_ESTADO.mkdir(parents=True, exist_ok=True)
+        with (DIR_ESTADO / "acoes.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"quando": time.strftime("%Y-%m-%dT%H:%M:%S"), **evento},
+                               ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+def historico(limite: int = 30) -> list[dict]:
+    try:
+        linhas = (DIR_ESTADO / "acoes.jsonl").read_text("utf-8").splitlines()
+    except OSError:
+        return []
+    saida = []
+    for linha in reversed(linhas[-limite:]):
+        try:
+            saida.append(json.loads(linha))
+        except ValueError:
+            continue
+    return saida
+
+
+def executar(decisao: Decisao, simular: bool = False, matar=None) -> tuple[bool, str]:
+    """Executa a decisão. `simular=True` só relata. `matar` permite injetar no teste."""
+    alvo = decisao.alvo
+    if alvo is None or not decisao.executar:
+        return False, "nada a fazer"
+    matar = matar or os.kill
+    if alvo.tipo == "app" and alvo.pid:
+        if simular:
+            return True, f"[simulado] SIGTERM em {alvo.app} (pid {alvo.pid})"
+        try:
+            matar(alvo.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            return False, f"{alvo.app} já não existia"
+        except PermissionError:
+            return False, f"sem permissão para {alvo.app}"
+        _registrar({"acao": "sigterm", "app": alvo.app, "pid": alvo.pid,
+                    "mb": round(alvo.mb, 1), "porque": decisao.porque})
+        return True, f"SIGTERM em {alvo.app} (pid {alvo.pid}, {alvo.mb:.0f} MB)"
+
+    if alvo.tipo == "aba":
+        if simular:
+            return True, f"[simulado] arquivar aba “{alvo.titulo}”"
+        caminho = arquivar_aba(alvo)
+        _registrar({"acao": "arquivar_aba", "titulo": alvo.titulo,
+                    "arquivo": str(caminho), "porque": decisao.porque})
+        return True, f"aba arquivada em {caminho}"
+
+    return False, "tipo de alvo sem ação"
+
+
+def arquivar_aba(alvo: Alvo) -> Path:
+    """Guarda a aba num caderno markdown antes de qualquer coisa desaparecer."""
+    destino = DIR_ESTADO / "abas-arquivadas.md"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    linha = f"- {time.strftime('%Y-%m-%d %H:%M')} — [{alvo.titulo}]({alvo.motivo})\n"
+    with destino.open("a", encoding="utf-8") as f:
+        f.write(linha)
+    return destino
+
+
+# ------------------------------------------------------------------ laço
+
+class Motor:
+    def __init__(self, cfg: dict | None = None, coletor=None, simular: bool = False,
+                 forcar: str | None = None) -> None:
+        self.cfg = cfg or carregar_config()
+        self.coletor = coletor or Coletor()
+        self.simular = simular
+        self.forcar = forcar        # "cheio" | "critico": para ver a decisão a seco
+        self.ultima_acao = 0.0
+        self.ultimo: Decisao | None = None
+        self.alvos: list[Alvo] = []
+        self.abas: list[dict] = []
+
+    def rodada(self) -> Decisao:
+        pressao = self.coletor.pressao()
+        if self.forcar:
+            # finge pressão só na decisão: nada de medir diferente nem de mexer em /proc
+            alvo = self.cfg["ram_critica"] + 0.02 if self.forcar == "critico" else self.cfg["ram"] + 0.02
+            pressao = Pressao(ram=min(0.999, alvo), cpu=pressao.cpu,
+                              ram_usada=pressao.ram_usada, ram_total=pressao.ram_total,
+                              swap=pressao.swap, carga=pressao.carga, nproc=pressao.nproc)
+        procs = self.coletor.processos()
+        titulos = self.coletor.janelas()
+        self.abas = self.coletor.abas()
+        self.alvos = pontuar(montar_alvos(procs, titulos, self.abas, self.cfg), pressao)
+        decisao = decidir(self.alvos, pressao, self.cfg, self.ultima_acao)
+        if decisao.executar:
+            ok, detalhe = executar(decisao, self.simular)
+            if ok:
+                self.ultima_acao = time.time()
+                decisao.porque = f"{decisao.porque} → {detalhe}"
+            else:
+                decisao.porque = f"{decisao.porque} → falhou: {detalhe}"
+        self.ultimo = decisao
+        return decisao
