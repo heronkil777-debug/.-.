@@ -23,7 +23,7 @@ então localmente o app cai no espelho do seed. A verificação real roda no bui
 da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
 
 ```
-[verificar-banco] ✓ 200 em 140 ms
+[verificar-banco] ✓ 200 em 502 ms
     88   Caparaó Geisha (Sítio Canaã) · v60
     87.6 Reserva do Vale (Sítio Serra Alta) · v60
     87.2 Caparaó Geisha (Sítio Canaã) · sifao
