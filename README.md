@@ -10,7 +10,7 @@ SCA (0–100), decomposta em cinco atributos, com o preparo registrado junto.
 
 | Peça | Endereço |
 | --- | --- |
-| Site | Vercel, projeto `mesa` |
+| Site | **[mesa-taupe.vercel.app](https://mesa-taupe.vercel.app)** |
 | Banco | Supabase `xefgngdhjciuzfzqeomz` (Postgres 17, us-east-1) |
 | Planilha | [MESA — provas de café](https://docs.google.com/spreadsheets/d/1acOfJsfqLScs-LS_TttzjbKMQUZADbVoSP2eVyrbTDQ/edit) |
 | Notion | [MESA — caderno de degustação](https://app.notion.com/p/MESA-caderno-de-degusta-o-4261a5b668c1817892aad19ff43bfb6b) |
