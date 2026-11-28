@@ -168,9 +168,11 @@ def interpretar(texto: str, base: dict | None = None) -> Receita:
                 cfg[campo] = round(valor / escala, 4)
                 receita.explicacao.append(f"limite de {campo.upper()} em {valor:g}%")
 
-    # limiares "quando passar de N" sem dizer do quê: vale para RAM (o caso do pedido)
+    # limiares "quando passar de N" sem dizer do quê: vale para RAM (o caso do
+    # pedido) — mas só se nenhum limite específico já foi encontrado
+    ja_tem_limite = any(x.startswith("limite de ") for x in receita.explicacao)
     m = re.search(r"\b(?:passar|chegar|atingir|acima)\s+d[eoa]?\s*(\d{1,2})\s*%", t)
-    if m and not any(x.startswith("limite de RAM") for x in receita.explicacao):
+    if m and not ja_tem_limite:
         valor = int(m.group(1))
         if 1 <= valor <= 100:
             cfg["ram"] = round(valor / 100, 4)

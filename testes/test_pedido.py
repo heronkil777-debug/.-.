@@ -58,6 +58,17 @@ class CasoPedido(unittest.TestCase):
         self.assertEqual(r.cfg["ram"], 0.75)
 
 
+    def test_limite_especifico_nao_contamina_o_outro(self):
+        # "cpu passar de 90%" não pode virar limite de RAM
+        r = pedido.interpretar("só me avisa quando a cpu passar de 90%")
+        self.assertEqual(r.cfg["cpu"], 0.90)
+        self.assertEqual(r.cfg["ram"], nucleo.PADRAO["ram"])
+        self.assertEqual(r.cfg["modo"], "AVISAR")
+
+    def test_dois_limites_na_mesma_frase(self):
+        r = pedido.interpretar("memória acima de 80% e cpu acima de 75%")
+        self.assertEqual((r.cfg["ram"], r.cfg["cpu"]), (0.80, 0.75))
+
     def test_tempo_ocioso_em_horas_e_minutos(self):
         self.assertEqual(pedido.interpretar("fecha abas paradas há 2 horas").cfg["ocioso"], 7200)
         self.assertEqual(pedido.interpretar("fecha abas paradas há 45 minutos").cfg["ocioso"], 2700)
