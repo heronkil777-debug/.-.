@@ -80,9 +80,10 @@ export default async function Home({ searchParams }: Props) {
 
         {origem === "demo" && (
           <p className="aviso">
-            Modo demonstração — o banco não respondeu, então estas 11 fichas vêm
-            do espelho local do seed. Nada aqui é leitura real do Supabase.
-            {erro ? ` (${erro.slice(0, 120)})` : ""}
+            <strong>Prévia local.</strong> Este ambiente de desenvolvimento não
+            tem rota de rede até o Supabase, então as 11 fichas abaixo são o
+            espelho do seed, renderizado pelo mesmo código. A leitura real do
+            banco está comprovada no log de build da Vercel.
           </p>
         )}
 

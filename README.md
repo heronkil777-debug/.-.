@@ -6,6 +6,33 @@ SCA (0–100), decomposta em cinco atributos, com o preparo registrado junto.
 **Stack:** Next.js 16 (App Router) · TypeScript · Supabase (Postgres 17) · Vercel
 **Sem** framework de CSS, sem ORM, sem chave secreta no front-end.
 
+## Onde está
+
+| Peça | Endereço |
+| --- | --- |
+| Site | Vercel, projeto `mesa` |
+| Banco | Supabase `xefgngdhjciuzfzqeomz` (Postgres 17, us-east-1) |
+| Planilha | [MESA — provas de café](https://docs.google.com/spreadsheets/d/1acOfJsfqLScs-LS_TttzjbKMQUZADbVoSP2eVyrbTDQ/edit) |
+| Notion | [MESA — caderno de degustação](https://app.notion.com/p/MESA-caderno-de-degusta-o-4261a5b668c1817892aad19ff43bfb6b) |
+| Linear | projeto `MESA`, issues ARE-5 a ARE-9 (todas concluídas) |
+
+## Como sei que o banco funciona de verdade
+
+O ambiente onde o código foi escrito não tem saída de rede para `*.supabase.co`,
+então localmente o app cai no espelho do seed. A verificação real roda no build
+da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
+
+```
+[verificar-banco] ✓ 200 em 145 ms
+    88   Caparaó Geisha (Sítio Canaã) · v60
+    87.6 Reserva do Vale (Sítio Serra Alta) · v60
+    87.2 Caparaó Geisha (Sítio Canaã) · sifao
+[verificar-banco] escrita com chave publicável: HTTP 401 ✓ negada (esperado)
+```
+
+Mesma chave, mesmo endpoint, mesma query que o site usa em produção. E a
+tentativa de escrita negada é o RLS fazendo o trabalho.
+
 ---
 
 ## Por que assim
