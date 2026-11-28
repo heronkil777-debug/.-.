@@ -33,7 +33,7 @@ da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
 Mesma chave, mesmo endpoint, mesma query que o site usa em produção. E a
 tentativa de escrita negada é o RLS fazendo o trabalho.
 
-Esse log é do deploy `dpl_6NmeueCv9tNSmnWoARBeKHqJH8jq` (commit `0956ce3`),
+Esse log é do deploy `dpl_DLZFpjJPpr7aVwaPTcKv3s3i5PK6` (commit `3b46911`),
 o mesmo que serve `mesa-taupe.vercel.app` hoje.
 
 ---
@@ -53,6 +53,7 @@ O site não é um documento estático. O que rola por baixo:
 | Nota animada | a nota se conta sozinha ao aparecer | `components/nota-animada.tsx` |
 | Arco da nota | traçado do arco no detalhe | `app/prova/[id]/page.tsx` |
 | Transição de página | `app/template.tsx` remonta a cada rota | `app/template.tsx` |
+| Altímetro | régua 74–90 na capa com a melhor nota marcada | `components/altimetro.tsx` |
 
 Duas decisões que valem registro, porque são onde esse tipo de camada
 costuma quebrar:
