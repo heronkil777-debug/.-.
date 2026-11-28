@@ -1,5 +1,6 @@
 # artefatos de build
-dist/
+dist/*
+!dist/TAMPA-x86_64.AppImage.bundle
 build/
 *.AppDir/
 *.AppImage
