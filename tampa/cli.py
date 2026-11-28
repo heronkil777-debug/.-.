@@ -33,10 +33,21 @@ def _arred(n: float, casas: int = 0) -> str:
     return f"{n:,.{casas}f}".replace(",", ".")
 
 
-def barra(fracao: float, largura: int = 22) -> str:
+# meios-blocos: funcionam em qualquer fonte monoespaçada (os "░" viravam
+# quadradinhos vazios em várias fontes de terminal)
+_BLOCOS = " ▏▎▍▌▋▊▉█"
+
+
+def barra(fracao: float, largura: int = 22, vazio: str = "·") -> str:
+    """Barra de progresso com oitavos de bloco, sem depender de fonte especial."""
     fracao = max(0.0, min(1.0, fracao))
-    cheio = int(round(fracao * largura))
-    return "█" * cheio + "░" * (largura - cheio)
+    oitavos = int(round(fracao * largura * 8))
+    cheios, resto = divmod(oitavos, 8)
+    texto = "█" * cheios
+    if resto and cheios < largura:
+        texto += _BLOCOS[resto]
+        cheios += 1
+    return texto + vazio * max(0, largura - cheios)
 
 
 def nivel_marca(nivel: str) -> str:
@@ -96,22 +107,33 @@ def relatorio_json(motor: Motor, decisao: Decisao) -> str:
 # ----------------------------------------------------------------- dashboard
 
 def _pares(curses) -> None:
-    curses.start_color()
-    curses.use_default_colors()
-    if curses.COLORS >= 256:
-        laranja = 202
-        ambar = 214
-        cinza = 244
-        branco = 231
-        vermelho = 203
-    else:
-        laranja, ambar, cinza, branco, vermelho = (curses.COLOR_RED,) * 3 + (curses.COLOR_WHITE, curses.COLOR_RED)
-    curses.init_pair(1, laranja, -1)    # acento
-    curses.init_pair(2, cinza, -1)      # secundário
-    curses.init_pair(3, branco, -1)     # texto
-    curses.init_pair(4, vermelho, -1)   # crítico
-    curses.init_pair(5, ambar, -1)      # atenção
-    curses.init_pair(6, 16, laranja)    # tarja: preto sobre laranja
+    """Define as cores sem quebrar em terminal de 8, 16 ou 256 cores."""
+    try:
+        curses.start_color()
+        curses.use_default_colors()
+    except curses.error:
+        return
+    muitas = curses.COLORS >= 256
+
+    def cor(rgb: int, simples: int) -> int:
+        return rgb if muitas else min(simples, max(curses.COLORS - 1, 0))
+
+    laranja = cor(202, curses.COLOR_RED)
+    ambar = cor(214, curses.COLOR_YELLOW)
+    cinza = cor(244, curses.COLOR_WHITE)
+    branco = cor(231, curses.COLOR_WHITE)
+    vermelho = cor(203, curses.COLOR_RED)
+    fundo = -1
+    try:
+        init = curses.init_pair
+        init(1, laranja, fundo)    # acento
+        init(2, cinza, fundo)      # secundário
+        init(3, branco, fundo)     # texto
+        init(4, vermelho, fundo)   # crítico
+        init(5, ambar, fundo)      # atenção
+        init(6, curses.COLOR_BLACK, laranja)   # tarja do cabeçalho
+    except curses.error:
+        pass
 
 
 def _somar(win, y: int, x: int, texto: str, par: int = 3, largura: int | None = None) -> None:
@@ -155,6 +177,37 @@ def _confirma(stdscr, pergunta: str) -> bool:
             return True
         if tecla in (27, ord("n"), ord("N"), ord("q")):
             return False
+
+
+AJUDA = [
+    "TAMPA — fecha o que se esqueceu, nunca o que você usa",
+    "",
+    "  q / esc   sai do painel",
+    "  j / ↓     desce a lista",
+    "  k / ↑     sobe a lista",
+    "  enter     fecha o alvo marcado",
+    "  f         liga/desliga fechar de verdade (padrão: só avisa)",
+    "  m         alterna o modo (observar / fechar abas / agressivo)",
+    "  o         troca a ordem (mais_antiga / maior_consumo)",
+    "  k         mata à força o alvo marcado",
+    "  s         salva a configuração em ~/.config/tampa.toml",
+    "  r         recalcula agora",
+    "",
+    "  abas: lidas do sessionstore do Zen/Firefox sem abrir o navegador.",
+    "  protegidos: navegador, terminal, gerenciador de janelas, o TAMPA.",
+    "  pressione qualquer tecla para voltar",
+]
+
+
+def _ajuda(stdscr):
+    stdscr.timeout(-1)
+    maxy, maxx = stdscr.getmaxyx()
+    stdscr.erase()
+    for i, linha in enumerate(AJUDA[:maxy]):
+        _somar(stdscr, i, 1, linha, 1, maxx - 2)
+    stdscr.refresh()
+    stdscr.getch()
+    stdscr.timeout(1000)
 
 
 def dashboard(cfg_path: Path | None = None) -> int:
@@ -205,7 +258,8 @@ def dashboard(cfg_path: Path | None = None) -> int:
         _somar(stdscr, y, 49, "ALVO", 2, max(10, maxx - 50))
 
         ordem = sorted(motor.alvos, key=lambda a: (a.rss, a.cpu), reverse=True)
-        visiveis = max(1, maxy - 15)
+        # 8 linhas de topo + 5 de rodapé: o resto é a tabela
+        visiveis = max(1, maxy - 13)
         estado["rolagem"] = max(0, min(estado["rolagem"], max(0, len(ordem) - visiveis)))
         estado["selecao"] = max(0, min(estado["selecao"], max(0, len(ordem) - 1)))
         for i, a in enumerate(ordem[estado["rolagem"]: estado["rolagem"] + visiveis]):
@@ -228,7 +282,7 @@ def dashboard(cfg_path: Path | None = None) -> int:
             _somar(stdscr, linha, 40, a.ocioso_txt, cor)
             _somar(stdscr, linha, 49, ("← " if escolhido else "") + a.titulo, cor, max(10, maxx - 50))
 
-        # rodapé
+        # rodapé — calculado de baixo para cima para caber em qualquer altura
         ybase = maxy - 5
         _somar(stdscr, ybase, 0, " " * maxx, 6)
         _somar(stdscr, ybase, 1, f" {decisao.nivel.upper()} ", 6)
@@ -236,16 +290,15 @@ def dashboard(cfg_path: Path | None = None) -> int:
                f"modo {decisao.modo} · {'AGE' if decisao.executar else ('sugere' if decisao.alvo else 'espera')}"
                f" · {decisao.porque}", 6)
         _somar(stdscr, ybase + 1, 1,
-               f"fechar de verdade: {'SIM' if cfg['fechar_abas'] else 'não (só sugere)'}   "
-               f"ordem: {cfg['ordem']}   protegidos: {len(cfg['protegidos'])}   "
-               f"abas vistas: {len([a for a in motor.alvos if a.tipo == 'aba'])}", 2)
+               f"fechar: {'SIM' if cfg['fechar_abas'] else 'não'}   "
+               f"ordem: {cfg['ordem']}   protegidos: {len(cfg['protegidos'])}", 2)
         if estado["aviso"]:
             _somar(stdscr, ybase + 2, 1, estado["aviso"], 5, maxx - 2)
         else:
             _somar(stdscr, ybase + 2, 1,
-                   "q sai · f liga/desliga fechar · m modo · o ordem · k mata o selecionado · "
-                   "s salva · r atualiza", 2, maxx - 2)
-        _somar(stdscr, maxy - 1, 1, f"tampa {nucleo.__doc__.splitlines()[0][:40]}", 2)
+                   "q sai · enter fecha · f fecha de verdade · ? ajuda", 2, maxx - 2)
+        _somar(stdscr, maxy - 1, 1,
+               "tampa · vigia RAM/CPU · aperte ? para a ajuda", 2, maxx - 2)
         stdscr.refresh()
 
     def laco(stdscr) -> int:
@@ -291,6 +344,8 @@ def dashboard(cfg_path: Path | None = None) -> int:
             elif tecla == ord("r"):
                 estado["aviso"] = ""
                 decisao = motor.rodada()
+            elif tecla == ord("?"):
+                _ajuda(stdscr)
             elif tecla == ord("k"):
                 ordem = sorted(motor.alvos, key=lambda a: (a.rss, a.cpu), reverse=True)
                 if ordem and 0 <= estado["selecao"] < len(ordem):
@@ -554,7 +609,7 @@ def main(argv: list[str] | None = None) -> int:
                          "esquecidas quando a memória passar de 80%%\")")
     ap.add_argument("--gerar-script", nargs="?", const="-", metavar="ARQUIVO",
                     help="só gera o script, sem aplicar (padrão: imprime na tela)")
-    ap.add_argument("--versao", action="version", version="TAMPA 1.0")
+    ap.add_argument("--versao", action="version", version="TAMPA 1.1")
     args = ap.parse_args(argv)
 
     if args.pedido or args.gerar_script is not None:

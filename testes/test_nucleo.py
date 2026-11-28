@@ -223,6 +223,7 @@ class TestAbasFirefox(unittest.TestCase):
         perfil = raiz / "abc.default"
         (perfil / "sessionstore-backups").mkdir(parents=True)
         corpo = zlib.compress(json.dumps(dados).encode())
+        # plano B do leitor: "mozLz4" + zlib puro (sem o uint32 de tamanho)
         (perfil / "sessionstore-backups" / nome).write_bytes(b"mozLz4\x00\x00" + corpo)
         return perfil
 

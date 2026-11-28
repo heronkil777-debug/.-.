@@ -12,8 +12,10 @@ import os
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import time
+import zlib
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
@@ -31,10 +33,13 @@ PADRAO = {
     "modo": "FECHAR_ABAS",
     "ordem": "mais_antiga",   # mais_antiga | maior_consumo
     "fechar_abas": False,     # fechar de verdade (senão só sugere)
+    # nomes de processo que nunca são candidatos a fechar. O TAMPA vivo também
+    # é protegido por heurística (ver _e_o_proprio_tampa), porque ele aparece
+    # como "python3" — e bloquear todo "python3" esconderia o que o usuário roda.
     "protegidos": [
         "systemd", "dbus-daemon", "Xorg", "Xwayland", "kwin_wayland",
         "gnome-shell", "plasmashell", "pipewire", "wireplumber", "xdg-desktop-portal",
-        "sshd", "tampa", "python3",
+        "xdg-desktop-por", "sshd", "tampa",
     ],
 }
 
@@ -242,19 +247,72 @@ def _classificar(proc: Processo) -> None:
         m = re.search(r"--application-name=([\w .-]+)", cmd)
         if m:
             proc.app = m.group(1)
-    elif "firefox" in proc.nome.lower() or "/firefox" in cmd:
-        if "-contentproc" in cmd or "Isolated Web Content" in cmd:
+    elif any(n in proc.nome.lower() for n in
+             ("firefox", "zen", "librewolf", "waterfox", "mullvad")):
+        # o processo-filho de qualquer Firefox moderno (e do Zen) se chama
+        # "Isolated Web Content"/"WebExtensions"; quem sabe o dono é a árvore
+        if "-contentproc" in cmd or "Isolated Web Content" in cmd or "Web Content" in cmd:
             proc.tipo = "firefox-conteudo"
-            proc.app = "Firefox"
         else:
             proc.tipo = "navegador"
-            proc.app = "Firefox"
-    elif any(n in proc.nome for n in ("chromium", "chrome", "brave", "vivaldi")):
+        proc.app = _navegador_do_nome(proc.nome.lower()) or "Firefox"
+    elif any(n in proc.nome.lower() for n in ("chromium", "chrome", "brave", "vivaldi")):
         proc.tipo = "navegador"
         proc.app = "Chromium"
     else:
         proc.tipo = "app"
         proc.app = os.path.basename(cmd.split(" ")[0]) or proc.nome
+
+
+# navegadores cujos processos-filho aparecem como "Isolated Web Content" e
+# companhia: sem o mapa da árvore, o nome do filho não diz de quem é
+NAVEGADORES = {
+    "zen": "Zen", "zen-bin": "Zen", "firefox": "Firefox", "librewolf": "LibreWolf",
+    "chromium": "Chromium", "chrome": "Chrome", "google-chrome": "Chrome",
+    "brave": "Brave", "vivaldi": "Vivaldi", "opera": "Opera",
+}
+
+
+def _navegador_do_nome(nome: str) -> str:
+    for chave, marca in NAVEGADORES.items():
+        if chave in nome:
+            return marca
+    return ""
+
+
+def _e_o_proprio_tampa(p: Processo) -> bool:
+    """O TAMPA roda como `python3 -m tampa`; não pode se matar."""
+    return "tampa" in p.cmdline or p.pid == os.getpid() or p.pid == os.getppid()
+
+
+def _navegador_do_cmdline(cmd: str) -> str:
+    """Descobre o navegador pela linha de comando (o nome do processo mente).
+
+    Os filhos do Zen aparecem como "Isolated Web Content", mas a cmdline é
+    /opt/zen/zen-bin -contentproc ...
+    """
+    for pedaco in (cmd or "").split():
+        base = os.path.basename(pedaco).lower()
+        if base in NAVEGADORES:
+            return NAVEGADORES[base]
+    return ""
+
+
+def _navegador_da_arvore(procs: list[Processo]) -> dict[int, str]:
+    """pid -> navegador dono, subindo a árvore de pais."""
+    por_pid = {p.pid: p for p in procs}
+    donos: dict[int, str] = {}
+    for p in procs:
+        atual, vistos = p, set()
+        while atual and atual.pid not in vistos:
+            vistos.add(atual.pid)
+            marca = _navegador_do_cmdline(atual.cmdline) or _navegador_do_nome(
+                (atual.nome or "").lower())
+            if marca:
+                donos[p.pid] = marca
+                break
+            atual = por_pid.get(atual.ppid)
+    return donos
 
 
 def listar_processos(somente_meus: bool = True) -> list[Processo]:
@@ -331,20 +389,96 @@ _URLS_IGNORADAS = ("about:newtab", "about:blank", "about:home", "about:welcome",
                    "about:sessionrestore", "about:privatebrowsing")
 
 
-def _descomprimir(dados: bytes) -> bytes:
-    import zlib
-    if dados[:6] == b"mozLz4":   # cabeçalho: "mozLz4\0\0" (8 bytes)
-        # cabeçalho é magic(4) + versão(4); algumas versões gravam 12 bytes
-        for corte in (8, 12):
-            try:
-                return zlib.decompress(dados[corte:])
-            except zlib.error:
-                continue
-        return b""
-    try:
-        return zlib.decompress(dados)
+MAGIC_MOZLZ4 = b"mozLz40\x00"
+
+
+def _lz4_bloco(origem: bytes, tamanho: int) -> bytes:
+    """Descomprime um bloco LZ4 (formato cru, sem frame)."""
+    saida = bytearray()
+    i = 0
+    n = len(origem)
+    while i < n:
+        token = origem[i]
+        i += 1
+        literais = token >> 4
+        if literais == 15:
+            while True:
+                extra = origem[i]
+                i += 1
+                literais += extra
+                if extra != 255:
+                    break
+        saida.extend(origem[i:i + literais])
+        i += literais
+        if i >= n:
+            break
+        deslocamento = origem[i] | (origem[i + 1] << 8)
+        i += 2
+        if deslocamento == 0:
+            break
+        # o campo extra de comprimento só existe a partir de 15; casamento de
+        # 4 bytes (token 0) não tem byte extra nenhum
+        casamento = (token & 0x0F) + 4
+        if (token & 0x0F) == 15:
+            while True:
+                extra = origem[i]
+                i += 1
+                casamento += extra
+                if extra != 255:
+                    break
+        pos = len(saida) - deslocamento
+        if pos < 0:
+            break
+        for k in range(casamento):
+            saida.append(saida[pos + k])
+    return bytes(saida)
+
+
+def _descomprimir(dados: bytes) -> bytes | None:
+    """Descomprime o sessionstore do Firefox/Zen (mozlz4), com plano B em zlib.
+
+    Devolve None quando o arquivo não é reconhecível — nunca um b'' calado,
+    que faria o painel dizer "0 abas" sem motivo.
+    """
+    if dados[:8] == MAGIC_MOZLZ4:
+        if len(dados) < 12:
+            return None
+        tamanho = struct.unpack("<I", dados[8:12])[0]
+        if tamanho > 512 * 1024 * 1024:      # tamanho absurdo = arquivo quebrado
+            return None
+        try:
+            saida = _lz4_bloco(dados[12:], tamanho)
+        except (IndexError, ValueError):
+            return None
+        return saida if len(saida) == tamanho else None
+    try:                      # alguns builds gravam gzip/zlib puro (às vezes
+        return zlib.decompress(dados)          # atrás do cabeçalho "mozLz4")
     except zlib.error:
+        pass
+    if dados[:4] == b"mozL":
+        try:
+            return zlib.decompress(dados[8:])
+        except zlib.error:
+            return None
+    try:
+        json.loads(dados)     # e outros gravam JSON cru
         return dados
+    except (ValueError, UnicodeDecodeError):
+        return None
+
+
+_PASTAS_NAVEGADOR = (
+    (".zen", "Zen"), (".librewolf", "LibreWolf"), (".waterfox", "Waterfox"),
+    (".mozilla", "Firefox"), ("zen", "Zen"), ("firefox", "Firefox"),
+)
+
+
+def _navegador_do_perfil(perfil: Path) -> str:
+    texto = str(perfil).lower()
+    for marca, nome in _PASTAS_NAVEGADOR:
+        if marca in texto:
+            return nome
+    return "Navegador"
 
 
 def abas_firefox(perfis: list[Path] | None = None) -> list[dict]:
@@ -355,13 +489,29 @@ def abas_firefox(perfis: list[Path] | None = None) -> list[dict]:
     if perfis is None:
         forca = os.environ.get("TAMPA_FIREFOX")
         bases = ([Path(forca)] if forca else [
+            # Zen (baseado no Firefox) guarda o perfil fora da pasta do Firefox
+            Path.home() / ".zen",
+            Path.home() / ".librewolf",
+            Path.home() / ".waterfox",
             Path.home() / ".mozilla/firefox",
-            # Firefox do Flatpak guarda o perfil no sandbox
+            # flatpaks
+            Path.home() / ".var/app/app.zen_browser.zen/.zen",
             Path.home() / ".var/app/org.mozilla.firefox/.mozilla/firefox",
+            Path.home() / ".var/app/io.github.zen_browser.zen/.zen",
+            # snap
+            Path.home() / "snap/firefox/common/.mozilla/firefox",
         ])
-        perfis = [p for base in bases if base.is_dir()
-                  for p in base.glob("*") if (p / "sessionstore-backups").is_dir()]
+        perfis = []
+        for base in bases:
+            if not base.is_dir():
+                continue
+            try:
+                filhos = list(base.iterdir())
+            except OSError:
+                continue
+            perfis += [p for p in filhos if (p / "sessionstore-backups").is_dir()]
     abas: list[dict] = []
+    vistos: set[tuple[str, str]] = set()
     for perfil in perfis:
         for nome in ("recovery.jsonlz4", "recovery.baklz4", "previous.jsonlz4"):
             arq = perfil / "sessionstore-backups" / nome
@@ -383,6 +533,10 @@ def abas_firefox(perfis: list[Path] | None = None) -> list[dict]:
                     url = entrada.get("url", "")
                     if url.startswith(_URLS_IGNORADAS) or not url:
                         continue
+                    chave = (url, entrada.get("title", ""))
+                    if chave in vistos:
+                        continue
+                    vistos.add(chave)
                     abas.append({
                         "titulo": (entrada.get("title") or url)[:120],
                         "url": url,
@@ -390,9 +544,37 @@ def abas_firefox(perfis: list[Path] | None = None) -> list[dict]:
                         "janela": dados.get("selectedWindow", 1),
                         "arquivo": str(arq),
                         "perfil": perfil.name,
+                        # o nome do navegador vem da pasta do perfil, não de
+                        # um chute: ~/.zen é Zen, ~/.mozilla é Firefox
+                        "navegador": _navegador_do_perfil(perfil),
                     })
             break
     return abas
+
+
+def resumo_abas(curto: bool = False) -> str:
+    """Texto curtinho para o rodapé: quantas abas e, se zero, por quê."""
+    abas = abas_firefox()
+    if abas:
+        return f"{len(abas)} lidas" if curto else f"{len(abas)} (Zen/Firefox)"
+    perfis = _perfis_encontrados()
+    if not perfis:
+        return "0 sem perfil" if curto else "0 (nenhum perfil do Firefox/Zen encontrado)"
+    return "0 perfil sem abas" if curto else "0 (perfil achado, sessionstore sem abas usáveis)"
+
+
+def _perfis_encontrados() -> list[Path]:
+    bases = [Path.home() / ".zen", Path.home() / ".mozilla/firefox",
+             Path.home() / ".librewolf"]
+    saida = []
+    for base in bases:
+        if not base.is_dir():
+            continue
+        try:
+            saida += [p for p in base.iterdir() if (p / "sessionstore-backups").is_dir()]
+        except OSError:
+            pass
+    return saida
 
 
 # ------------------------------------------------------------------ alvos
@@ -462,6 +644,14 @@ def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict
             _classificar(p)
     alvos: list[Alvo] = []
 
+    # 0. quem é filho de navegador pertence à árvore do navegador, mesmo que o
+    #    processo se chame "Isolated Web Content" ou "Web Content"
+    donos = _navegador_da_arvore(procs)
+    for p in procs:
+        if p.pid in donos and p.tipo not in ("navegador", "renderer"):
+            p.tipo = "firefox-conteudo" if "fire" not in donos[p.pid].lower() else "firefox-conteudo"
+            p.app = donos[p.pid]
+
     # 1. navegadores: soma por árvore (pai + filhos identificados pelo cgroup/cmdline)
     por_pid = {p.pid: p for p in procs}
     arvores: dict[int, list[Processo]] = {}
@@ -481,6 +671,13 @@ def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict
         rss = sum(m.rss for m in membros)
         cpu = sum(m.cpu for m in membros)
         topo = por_pid[raiz]
+        # o nome do processo-filho ("Isolated Web Content") não diz de quem é:
+        # quem manda é o navegador dono da árvore
+        dono = donos.get(raiz) or donos.get(membros[0].pid)
+        if dono:
+            topo.app = dono
+            for m in membros:
+                m.app = dono
         titulo = titulos.get(raiz, "")
         n_abas = len([a for a in abas]) if abas else 0
         alvos.append(Alvo(
@@ -499,7 +696,8 @@ def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict
         ocioso = max(0.0, agora - aba["ultimo_uso"]) if aba["ultimo_uso"] else float("inf")
         alvos.append(Alvo(
             chave=f"aba:{aba['url'][:120]}",
-            tipo="aba", app="Firefox", titulo=aba["titulo"],
+            tipo="aba", app=aba.get("navegador", "Navegador"),
+            titulo=aba["titulo"],
             pid=None, rss=0, cpu=0.0,
             ultimo_uso=aba["ultimo_uso"], ocioso=ocioso,
             pode_fechar=False,
@@ -511,7 +709,7 @@ def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict
     for p in procs:
         if p.tipo != "app":
             continue
-        if p.nome in cfg["protegidos"] or p.pid == os.getpid():
+        if p.nome in cfg["protegidos"] or _e_o_proprio_tampa(p):
             continue
         alvos.append(Alvo(
             chave=f"pid:{p.pid}", tipo="app",
