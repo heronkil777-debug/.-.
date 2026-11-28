@@ -306,7 +306,7 @@ def _classificar(proc: Processo) -> None:
         proc.app = "Chromium"
     else:
         proc.tipo = "app"
-        proc.app = _programa(cmd, proc.nome)
+        proc.app = _limpar_nome(_programa(cmd, proc.nome))
 
 
 # navegadores cujos processos-filho aparecem como "Isolated Web Content" e
@@ -348,12 +348,19 @@ _INTERPRETADORES = {"python", "python3", "node", "electron", "deno", "ruby",
 _LIXO_ARG = re.compile(r"\.(so|pyc|pyd|dll|dylib)$", re.I)
 _NOMES_DE_ENTRADA = {"main.js", "index.js", "cli.js", "main.py", "__main__.py",
                      "run.py", "app.py", "start.py", "gui.py"}
+# sufixos que são tipo de arquivo, não nome de programa
+_SUFIXOS_TECNICOS = (".js", ".mjs", ".cjs", ".ts", ".py", ".sh", ".rb", ".pl",
+                     ".png", ".jpg", ".svg", ".desktop", ".conf", ".asar")
 
 
 def _tirar_numero(nome: str) -> str:
     """`node-MainThread` e `glycin-image-rs8` são nomes de thread em /proc, não
     de programa: o número no fim é enfeite do cmdline."""
     return re.sub(r"-?\d+$", "", nome) or nome
+
+
+_GENERICOS = {"env", "sh", "bash", "dash", "zsh", "python", "python3", "python3.11",
+              "perl", "ruby", "node", "java", "wine", "wine64", "sleep"}
 
 
 def _programa(cmdline: str, nome: str) -> str:
@@ -367,6 +374,18 @@ def _programa(cmdline: str, nome: str) -> str:
     if not partes:
         return _tirar_numero(nome)
     base = os.path.basename(partes[0]).split(":")[0]
+    if base.lower() in ("node", "nodejs") and len(partes) > 1:
+        # node /usr/lib/gnome-shell/daemon.js -> gnome-shell
+        caminho = partes[1].rstrip("/")
+        arquivo = os.path.basename(caminho)
+        pai = os.path.basename(os.path.dirname(caminho))
+        tecnicas = ("", "lib", "lib64", "bin", "share", "app", "resources",
+                    "dist", "build", "src", "usr")
+        if pai and pai.lower() not in tecnicas:
+            return _tirar_numero(pai)
+        if any(arquivo.lower().endswith(sufixo) for sufixo in _SUFIXOS_TECNICOS):
+            return _tirar_numero(os.path.splitext(arquivo)[0])
+        return _tirar_numero(pai or base)
     if base.lower() not in _INTERPRETADORES:
         return _tirar_numero(base)
     # `python3 -m pacote` é o jeito mais comum de um serviço rodar
@@ -382,6 +401,8 @@ def _programa(cmdline: str, nome: str) -> str:
         pai = os.path.basename(os.path.dirname(caminho))
         if limpo.lower() in _NOMES_DE_ENTRADA and pai:
             limpo = pai                       # .../imhex/app/main.js -> imhex
+        elif limpo.lower() in _NOMES_DE_ENTRADA and pai:
+            limpo = pai
         elif pai and pai.lower() in ("app", "application", "resources") and len(partes) > 1:
             # .../imhex/app/main.js: o nome do programa está um nível acima
             avo = os.path.basename(os.path.dirname(os.path.dirname(caminho)))
@@ -389,6 +410,16 @@ def _programa(cmdline: str, nome: str) -> str:
                 limpo = avo
         return _tirar_numero(os.path.splitext(limpo)[0] or limpo)
     return _tirar_numero(nome)
+
+
+def _limpar_nome(nome: str) -> str:
+    """`daemon.js` é daemon; `Roxinhoss.png` não é processo, é arquivo aberto."""
+    base = os.path.basename(nome or "")
+    baixo = base.lower()
+    for sufixo in _SUFIXOS_TECNICOS:
+        if baixo.endswith(sufixo) and len(base) > len(sufixo):
+            return base[: -len(sufixo)]
+    return base
 
 
 def _alvo_do_bwrap(cmdline: str) -> str:
@@ -448,7 +479,12 @@ def _navegador_do_cmdline(cmd: str) -> str:
 
 
 def _navegador_da_arvore(procs: list[Processo]) -> dict[int, str]:
-    """pid -> navegador dono, subindo a árvore de pais."""
+    """pid -> navegador dono, subindo a árvore de pais.
+
+    O ppid 1 é o init: TODO processo órfão aponta para ele, inclusive o próprio
+    navegador. Antes, subir até o init fazia o primeiro navegador da lista
+    "adotar" todos os órfãos do sistema (o mango virava filho do Zen).
+    """
     por_pid = {p.pid: p for p in procs}
     donos: dict[int, str] = {}
     for p in procs:
@@ -460,6 +496,8 @@ def _navegador_da_arvore(procs: list[Processo]) -> dict[int, str]:
             if marca:
                 donos[p.pid] = marca
                 break
+            if atual.ppid <= 1:
+                break                     # chegou no init: aqui a árvore acaba
             atual = por_pid.get(atual.ppid)
     return donos
 
@@ -714,7 +752,16 @@ def resumo_abas(curto: bool = False) -> str:
     perfis = _perfis_encontrados()
     if not perfis:
         return "0 sem perfil" if curto else "0 (nenhum perfil do Firefox/Zen encontrado)"
+    if _zen_rodando():
+        return ("0 sessão aberta" if curto else
+                "0 (o Zen está aberto e ainda não gravou o sessionstore; "
+                "importante: abrir o TAMPA duas vezes encerra a sessão anterior)")
     return "0 perfil sem abas" if curto else "0 (perfil achado, sessionstore sem abas usáveis)"
+
+
+def _zen_rodando() -> bool:
+    return any(p.tipo in ("navegador", "firefox-conteudo")
+               for p in listar_processos())
 
 
 def _perfis_encontrados() -> list[Path]:
@@ -873,7 +920,11 @@ def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict
         if p.app in cfg["infra"] or _familia(p.app) in cfg["infra"]:
             continue            # encanamento: nunca é "o app que você esqueceu"
         nome = _alvo_do_bwrap(p.cmdline) or p.app or _programa(p.cmdline, p.nome)
-        grupos.setdefault(_familia(nome), []).append(p)
+        generico = nome.lower() in _GENERICOS or len(nome) <= 2
+        chave_grupo = nome if generico else _familia(nome)
+        if generico and p.rss < cfg["min_mb"] * 1024 * 1024 // 4:
+            continue            # 'sleep 1', 'sh -c': não é app, é resto de script
+        grupos.setdefault(chave_grupo, []).append(p)
 
     for nome, membros in grupos.items():
         # a janela do grupo manda no título; sem janela, o que o processo é
@@ -884,9 +935,11 @@ def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict
         if len(membros) > 1:
             distintos = sorted({_programa(m.cmdline, m.nome)
                                 for m in membros})[:3]
-            titulo = (f"{len(membros)} processos: " + ", ".join(distintos)
-                      if len(distintos) > 1
-                      else f"{len(membros)} processos · {titulo}")
+            outros = [d for d in distintos if d.lower() != nome.lower()]
+            if len(distintos) > 1 and outros:
+                titulo = f"{len(membros)} processos: " + ", ".join(distintos)
+            else:
+                titulo = f"{len(membros)} processos"
         pids = [m.pid for m in membros]
         alvos.append(Alvo(
             chave=(f"pid:{pids[0]}" if len(pids) == 1
@@ -920,8 +973,8 @@ def _familia(nome: str) -> str:
     if not nome:
         return nome
     raiz = nome.split("-")[0].rstrip("_")
-    if len(raiz) < 4 or nome in _NOMES_GENERICOS:
-        return nome
+    if len(raiz) < 6 or nome in _NOMES_GENERICOS:
+        return nome            # 'gnome-shell' fica inteiro; 'qs' e 'dms' também
     return raiz
 
 
@@ -933,18 +986,19 @@ def _encurtar_meio(texto: str, limite: int) -> str:
 
 
 def ordem_da_tela(alvos: list[Alvo], cfg: dict) -> list[Alvo]:
-    """Ordem de leitura do painel: o alvo da decisão sempre em cima.
+    """Ordem de leitura do painel.
 
-    Antes a lista era só MB decrescente, então a aba esquecida (0 MB) aparecia
-    depois de onze processos irrelevantes. Agora: escolhido primeiro, depois o
-    que trava a máquina (CPU), e só então o peso.
+    O alvo da decisão vem primeiro. Depois, quem está consumindo CPU AGORA —
+    é o que trava a máquina e o que a coluna CPU mostra. Só então o peso, que
+    é acumulado e não incomoda ninguém: o Zen de 2,5 GB parado há horas não
+    pode empurrar o opencode a 311 MB para fora da tela.
     """
-    escolhido = getattr(cfg, "_escolhido", None) or cfg.get("_escolhido")
-    chave_escolhida = escolhido.chave if escolhido is not None else None
+    escolhido = cfg.get("_escolhido") if isinstance(cfg, dict) else None
+    chave = escolhido.chave if escolhido is not None else None
 
     def nota(a: Alvo) -> tuple:
-        return (0 if a.chave == chave_escolhida else 1,
-                0 if a.cpu >= 25 or a.ocioso >= 300 else 1,
+        return (0 if a.chave == chave else 1,
+                0 if a.cpu >= 0.5 else 1,
                 -round(a.cpu, 1), -a.rss)
     return sorted(alvos, key=nota)
 

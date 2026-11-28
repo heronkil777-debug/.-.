@@ -143,7 +143,7 @@ def _colunas(maxx: int) -> dict:
         visiveis.remove("ocioso")      # o tempo ocioso volta no ALVO/rodapé
     if maxx < 52:
         visiveis.remove("tipo")
-    larguras = {"tipo": 10, "app": 18, "mb": 8, "cpu": 5, "ocioso": 8}
+    larguras = {"tipo": 10, "app": 20, "mb": 8, "cpu": 5, "ocioso": 8}
     minimos = {"tipo": 7, "app": 8, "mb": 5, "cpu": 4, "ocioso": 5}
     vao, sobra_alvo = 2, 10
 
@@ -321,6 +321,8 @@ def dashboard(cfg_path: Path | None = None) -> int:
         # colunas calculadas: nada de largura fixa que gruda número em número
         col = _colunas(maxx)
         ha_ocioso = any(a.tipo == "aba" for a in motor.alvos)
+        total_ram = decisao.pressao.ram_total or 1
+        ha_gordo = any(a.rss / total_ram >= 0.10 for a in motor.alvos)
         topo_tabela = 8 if compacto else 10
         y = topo_tabela - 2
         for nome, titulo in (("tipo", "TIPO"), ("app", "APP"), ("mb", "MB"),
@@ -328,7 +330,7 @@ def dashboard(cfg_path: Path | None = None) -> int:
             if nome not in col["visiveis"]:
                 continue
             if nome == "ocioso" and not ha_ocioso:
-                titulo = "MEM"        # sem abas o tempo é sempre "agora": mostra RSS%
+                titulo = "MEM" if ha_gordo else "  "
             _somar(stdscr, y, col[nome], _encurtar(titulo, col["larguras"][nome]), 2)
         _somar(stdscr, y + 0, 0, "", 2)
         _somar(stdscr, y, col["alvo"], "O QUE É", 2, col["larguras"]["alvo"])
@@ -359,7 +361,9 @@ def dashboard(cfg_path: Path | None = None) -> int:
             # antes o "▸" na coluna 0 fazia o TIPO invadir o APP ("abaO")
             deslocamento = 1 if cursor else 0
             primeira = col["visiveis"][0]
-            _somar(stdscr, linha, col[primeira], "▸" if cursor else " ", 1)
+            # sem "▸": em fonte que não cobre U+25B8 ele virava "-". O cursor
+            # agora é o vazio antes do tipo (o terminal pinta o fundo).
+            _somar(stdscr, linha, col[primeira] - 1, " ", 1)
             if "tipo" in col["visiveis"]:
                 _somar(stdscr, linha, col["tipo"] + deslocamento,
                        _encurtar(a.tipo, larg["tipo"] - deslocamento), cor)
@@ -369,9 +373,11 @@ def dashboard(cfg_path: Path | None = None) -> int:
             if "ocioso" in col["visiveis"]:
                 if ha_ocioso:
                     valor = a.ocioso_txt
+                elif ha_gordo:
+                    pct = a.rss / total_ram * 100
+                    valor = f"{pct:.0f}%" if pct >= 1 else ""
                 else:
-                    total = decisao.pressao.ram_total or 1
-                    valor = f"{a.rss / total * 100:.0f}%"
+                    valor = ""
                 _somar(stdscr, linha, col["ocioso"],
                        _encurtar(valor, larg["ocioso"]), cor)
             largura_alvo = col["larguras"]["alvo"]
@@ -423,6 +429,12 @@ def dashboard(cfg_path: Path | None = None) -> int:
         _somar(stdscr, ybase + 2, 1, estado["aviso"] or
                "q sai · enter fecha · f fecha de verdade · ? ajuda", 5 if estado["aviso"] else 2,
                maxx - 2)
+        aviso_abas = ""
+        if not ha_ocioso and nucleo._zen_rodando() and nucleo._perfis_encontrados():
+            aviso_abas = ("o navegador está aberto e ainda não gravou a sessão · "
+                          "sem abas para arquivar")
+        if aviso_abas and not estado["aviso"] and maxy > 20:
+            _somar(stdscr, ybase + 3, 1, aviso_abas, 5, maxx - 2)
         rodape = "tampa · vigia RAM/CPU · ? abre a ajuda"
         if maxy - 1 > ybase + 2:      # só quando sobra linha: nada de corte
             _somar(stdscr, maxy - 1, 1, rodape, 2, maxx - 2)

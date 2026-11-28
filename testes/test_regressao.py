@@ -330,3 +330,67 @@ class TestNavegadorGordo(unittest.TestCase):
         self.assertIsNotNone(d.alvo)
         self.assertIn("RAM", d.porque)
         self.assertFalse(d.executar, "navegador não se mata: no máximo arquiva abas")
+
+
+class TestArvoreDoNavegadorNaoEngoleOrfaos(unittest.TestCase):
+    """O mango sumia da lista porque o Zen 'adotava' todo processo com ppid 1."""
+
+    def _p(self, pid, ppid, nome, cmd, mb):
+        return nucleo.Processo(pid=pid, ppid=ppid, nome=nome, cmdline=cmd,
+                               rss=int(mb * 1024 * 1024), cpu=0.0, usuario="eu",
+                               cgroup="", inicio=0.0)
+
+    def test_orfao_com_ppid_1_nao_pertence_ao_navegador(self):
+        procs = [self._p(1, 999, "zen-bin", "/opt/zen/zen-bin", 2400),
+                 self._p(2, 1, "Isolated Web Content", "/opt/zen/zen-bin -contentproc", 400),
+                 self._p(10, 1, "mango", "mango", 53)]
+        donos = nucleo._navegador_da_arvore(procs)
+        self.assertEqual(donos.get(1), "Zen", "o navegador tem que se reconhecer")
+        self.assertEqual(donos.get(2), "Zen", "filho real do navegador pertence à árvore")
+        self.assertNotIn(10, donos, "o mango foi adotado pelo Zen")
+
+    def test_conteudo_do_navegador_entra_na_conta(self):
+        procs = [self._p(1, 999, "zen-bin", "/opt/zen/zen-bin", 2400),
+                 self._p(2, 1, "Isolated Web Content", "/opt/zen/zen-bin -contentproc", 400)]
+        alvos = nucleo.montar_alvos(procs, {}, [], dict(nucleo.PADRAO))
+        navegador = [a for a in alvos if a.tipo == "navegador"]
+        self.assertEqual(len(navegador), 1)
+        self.assertEqual(navegador[0].mb, 2800)
+
+
+class TestOrdemPorCpuAgora(unittest.TestCase):
+    def test_processo_quente_pequeno_vem_antes_do_gigante_parado(self):
+        MEGA = 1024 * 1024
+        zen = nucleo.Alvo("Zen", "navegador", "Zen", "", 1, 2495 * MEGA, 4.0, 0.0, 0.0)
+        mango = nucleo.Alvo("mango", "app", "mango", "", 2, 53 * MEGA, 5.0, 0.0, 0.0)
+        self.assertEqual([a.app for a in nucleo.ordem_da_tela([zen, mango], {})][0], "mango")
+
+
+class TestNomesLimpos(unittest.TestCase):
+    def test_sufixo_de_arquivo_sai_do_nome(self):
+        self.assertEqual(nucleo._limpar_nome("daemon.js"), "daemon")
+        self.assertEqual(nucleo._limpar_nome("Roxinhoss.png"), "Roxinhoss")
+
+    def test_node_com_script_no_meio_de_pasta_tecnica(self):
+        self.assertEqual(nucleo._programa("node /usr/lib/gnome-shell/daemon.js", "node"),
+                         "gnome-shell")
+
+    def test_gnome_shell_nao_vira_gnome(self):
+        self.assertEqual(nucleo._familia("gnome-shell"), "gnome-shell")
+        self.assertEqual(nucleo._familia("simpmusic-lyrics-sync"), "simpmusic")
+
+    def test_sleep_de_um_segundo_nao_aparece(self):
+        MEGA = 1024 * 1024
+        procs = [nucleo.Processo(pid=9, ppid=1, nome="sleep", cmdline="sleep 1",
+                                 rss=4 * MEGA, cpu=0.0, usuario="eu", cgroup="",
+                                 inicio=0.0)]
+        alvos = nucleo.montar_alvos(procs, {}, [], dict(nucleo.PADRAO))
+        self.assertEqual(alvos, [], "resto de script não é app")
+
+    def test_sleeps_diferentes_nao_viram_apps_diferentes(self):
+        MEGA = 1024 * 1024
+        procs = [nucleo.Processo(pid=i, ppid=1, nome="sleep", cmdline=f"sleep {i}",
+                                 rss=300 * MEGA, cpu=0.0, usuario="eu", cgroup="",
+                                 inicio=0.0) for i in (1, 2)]
+        alvos = nucleo.montar_alvos(procs, {}, [], dict(nucleo.PADRAO))
+        self.assertEqual(len(alvos), 1, "dois 'sleep' viraram dois apps")
