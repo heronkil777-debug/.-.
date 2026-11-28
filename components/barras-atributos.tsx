@@ -13,7 +13,7 @@ type Props = {
 export function BarrasAtributos({ valores }: Props) {
   return (
     <div className="atributos">
-      {ATRIBUTOS.map(({ chave, nome }) => {
+      {ATRIBUTOS.map(({ chave, nome }, j) => {
         const valor = Number(valores[chave]);
         return (
           <div className="atr" key={chave}>
@@ -21,7 +21,12 @@ export function BarrasAtributos({ valores }: Props) {
             <span className="atr-trilho">
               <span
                 className="atr-preenche"
-                style={{ width: `${Math.max(3, valor * 10)}%` }}
+                style={
+                  {
+                    width: `${Math.max(3, valor * 10)}%`,
+                    "--j": j,
+                  } as React.CSSProperties
+                }
               />
             </span>
             <span className="atr-num">

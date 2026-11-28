@@ -1,35 +1,13 @@
-/* ============================================================
-   MESA — direção visual 02
+/* ==========================================================================
+   MESA — caderno de degustação
+   Direção 03 · "caderno de bancada"
 
-   O que mudou em relação à 01 (e por quê):
-   - escala: título sangra a tela (clamp 3.6rem → 9.5rem), não fica preso
-     numa coluna de 1080px. Assimetria em vez de centralização.
-   - acento: coral #E0562B no lugar do cobre pálido. Uma cor, usada com
-     peso, em vez de três tons morno que se anulam.
-   - os números das notas saem do cartão e viram tipografia display.
-   - textura: grão sutil e fio de régua. Nada de "card flutuando no vazio".
-   - fonte embutida (Instrument Serif via npm), porque serifa de sistema
-     em Linux cai em DejaVu e mata o desenho.
-   ============================================================ */
+   Identidade própria: grotesca óptica apertada, lima high-vis de fita de
+   obra, ficha técnica com cantos de registro, e vidro líquido como material
+   de interface. Profundidade vem de camadas: aurora -> grão -> vidro -> texto.
+   ========================================================================== */
 
-:root {
-  --ink: #0c0a09;
-  --ink-2: #141110;
-  --ink-3: #1d1917;
-  --cream: #f3ede4;
-  --cream-dim: #cfc4b6;
-  --stone: #877a6d;
-  --line: rgba(243, 237, 228, 0.13);
-  --coral: #e0562b;
-  --coral-deep: #b83f1c;
-
-  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --text: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --gut: clamp(20px, 4.5vw, 76px);
-}
+/* --------------------------------------------------------------- 1. reset */
 
 *,
 *::before,
@@ -37,36 +15,32 @@
   box-sizing: border-box;
 }
 
-html,
-body {
+* {
   margin: 0;
-  background: var(--ink);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto; /* Lenis assume o controle quando ativo */
 }
 
 body {
-  color: var(--cream);
+  min-height: 100dvh;
+  background: var(--void);
+  color: var(--bone);
   font-family: var(--text);
   font-size: 1rem;
-  line-height: 1.5;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   overflow-x: hidden;
-  position: relative;
 }
 
-/* grão: um degradê radial repetido, barato e sem imagem */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -50%;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.5;
-  background-image:
-    radial-gradient(rgba(243, 237, 228, 0.055) 0.5px, transparent 0.5px),
-    radial-gradient(rgba(224, 86, 43, 0.05) 0.5px, transparent 0.5px);
-  background-size: 3px 3px, 7px 7px;
-  background-position: 0 0, 1px 2px;
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }
 
 a {
@@ -74,811 +48,1630 @@ a {
   text-decoration: none;
 }
 
-::selection {
-  background: var(--coral);
-  color: var(--ink);
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
-/* ============================================================
-   topo — barra fina, três blocos, centralizada só nos links
-   ============================================================ */
-.topo {
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--void);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* -------------------------------------------------------------- 2. tokens */
+
+:root {
+  /* superfícies — quase preto, com viés azul-frio para o lima vibrar */
+  --void: #07090a;
+  --void-2: #0a0d0f;
+  --void-3: #101416;
+  --panel: rgba(255, 255, 255, 0.035);
+
+  /* acento único: lima high-vis */
+  --lime: #c8f24e;
+  --lime-deep: #9dc92c;
+  --lime-ghost: rgba(200, 242, 78, 0.13);
+  --lime-line: rgba(200, 242, 78, 0.28);
+
+  /* nota fria secundária, só para gradiente e dado de apoio */
+  --water: #6fc9d8;
+  --ember: #e8703a;
+
+  /* tinta */
+  --bone: #f1efe4;
+  --bone-dim: #b6b4a6;
+  --ash: #74766f;
+  --rule: rgba(241, 239, 228, 0.13);
+  --rule-soft: rgba(241, 239, 228, 0.07);
+
+  /* tipografia */
+  --display: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+  --text: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  /* métrica */
+  --gut: clamp(18px, 4.4vw, 68px);
+  --max: 1560px;
+
+  /* movimento */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glass: cubic-bezier(0.4, 0, 0.1, 1);
+
+  /* vidro líquido */
+  --glass-tint: rgba(19, 24, 26, 0.52);
+  --glass-blur: blur(22px) saturate(180%) brightness(1.12);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 20px 50px -18px rgba(0, 0, 0, 0.85);
+}
+
+/* ------------------------------------------------------------- 3. camadas */
+/* O vidro só "existe" se houver cor atrás dele. Estas duas auroras são o
+   cenário que o backdrop-filter tem para dobrar. Sem elas, blur em fundo
+   preto é indistinguível de um retângulo chapado. */
+
+.cenario {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cenario::before,
+.cenario::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+}
+
+.cenario::before {
+  width: 62vw;
+  height: 62vw;
+  top: -22vw;
+  right: -14vw;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(200, 242, 78, 0.16),
+    rgba(200, 242, 78, 0.05) 42%,
+    transparent 68%
+  );
+  animation: deriva-a 26s var(--ease-glass) infinite alternate;
+}
+
+.cenario::after {
+  width: 54vw;
+  height: 54vw;
+  bottom: -24vw;
+  left: -16vw;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(111, 201, 216, 0.12),
+    rgba(111, 201, 216, 0.04) 45%,
+    transparent 70%
+  );
+  animation: deriva-b 32s var(--ease-glass) infinite alternate;
+}
+
+@keyframes deriva-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-6vw, 5vh, 0) scale(1.14);
+  }
+}
+
+@keyframes deriva-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(7vw, -6vh, 0) scale(0.94);
+  }
+}
+
+/* grão: mantém o quase-preto com textura em vez de plástico */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: repeating-radial-gradient(
+      circle at 17% 31%,
+      rgba(255, 255, 255, 0.022) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-radial-gradient(
+      circle at 71% 67%,
+      rgba(0, 0, 0, 0.06) 0 1px,
+      transparent 1px 4px
+    );
+  background-size: 7px 7px, 9px 9px;
+}
+
+/* fio de progresso no topo da janela */
+.progresso {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  height: 2px;
+  width: 100%;
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  background: linear-gradient(
+    90deg,
+    var(--lime-deep),
+    var(--lime) 55%,
+    rgba(200, 242, 78, 0.25)
+  );
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------- 4. vidro líquido */
+/* Camada 1 (::before): tinta + frost. Camada 2 (::after): aro especular,
+   brilho de topo e reflexo diagonal. É o aro que faz ler como vidro; sem ele
+   sobra "filme tingido". */
+
+.vidro {
   position: relative;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  isolation: isolate;
+  border-radius: 999px;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-rim);
+}
+
+.vidro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 28%,
+      transparent 52%
+    ),
+    radial-gradient(
+      120% 90% at 12% -20%,
+      rgba(255, 255, 255, 0.22),
+      transparent 46%
+    );
+  opacity: 0.9;
+}
+
+.vidro--painel {
+  border-radius: 26px;
+}
+
+/* fallback de acessibilidade: quem pediu menos transparência recebe sólido */
+@media (prefers-reduced-transparency: reduce) {
+  .vidro {
+    background: #12171a;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .vidro::after {
+    opacity: 0.35;
+  }
+}
+
+/* ------------------------------------------------------------- 5. estrutura */
+
+.wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--gut);
+}
+
+/* fio condutor: a espinha hairline da ficha, alinhada ao gutter */
+.fio {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  /* precisa cair na borda da coluna de conteúdo, não no gutter da janela:
+     em 1920px o .wrap está centrado, então a borda real é (100vw-max)/2 + gut */
+  left: calc(max(0px, (100vw - var(--max)) / 2) + var(--gut));
+  z-index: 1;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--rule-soft) 12%,
+    var(--rule-soft) 88%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .fio {
+    display: none;
+  }
+}
+
+/* ----------------------------------------------------------- 6. tipografia */
+
+.rotulo {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+.rotulo--lima {
+  color: var(--lime);
+}
+
+.num-mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+strong {
+  color: var(--bone);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------- 7. movimento base */
+/* `.js` é posto no <html> por um script inline antes da primeira pintura.
+   Sem JS, nada fica invisível. */
+
+.js [data-surgir] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  filter: blur(9px);
+  transition: opacity 0.95s var(--ease-out),
+    transform 0.95s var(--ease-out), filter 0.95s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 68ms);
+}
+
+.js [data-surgir].visto {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* Vidro + `filter` não se dão bem: `filter` cria um backdrop root, e o
+   backdrop-filter do próprio elemento passa a amostrar um recorte vazio.
+   Estes surgem só com opacidade e deslocamento — o frost continua funcionando. */
+.js [data-surgir="seco"] {
+  filter: none;
+}
+
+/* revelação por linha mascarada — as palavras sobem de dentro de uma janela */
+.sube {
+  display: block;
+  overflow: hidden;
+}
+
+.sube > span {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 1.05s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.visto .sube > span,
+.sube.visto > span {
+  transform: none;
+}
+
+@keyframes sobe {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* entrada de página (app/template.tsx) */
+.pagina {
+  animation: entra 0.62s var(--ease-out) both;
+}
+
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------- 8. cabeçalho */
+
+.topo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+  padding: clamp(12px, 1.8vw, 20px) var(--gut);
+  display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 18px var(--gut) 16px;
-  border-bottom: 1px solid var(--line);
+  gap: 14px;
+  justify-content: space-between;
+  transition: padding 0.4s var(--ease-out);
+}
+
+.topo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 9, 10, 0.92),
+    rgba(7, 9, 10, 0.55) 62%,
+    transparent
+  );
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  mask-image: linear-gradient(180deg, #000 42%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.topo[data-rolando="true"]::before {
+  opacity: 1;
 }
 
 .topo-marca {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
+  padding: 9px 16px 9px 12px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.03em;
+  flex: 0 0 auto;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.topo-marca:hover {
+  transform: translateY(-1px);
 }
 
 .marca-selo {
-  width: 11px;
-  height: 11px;
-  background: var(--coral);
-  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--lime);
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2),
+    0 0 18px rgba(200, 242, 78, 0.42);
 }
 
-.marca-txt {
-  font-family: var(--ui);
-  font-size: 0.66rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--stone);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.marca-selo::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 1px;
+  background: var(--void);
+  clip-path: polygon(0 0, 100% 0, 100% 38%, 38% 38%, 38% 100%, 0 100%);
 }
 
 .topo-nav {
   display: flex;
-  gap: clamp(14px, 2.6vw, 34px);
-  font-family: var(--ui);
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .topo-nav a {
-  color: var(--stone);
-  padding-bottom: 5px;
-  border-bottom: 1px solid transparent;
-  transition: color 0.15s, border-color 0.15s;
-  white-space: nowrap;
+  position: relative;
+  padding: 8px 15px;
+  border-radius: 999px;
+  color: var(--bone-dim);
+  transition: color 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
 }
 
-.topo-nav a:hover,
+.topo-nav a:hover {
+  color: var(--bone);
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .topo-nav a[data-ativo="true"] {
-  color: var(--cream);
-  border-bottom-color: var(--coral);
+  color: var(--void);
+  background: var(--lime);
+  box-shadow: 0 0 22px rgba(200, 242, 78, 0.3);
 }
 
 .topo-acao {
-  justify-self: end;
-  font-family: var(--ui);
-  font-size: 0.66rem;
-  letter-spacing: 0.16em;
+  flex: 0 0 auto;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 10px 20px;
-  border-radius: 99px;
-  background: var(--coral);
-  color: #fff5ef;
-  border: 1px solid var(--coral);
-  white-space: nowrap;
-  transition: background 0.16s, color 0.16s;
+  color: var(--bone);
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 0 0 1px var(--rule), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: background-color 0.3s var(--ease-out), transform 0.35s var(--ease-out);
 }
 
 .topo-acao:hover {
-  background: transparent;
-  color: var(--coral);
+  background: rgba(200, 242, 78, 0.14);
+  color: var(--lime);
+  transform: translateY(-1px);
 }
 
-/* ============================================================
-   wrapper — sangra, sem coluna central
-   ============================================================ */
-.wrap {
+@media (max-width: 760px) {
+  .topo-acao {
+    display: none;
+  }
+  .topo-marca {
+    padding-inline: 12px;
+  }
+}
+
+/* ------------------------------------------------------------------ 9. capa */
+
+.capa {
+  position: relative;
+  padding-top: clamp(104px, 15vh, 168px);
+  padding-bottom: clamp(34px, 5vw, 64px);
+}
+
+.capa-fita {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+.capa-fita .fita-linha {
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.capa-fita b {
+  color: var(--lime);
+  font-weight: 500;
+}
+
+/* título: escala de sangria, apertada, sem serifa — o desenho vem do
+   contraste entre a grotesca densa e o respiro do vazio ao redor */
+.titulo {
   position: relative;
   z-index: 1;
-  padding: 0 var(--gut);
+  margin: clamp(22px, 3.4vw, 40px) 0 0;
+  font-size: clamp(2.7rem, 10.6vw, 9rem);
+  line-height: 0.9;
+  letter-spacing: -0.048em;
+  font-weight: 800;
 }
 
-.bloco {
-  padding: clamp(34px, 6vw, 66px) 0;
-  border-bottom: 1px solid var(--line);
+/* A janela de revelação acompanha o tamanho da linha. Sem a folga vertical,
+   a máscara come 14% de acento e descida — "café" perde o acento e o "p"
+   perde a perna. Por isso padding-block + margin negativa: a janela tem
+   folga para as letras caberem inteiras, e o layout não muda. */
+.titulo .linha {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.1em 0.16em;
+  margin-block: -0.1em -0.16em;
 }
 
-.bloco:last-of-type {
-  border-bottom: 0;
+.titulo .linha > span {
+  display: block;
+  animation: sobe 1.05s var(--ease-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * 110ms);
 }
 
-/* ============================================================
-   capa
-   ============================================================ */
-.capa {
-  padding: clamp(38px, 7vw, 84px) 0 clamp(30px, 4vw, 52px);
+/* grifo de fita: o gesto da marca, aplicado a uma palavra por título */
+.grifo {
   position: relative;
-}
-
-.capa-topo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 14px;
-  font-family: var(--ui);
-  font-size: 0.66rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--stone);
-  margin-bottom: clamp(22px, 4vw, 42px);
-}
-
-.capa-topo .ponto {
-  width: 4px;
-  height: 4px;
-  background: var(--stone);
   display: inline-block;
-  margin: 0 2px 2px;
+  padding: 0 0.1em 0.02em;
+  font-style: normal;
+  color: var(--void);
+  isolation: isolate;
 }
 
-.titulo {
+.grifo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.1em -0.06em 0.08em -0.06em;
+  background: var(--lime);
+  transform: rotate(-1.1deg);
+  border-radius: 2px;
+  box-shadow: 0 0 40px rgba(200, 242, 78, 0.22);
+}
+
+.grifo--vazado {
+  color: var(--lime);
+}
+
+.grifo--vazado::before {
+  background: none;
+  border: 2px solid var(--lime-line);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+/* numeral fantasma: dá massa ao canto inferior direito sem competir */
+.fantasma {
+  position: absolute;
+  right: calc(var(--gut) * -0.2);
+  bottom: clamp(-24px, -2vw, 0px);
+  z-index: 0;
   font-family: var(--display);
-  font-weight: 400;
-  font-size: clamp(3.6rem, 11.5vw, 9.2rem);
-  line-height: 0.86;
-  letter-spacing: -0.035em;
-  margin: 0;
-  text-wrap: balance;
-}
-
-.titulo em {
-  font-style: italic;
-  color: var(--coral);
+  font-weight: 800;
+  font-size: clamp(10rem, 30vw, 26rem);
+  line-height: 0.68;
+  letter-spacing: -0.07em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(241, 239, 228, 0.1);
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
 }
 
 .capa-base {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) auto;
-  gap: clamp(24px, 4vw, 60px);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: clamp(24px, 4vw, 64px);
   align-items: end;
-  margin-top: clamp(26px, 4vw, 46px);
+  margin-top: clamp(30px, 4vw, 54px);
+  padding-top: clamp(22px, 3vw, 34px);
+  border-top: 1px solid var(--rule);
 }
 
 .capa-lede {
-  font-size: clamp(1rem, 1.55vw, 1.2rem);
-  line-height: 1.5;
-  color: var(--cream-dim);
-  max-width: 46ch;
-  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  color: var(--bone-dim);
+  line-height: 1.62;
 }
 
 .capa-lede strong {
-  color: var(--cream);
-  font-weight: 600;
+  color: var(--bone);
+  box-shadow: inset 0 -1px 0 var(--lime-line);
 }
 
 .capa-botoes {
   display: flex;
-  gap: 12px;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
 }
 
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font-family: var(--ui);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
+  padding: 13px 22px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 14px 26px;
-  border-radius: 99px;
-  border: 1px solid var(--coral);
-  background: var(--coral);
-  color: #fff5ef;
-  transition: background 0.16s, color 0.16s, border-color 0.16s;
-  white-space: nowrap;
+  color: var(--void);
+  background: var(--lime);
+  box-shadow: 0 10px 30px -10px rgba(200, 242, 78, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out),
+    background-color 0.3s;
 }
 
 .btn:hover {
-  background: transparent;
-  color: var(--coral);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px -12px rgba(200, 242, 78, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn .seta {
+  transition: transform 0.4s var(--ease-out);
+}
+
+.btn:hover .seta {
+  transform: translateX(3px);
 }
 
 .btn.fantasma {
-  background: transparent;
-  border-color: rgba(243, 237, 228, 0.28);
-  color: var(--cream);
+  color: var(--bone);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--rule), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .btn.fantasma:hover {
-  border-color: var(--coral);
-  color: var(--coral);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px var(--lime-line),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-/* estatísticas em fio de régua */
-.estatisticas {
+/* lista de atributos no herói — densidade onde antes havia vazio */
+.capa-perfil {
+  border-top: 1px solid var(--rule);
+}
+
+.capa-perfil li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+
+.capa-perfil li i {
+  font-style: normal;
+  color: var(--ash);
+  font-size: 0.66rem;
+}
+
+.capa-perfil li b {
+  margin-left: auto;
+  color: var(--bone);
+  font-weight: 500;
+}
+
+/* barra de estatísticas em vidro — a primeira peça de vidro que o vidro
+   encontra ao rolar, com a aurora lima atravessando por baixo */
+.tira {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  border-top: 1px solid var(--line);
-  margin-top: clamp(30px, 5vw, 58px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: clamp(30px, 4vw, 52px);
+  padding: 4px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.035);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-rim);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.tira::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.14),
+      transparent 42%
+    ),
+    radial-gradient(80% 120% at 88% 120%, rgba(200, 242, 78, 0.13), transparent 60%);
 }
 
 .est {
-  padding: 18px 0 0;
-  border-right: 1px solid var(--line);
-  padding-right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px 15px;
+  border-radius: 16px;
+  transition: background-color 0.35s var(--ease-out);
 }
 
-.est:last-child {
-  border-right: 0;
+.est:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.est + .est {
+  box-shadow: inset 1px 0 0 var(--rule-soft);
 }
 
 .est-num {
   font-family: var(--display);
-  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  font-weight: 800;
+  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
   line-height: 1;
-  letter-spacing: -0.02em;
-  display: block;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
 }
 
 .est-num.hot {
-  color: var(--coral);
+  color: var(--lime);
 }
 
 .est-rot {
-  font-family: var(--ui);
-  font-size: 0.6rem;
-  letter-spacing: 0.2em;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--stone);
-  display: block;
-  margin-top: 7px;
+  color: var(--ash);
 }
 
-/* ============================================================
-   cabeçalho de bloco
-   ============================================================ */
+@media (max-width: 760px) {
+  .fantasma {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .capa-base {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .tira {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .est:nth-child(n + 3) {
+    box-shadow: inset 0 1px 0 var(--rule-soft);
+  }
+  .est:nth-child(odd) {
+    box-shadow: inset 0 1px 0 var(--rule-soft);
+  }
+  .est:nth-child(even) {
+    box-shadow: inset 1px 0 0 var(--rule-soft), inset 0 1px 0 var(--rule-soft);
+  }
+}
+
+@media (max-width: 520px) {
+  .tira {
+    grid-template-columns: 1fr 1fr;
+  }
+  .est {
+    padding: 12px 14px;
+  }
+}
+
+/* ------------------------------------------------------------ 10. seções */
+
+.bloco {
+  position: relative;
+  padding-block: clamp(46px, 6.5vw, 92px);
+}
+
 .cab {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 10px 24px;
-  margin-bottom: clamp(20px, 3vw, 34px);
+  gap: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .cab h2 {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: clamp(1.75rem, 3.4vw, 2.9rem);
-  letter-spacing: -0.02em;
-  line-height: 1;
-  margin: 0;
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  letter-spacing: -0.045em;
 }
 
 .cab-nota {
   font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  color: var(--stone);
-  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ash);
+  text-align: right;
+  padding-bottom: 6px;
 }
 
-/* ============================================================
-   filtros
-   ============================================================ */
+.cab-nota b {
+  color: var(--lime);
+  font-weight: 500;
+}
+
+/* filtros: trilho de vidro com pastilhas */
 .filtros {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  list-style: none;
-  margin: 0 0 clamp(22px, 3vw, 32px);
-  padding: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 22px 0 6px;
+  padding: 6px;
+  border-radius: 999px;
+  width: fit-content;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 14px 34px -20px rgba(0, 0, 0, 0.9);
 }
 
 .filtro {
-  font-family: var(--ui);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: var(--mono);
   font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  padding: 8px 15px;
-  border-radius: 99px;
-  border: 1px solid var(--line);
-  color: var(--stone);
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
-  white-space: nowrap;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  transition: color 0.3s var(--ease-out), background-color 0.3s var(--ease-out);
 }
 
 .filtro:hover {
-  color: var(--cream);
-  border-color: rgba(243, 237, 228, 0.3);
+  color: var(--bone);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .filtro[aria-current="true"] {
-  color: var(--ink);
-  background: var(--cream);
-  border-color: var(--cream);
+  color: var(--void);
+  background: var(--lime);
+  box-shadow: 0 0 26px rgba(200, 242, 78, 0.28);
 }
 
-/* ============================================================
-   provas — linha editorial, não cartão
-   ============================================================ */
+.aviso {
+  margin-top: 18px;
+  padding: 13px 17px;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 112, 58, 0.28);
+  background: rgba(232, 112, 58, 0.07);
+  font-size: 0.86rem;
+  color: var(--bone-dim);
+  line-height: 1.55;
+  max-width: 78ch;
+}
+
+.aviso strong {
+  color: var(--ember);
+}
+
+.vazio {
+  padding: 40px 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+.vazio a {
+  color: var(--lime);
+  box-shadow: inset 0 -1px 0 var(--lime-line);
+}
+
+/* ------------------------------------------------------------- 11. fichas */
+/* A ficha é um registro, não um cartão: número de ordem, nome em display,
+   perfil sensorial em cinco traços verticais (a assinatura do café) e a
+   nota tratada como dado tipográfico grande. */
+
 .provas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  border-top: 1px solid var(--rule);
 }
 
 .prova {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px 26px;
-  padding: clamp(18px, 2.4vw, 26px) 0;
-  border-bottom: 1px solid var(--line);
-  transition: background 0.18s;
   position: relative;
+  isolation: isolate; /* mantém o wash do hover dentro da própria linha */
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 92px 74px;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  padding: clamp(18px, 2vw, 26px) 8px clamp(18px, 2vw, 26px) 0;
+  border-bottom: 1px solid var(--rule-soft);
+  transition: border-color 0.4s var(--ease-out);
 }
 
-.prova:hover {
-  background: rgba(243, 237, 228, 0.022);
+/* preenchimento que varre da esquerda no hover */
+.prova::before {
+  content: "";
+  position: absolute;
+  inset: 0 -14px;
+  z-index: -1;
+  border-radius: 14px;
+  background: linear-gradient(
+    90deg,
+    rgba(200, 242, 78, 0.07),
+    rgba(255, 255, 255, 0.025) 42%,
+    transparent 78%
+  );
+  opacity: 0;
+  transform: scaleX(0.97);
+  transform-origin: 0 50%;
+  transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
 }
 
-.prova:hover .prova-nome {
-  color: var(--coral);
+.prova:hover::before,
+.prova:focus-visible::before {
+  opacity: 1;
+  transform: none;
+}
+
+/* cantos de registro: quatro marcas de canto aparecem no hover */
+.prova::after {
+  content: "";
+  position: absolute;
+  inset: -1px -2px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+  background-image: linear-gradient(var(--lime), var(--lime)),
+    linear-gradient(var(--lime), var(--lime)),
+    linear-gradient(var(--lime), var(--lime)),
+    linear-gradient(var(--lime), var(--lime)),
+    linear-gradient(var(--lime), var(--lime)),
+    linear-gradient(var(--lime), var(--lime)),
+    linear-gradient(var(--lime), var(--lime)),
+    linear-gradient(var(--lime), var(--lime));
+  background-repeat: no-repeat;
+  background-size: 9px 1px, 1px 9px, 9px 1px, 1px 9px, 9px 1px, 1px 9px,
+    9px 1px, 1px 9px;
+  background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%,
+    100% 100%;
+}
+
+.prova:hover::after,
+.prova:focus-visible::after {
+  opacity: 0.85;
+}
+
+.prova-num {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--ash);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.35s var(--ease-out);
+}
+
+.prova:hover .prova-num {
+  color: var(--lime);
+}
+
+.prova-corpo {
+  min-width: 0;
 }
 
 .prova-nome {
   font-family: var(--display);
-  font-size: clamp(1.5rem, 3.2vw, 2.5rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  margin: 0 0 9px;
-  transition: color 0.18s;
+  font-weight: 700;
+  font-size: clamp(1.12rem, 2.1vw, 1.62rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--bone);
+  transition: transform 0.45s var(--ease-out);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.prova:hover .prova-nome {
+  transform: translateX(3px);
+}
+
+.prova-nome .seta {
+  font-size: 0.7em;
+  color: var(--lime);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+}
+
+.prova:hover .prova-nome .seta {
+  opacity: 1;
+  transform: none;
 }
 
 .prova-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 8px;
+  margin-top: 7px;
   font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.04em;
-  color: var(--stone);
+  font-size: 0.68rem;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+.prova-meta .met {
+  color: var(--bone-dim);
+  padding: 2px 8px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  transition: box-shadow 0.35s var(--ease-out), color 0.35s var(--ease-out);
+}
+
+.prova:hover .prova-meta .met {
+  color: var(--lime);
+  box-shadow: inset 0 0 0 1px var(--lime-line);
 }
 
 .prova-meta .sep {
   width: 3px;
   height: 3px;
-  background: var(--stone);
   border-radius: 50%;
+  background: var(--rule);
+  flex: 0 0 auto;
 }
 
-.prova-meta .met {
-  color: var(--coral);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+/* assinatura: cinco traços verticais = perfil do café */
+.perfil {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 30px;
+}
+
+.perfil span {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.perfil span i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--h, 50%);
+  background: linear-gradient(180deg, var(--lime), var(--lime-deep));
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  transition: transform 1s var(--ease-out);
+  transition-delay: calc(var(--j, 0) * 60ms + 120ms);
+}
+
+.visto .perfil span i,
+.perfil.visto span i {
+  transform: none;
+}
+
+.prova:hover .perfil span i {
+  background: linear-gradient(180deg, #dcff7a, var(--lime));
 }
 
 .prova-nota {
+  justify-self: end;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
   font-family: var(--display);
-  font-size: clamp(2.1rem, 4.6vw, 3.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-  text-align: right;
-  white-space: nowrap;
+  font-weight: 800;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone);
+  transition: color 0.35s var(--ease-out);
+}
+
+.prova:hover .prova-nota {
+  color: var(--lime);
 }
 
 .prova-nota small {
-  display: block;
   font-family: var(--mono);
-  font-size: 0.55rem;
+  font-size: 0.5rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--ash);
+}
+
+@media (max-width: 760px) {
+  .prova {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding-right: 4px;
+  }
+  .perfil {
+    display: none;
+  }
+  .prova-meta {
+    font-size: 0.62rem;
+    gap: 6px;
+  }
+  .prova-meta .esconde {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------- 12. detalhe */
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  transition: color 0.3s, background-color 0.3s, gap 0.3s var(--ease-out);
+}
+
+.voltar:hover {
+  color: var(--lime);
+  background: rgba(200, 242, 78, 0.1);
+  gap: 12px;
+}
+
+.detalhe-capa {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: end;
+  padding-top: clamp(26px, 4vw, 48px);
+  padding-bottom: clamp(26px, 3.4vw, 44px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.detalhe-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
   letter-spacing: 0.18em;
-  color: var(--stone);
-  margin-top: 7px;
-  text-align: right;
+  text-transform: uppercase;
+  color: var(--lime);
 }
 
-/* minibarras escondidas no mobile para não virar bagunça */
-.prova-barras {
-  display: none;
-  grid-column: 1 / -1;
-  gap: 4px;
+.detalhe-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: var(--lime);
 }
 
-/* ============================================================
-   tabela de atributos (detalhe)
-   ============================================================ */
+.detalhe-titulo {
+  margin-top: 14px;
+  font-size: clamp(2.4rem, 7.6vw, 5.6rem);
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+}
+
+.detalhe-sub {
+  margin-top: 16px;
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  color: var(--bone-dim);
+}
+
+.detalhe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.detalhe-meta span {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+/* nota-herói: o número carrega o peso da página */
+.nota-heroi {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 19vw, 208px);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 5.6vw, 4.2rem);
+  letter-spacing: -0.06em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.nota-heroi .arco {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.nota-heroi .arco circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.nota-heroi .arco .trilho {
+  stroke: var(--rule);
+}
+
+.nota-heroi .arco .valor {
+  stroke: var(--lime);
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px rgba(200, 242, 78, 0.55));
+  stroke-dasharray: var(--dash);
+  stroke-dashoffset: var(--dash);
+  animation: traca 1.5s var(--ease-out) 0.18s forwards;
+}
+
+@keyframes traca {
+  to {
+    stroke-dashoffset: var(--off);
+  }
+}
+
+.nota-heroi small {
+  position: absolute;
+  bottom: 26%;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+.duplo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(26px, 4.5vw, 72px);
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+.sub::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule-soft);
+}
+
+/* atributos: trilho fino, preenchimento lima que cresce ao entrar em cena */
 .atributos {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  border-top: 1px solid var(--line);
+  gap: 4px;
 }
 
 .atr {
   display: grid;
-  grid-template-columns: minmax(84px, 0.4fr) 1fr minmax(46px, auto);
+  grid-template-columns: 92px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 14px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
 }
 
 .atr-nome {
-  font-family: var(--ui);
-  font-size: 0.63rem;
-  letter-spacing: 0.2em;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--stone);
+  color: var(--bone-dim);
 }
 
 .atr-trilho {
-  height: 2px;
-  background: rgba(243, 237, 228, 0.1);
   position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
   overflow: hidden;
 }
 
 .atr-preenche {
   position: absolute;
   inset: 0 auto 0 0;
-  background: var(--coral);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--lime-deep), var(--lime));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 1.15s var(--ease-out);
+  transition-delay: calc(var(--j, 0) * 90ms + 140ms);
+  box-shadow: 0 0 14px rgba(200, 242, 78, 0.4);
+}
+
+.visto .atr-preenche {
+  transform: none;
 }
 
 .atr-num {
-  font-family: var(--display);
-  font-size: 1.35rem;
-  letter-spacing: -0.01em;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
   text-align: right;
-  line-height: 1;
-}
-
-/* ============================================================
-   detalhe da prova
-   ============================================================ */
-.voltar {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--ui);
-  font-size: 0.66rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--stone);
-  margin-bottom: clamp(22px, 3vw, 34px);
-  transition: color 0.15s;
-}
-
-.voltar:hover {
-  color: var(--coral);
-}
-
-.detalhe-capa {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 20px 40px;
-  padding-bottom: clamp(24px, 4vw, 44px);
-  border-bottom: 1px solid var(--line);
-}
-
-.detalhe-eyebrow {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--coral);
-  margin: 0 0 14px;
-}
-
-.detalhe-titulo {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: clamp(2.4rem, 6.5vw, 4.6rem);
-  line-height: 0.93;
-  letter-spacing: -0.03em;
-  margin: 0 0 14px;
-}
-
-.detalhe-sub {
-  font-size: clamp(0.95rem, 1.4vw, 1.08rem);
-  color: var(--cream-dim);
-  margin: 0 0 16px;
-  max-width: 44ch;
-}
-
-.detalhe-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  color: var(--stone);
-}
-
-.nota-heroi {
-  font-family: var(--display);
-  font-size: clamp(3.6rem, 10vw, 7.2rem);
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  text-align: right;
-  color: var(--coral);
-}
-
-.nota-heroi small {
-  display: block;
-  font-family: var(--mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.2em;
-  color: var(--stone);
-  margin-top: 14px;
-  text-transform: uppercase;
-}
-
-.duplo {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: clamp(24px, 4vw, 56px);
-}
-
-h3.sub {
-  font-family: var(--ui);
-  font-size: 0.63rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--stone);
-  font-weight: 500;
-  margin: 0 0 16px;
+  color: var(--bone);
 }
 
 .ficha-tecnica {
-  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0;
 }
 
 .ficha-tecnica > div {
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
-  gap: 18px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.ficha-tecnica > div:last-child {
-  border-bottom: 0;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule-soft);
 }
 
 .ficha-tecnica dt {
-  font-family: var(--ui);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--stone);
+  color: var(--ash);
 }
 
 .ficha-tecnica dd {
   margin: 0;
-  font-family: var(--mono);
-  font-size: 0.84rem;
-  color: var(--cream);
-  text-align: right;
+  font-size: 0.94rem;
+  color: var(--bone);
+  font-variant-numeric: tabular-nums;
 }
 
 blockquote {
-  margin: 0;
-  font-family: var(--display);
-  font-style: italic;
-  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
-  line-height: 1.16;
-  letter-spacing: -0.015em;
-  color: var(--cream);
-  max-width: 30ch;
   position: relative;
-  padding-left: clamp(18px, 3vw, 32px);
-  border-left: 2px solid var(--coral);
+  max-width: 62ch;
+  padding-left: clamp(18px, 2.6vw, 30px);
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.15rem, 2.1vw, 1.62rem);
+  line-height: 1.34;
+  letter-spacing: -0.025em;
+  color: var(--bone);
 }
 
-/* ============================================================
-   método / faixas
-   ============================================================ */
-.faixas {
+blockquote::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.24em;
+  bottom: 0.24em;
+  width: 2px;
+  background: var(--lime);
+  box-shadow: 0 0 18px rgba(200, 242, 78, 0.5);
+}
+
+@media (max-width: 860px) {
+  .detalhe-capa {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .nota-heroi {
+    width: 132px;
+  }
+  .duplo {
+    grid-template-columns: 1fr;
+  }
+  .atr {
+    grid-template-columns: 76px minmax(0, 1fr) 40px;
+  }
+}
+
+/* --------------------------------------------------------------- 13. sobre */
+
+.manifesto {
+  max-width: 26ch;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 5vw, 3.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+.manifesto em {
+  font-style: normal;
+  color: var(--lime);
+}
+
+.regua {
   display: grid;
-  gap: 0;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--rule-soft);
+  border: 1px solid var(--rule-soft);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.regua > div {
+  padding: 18px;
+  background: var(--void-2);
+}
+
+.regua h4 {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.regua p {
+  margin-top: 7px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+
+.faixas {
+  display: flex;
+  flex-direction: column;
 }
 
 .faixa {
   display: grid;
-  grid-template-columns: minmax(88px, 0.3fr) 1fr;
-  gap: 18px;
-  align-items: baseline;
-  padding: clamp(16px, 2.4vw, 24px) 0;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 8px 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule-soft);
 }
 
-.faixa-nota {
-  font-family: var(--display);
-  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-  color: var(--coral);
-  letter-spacing: -0.01em;
-  line-height: 1;
+.faixa-num {
+  grid-column: 2;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--bone-dim);
 }
 
-.faixa-txt {
-  font-size: clamp(0.95rem, 1.4vw, 1.05rem);
-  color: var(--cream-dim);
-  line-height: 1.45;
+.faixa-num strong {
+  color: var(--bone);
 }
 
-.faixa-txt strong {
-  color: var(--cream);
-  font-weight: 600;
+.faixa-barra {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lime), rgba(200, 242, 78, 0.1));
 }
+
+
 
 .prosa {
-  font-size: clamp(1rem, 1.5vw, 1.12rem);
-  line-height: 1.62;
-  color: var(--cream-dim);
-  max-width: 62ch;
+  max-width: 68ch;
+  color: var(--bone-dim);
+  font-size: 1rem;
+  line-height: 1.68;
 }
 
 .prosa + .prosa {
   margin-top: 16px;
 }
 
-.prosa strong {
-  color: var(--cream);
-  font-weight: 600;
-}
-
-/* ============================================================
-   estados
-   ============================================================ */
-.aviso {
-  border-left: 2px solid var(--coral);
-  background: rgba(224, 86, 43, 0.07);
-  padding: 15px 18px;
-  font-size: 0.86rem;
-  color: var(--cream-dim);
-  margin: 0 0 22px;
-}
-
-.aviso strong {
-  color: var(--cream);
-}
-
-.vazio {
-  border: 1px dashed rgba(243, 237, 228, 0.18);
-  padding: 28px;
-  color: var(--stone);
-  font-size: 0.9rem;
-}
-
-code {
+.prosa code {
   font-family: var(--mono);
   font-size: 0.86em;
-  color: var(--coral);
-  background: rgba(243, 237, 228, 0.05);
-  padding: 1px 5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(200, 242, 78, 0.1);
+  color: var(--lime);
 }
 
-/* ============================================================
-   rodapé
-   ============================================================ */
+/* -------------------------------------------------------------- 14. rodapé */
+
 .rodape {
   position: relative;
-  z-index: 1;
-  margin-top: auto;
-  padding: 26px var(--gut) 40px;
-  border-top: 1px solid var(--line);
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 10px 24px;
-}
-
-.rodape-txt {
-  font-family: var(--ui);
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
+  gap: 12px;
+  margin-top: clamp(40px, 6vw, 90px);
+  padding: 26px var(--gut) 34px;
+  border-top: 1px solid var(--rule-soft);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--stone);
+  color: var(--ash);
 }
 
-.rodape-txt b {
-  color: var(--cream);
+.rodape b {
+  color: var(--bone);
   font-weight: 500;
 }
 
-/* ============================================================
-   responsivo
-   ============================================================ */
-@media (max-width: 760px) {
-  .topo {
-    grid-template-columns: 1fr auto;
-    row-gap: 12px;
-  }
-
-  .topo-nav {
-    grid-column: 1 / -1;
-    order: 3;
-    justify-content: flex-start;
-    gap: 18px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .topo-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .marca-txt {
-    font-size: 0.58rem;
-  }
-
-  .capa-base {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-
-  .capa-botoes {
-    justify-content: flex-start;
-  }
-
-  .estatisticas {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .est {
-    padding: 16px 14px 0 0;
-  }
-
-  .est:nth-child(2n) {
-    border-right: 0;
-  }
-
-  .prova {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 14px;
-  }
-
-  .prova-barras {
-    display: flex;
-  }
-
-  .prova-barras span {
-    height: 2px;
-    flex: 1;
-    background: rgba(243, 237, 228, 0.1);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .prova-barras i {
-    position: absolute;
-    inset: 0 auto 0 0;
-    background: var(--coral);
-    display: block;
-  }
-
-  .detalhe-capa {
-    grid-template-columns: 1fr;
-  }
-
-  .nota-heroi {
-    text-align: left;
-    font-size: clamp(3.2rem, 16vw, 5rem);
-  }
-
-  .faixa {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .atr {
-    grid-template-columns: minmax(70px, 0.5fr) 1fr auto;
-    gap: 10px;
-  }
+.rodape-txt + .rodape-txt {
+  opacity: 0.8;
 }
 
+/* ------------------------------------------------------- 15. acessibilidade */
+
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .js [data-surgir] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .sube > span,
+  .titulo .linha > span {
+    transform: none;
+  }
+
+  .atr-preenche,
+  .perfil span i {
+    transform: none;
   }
 }

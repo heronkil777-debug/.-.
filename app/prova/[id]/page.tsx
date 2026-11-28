@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BarrasAtributos } from "@/components/barras-atributos";
+import { NotaAnimada } from "@/components/nota-animada";
 import { buscarProva } from "@/lib/supabase";
-import { formatarData, formatarNota, formatarTempo } from "@/lib/types";
+import { formatarData, formatarTempo } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+/* circunferência do arco da nota: 2πr com r = 46 */
+const RAIO = 46;
+const VOLTA = 2 * Math.PI * RAIO;
 
 export default async function ProvaPage({
   params,
@@ -17,6 +22,9 @@ export default async function ProvaPage({
   if (!prova) notFound();
 
   const tempo = formatarTempo(prova.tempo_s);
+
+  /* a nota ocupa 70 pontos do arco: 70–100 vira leitura cheia */
+  const preenchido = Math.max(0, Math.min(1, (prova.total - 70) / 30));
 
   const tecnicos: Array<[string, string]> = [];
   if (prova.dose_g !== null) tecnicos.push(["dose", `${prova.dose_g} g`]);
@@ -31,7 +39,7 @@ export default async function ProvaPage({
 
   return (
     <>
-      <div style={{ paddingTop: "clamp(26px,4vw,44px)" }}>
+      <div style={{ paddingTop: "clamp(96px,12vh,128px)" }}>
         <Link href="/#provas" className="voltar">
           ← todas as provas
         </Link>
@@ -55,19 +63,34 @@ export default async function ProvaPage({
         </div>
 
         <div className="nota-heroi">
-          {formatarNota(prova.total)}
+          <svg className="arco" viewBox="0 0 100 100" aria-hidden="true">
+            <circle className="trilho" cx="50" cy="50" r={RAIO} />
+            <circle
+              className="valor"
+              cx="50"
+              cy="50"
+              r={RAIO}
+              style={
+                {
+                  "--dash": VOLTA.toFixed(2),
+                  "--off": (VOLTA * (1 - preenchido)).toFixed(2),
+                } as React.CSSProperties
+              }
+            />
+          </svg>
+          <NotaAnimada valor={prova.total} />
           <small>pontos SCA</small>
         </div>
       </section>
 
       <section className="bloco">
         <div className="duplo">
-          <div>
+          <div data-surgir>
             <h3 className="sub">Perfil sensorial</h3>
             <BarrasAtributos valores={prova} />
           </div>
 
-          <div>
+          <div data-surgir style={{ "--i": 1 } as React.CSSProperties}>
             <h3 className="sub">Preparo</h3>
             <dl className="ficha-tecnica">
               {tecnicos.map(([rot, val]) => (
@@ -83,8 +106,12 @@ export default async function ProvaPage({
 
       {prova.comentario && (
         <section className="bloco">
-          <h3 className="sub">Na taça</h3>
-          <blockquote>{prova.comentario}</blockquote>
+          <h3 className="sub" data-surgir>
+            Na taça
+          </h3>
+          <div data-surgir>
+            <blockquote>{prova.comentario}</blockquote>
+          </div>
         </section>
       )}
     </>
