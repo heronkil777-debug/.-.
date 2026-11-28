@@ -290,3 +290,43 @@ class TestFormatacaoDaTabela(unittest.TestCase):
         barra = cli.barra(0.077, 22)
         cheio = barra.rstrip("·")
         self.assertLessEqual(len(cheio), 3, "barra vazia pintada inteira vira tarja")
+
+
+class TestEntulhoDeInfraestrutura(unittest.TestCase):
+    """A tela listava bwrap, flatpak, dbus e portal duas vezes como se fossem apps."""
+
+    def _p(self, pid, nome, cmd, mb):
+        return nucleo.Processo(pid=pid, ppid=1, nome=nome, cmdline=cmd,
+                               rss=int(mb * 1024 * 1024), cpu=0.0, usuario="eu",
+                               cgroup="", inicio=0.0)
+
+    def test_encanamento_do_sistema_nao_aparece(self):
+        procs = [self._p(1, "dbus-broker", "/usr/bin/dbus-broker-launch", 10),
+                 self._p(2, "flatpak-portal", "/usr/lib/flatpak-portal", 40),
+                 self._p(3, "xdg-desktop-portal", "/usr/lib/xdg-desktop-portal", 57),
+                 self._p(4, "qs", "/usr/share/dms/qs", 273),
+                 self._p(5, "gearlever", "gearlever", 158)]
+        alvos = nucleo.montar_alvos(procs, {}, [], dict(nucleo.PADRAO))
+        nomes = [a.app for a in alvos]
+        self.assertEqual(nomes, ["gearlever"], f"entulho na lista: {nomes}")
+
+    def test_bwrap_mostra_o_app_que_ele_embrulha(self):
+        self.assertEqual(nucleo._alvo_do_bwrap("bwrap --args 76 -- /app/bin/gearlever"),
+                         "gearlever")
+        self.assertEqual(nucleo._alvo_do_bwrap("bwrap --args 76 --"), "")
+
+    def test_portal_truncado_e_o_portal_inteiro_nao_se_dividem(self):
+        # comm de /proc corta em 15 letras: sem o argv, viravam dois apps
+        self.assertIn("xdg-desktop-portal", nucleo.PADRAO["infra"])
+        self.assertIn("xdg-desktop-por", nucleo.PADRAO["infra"])
+
+
+class TestNavegadorGordo(unittest.TestCase):
+    def test_navegador_com_metade_da_ram_e_apontado(self):
+        MEGA = 1024 * 1024
+        pressao = nucleo.Pressao(0.79, 0.035, 4570 * MEGA, 5793 * MEGA, 0.469, 0.78, 8)
+        alvos = [nucleo.Alvo("Zen", "navegador", "Zen", "", 1, 2576 * MEGA, 0.0, 0.0, 0.0)]
+        d = nucleo.decidir(alvos, pressao, dict(nucleo.PADRAO))
+        self.assertIsNotNone(d.alvo)
+        self.assertIn("RAM", d.porque)
+        self.assertFalse(d.executar, "navegador não se mata: no máximo arquiva abas")

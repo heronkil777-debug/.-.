@@ -320,12 +320,16 @@ def dashboard(cfg_path: Path | None = None) -> int:
 
         # colunas calculadas: nada de largura fixa que gruda número em número
         col = _colunas(maxx)
+        ha_ocioso = any(a.tipo == "aba" for a in motor.alvos)
         topo_tabela = 8 if compacto else 10
         y = topo_tabela - 2
         for nome, titulo in (("tipo", "TIPO"), ("app", "APP"), ("mb", "MB"),
                              ("cpu", "CPU"), ("ocioso", "OCIOSO")):
-            if nome in col["visiveis"]:
-                _somar(stdscr, y, col[nome], _encurtar(titulo, col["larguras"][nome]), 2)
+            if nome not in col["visiveis"]:
+                continue
+            if nome == "ocioso" and not ha_ocioso:
+                titulo = "MEM"        # sem abas o tempo é sempre "agora": mostra RSS%
+            _somar(stdscr, y, col[nome], _encurtar(titulo, col["larguras"][nome]), 2)
         _somar(stdscr, y + 0, 0, "", 2)
         _somar(stdscr, y, col["alvo"], "O QUE É", 2, col["larguras"]["alvo"])
 
@@ -350,16 +354,26 @@ def dashboard(cfg_path: Path | None = None) -> int:
             escolhido = decisao.alvo is not None and a.chave == decisao.alvo.chave
             cursor = indice == estado["selecao"]
             cor = _cor_da_linha(a)
-            _somar(stdscr, linha, col[col["visiveis"][0]] - 1, "▸" if cursor else " ", 1)
             larg = col["larguras"]
+            # o cursor ocupa a primeira coluna visível, empurrando o tipo:
+            # antes o "▸" na coluna 0 fazia o TIPO invadir o APP ("abaO")
+            deslocamento = 1 if cursor else 0
+            primeira = col["visiveis"][0]
+            _somar(stdscr, linha, col[primeira], "▸" if cursor else " ", 1)
             if "tipo" in col["visiveis"]:
-                _somar(stdscr, linha, col["tipo"], _encurtar(a.tipo, larg["tipo"]), cor)
+                _somar(stdscr, linha, col["tipo"] + deslocamento,
+                       _encurtar(a.tipo, larg["tipo"] - deslocamento), cor)
             _somar(stdscr, linha, col["app"], _encurtar(a.app, larg["app"]), cor)
             _somar(stdscr, linha, col["mb"], _mb(a.mb, larg["mb"]).rjust(larg["mb"]), cor)
             _somar(stdscr, linha, col["cpu"], _encurtar(f"{a.cpu:4.0f}%", larg["cpu"]), cor)
             if "ocioso" in col["visiveis"]:
+                if ha_ocioso:
+                    valor = a.ocioso_txt
+                else:
+                    total = decisao.pressao.ram_total or 1
+                    valor = f"{a.rss / total * 100:.0f}%"
                 _somar(stdscr, linha, col["ocioso"],
-                       _encurtar(a.ocioso_txt, larg["ocioso"]), cor)
+                       _encurtar(valor, larg["ocioso"]), cor)
             largura_alvo = col["larguras"]["alvo"]
             _somar(stdscr, linha, col["alvo"],
                    ("← " if escolhido else "") + a.titulo, 1 if escolhido else cor,
@@ -396,12 +410,12 @@ def dashboard(cfg_path: Path | None = None) -> int:
 
         # rodapé fixo, de baixo para cima: a tabela nunca escreve por cima dele
         _somar(stdscr, ybase, 0, " " * maxx, 2)
-        _somar(stdscr, ybase, 1, f" {decisao.nivel.upper()} ",
-               {"ok": 5, "cheio": 6, "critico": 6}[decisao.nivel])
+        tarja = {"ok": 5, "cheio": 6, "critico": 6}[decisao.nivel]
+        _somar(stdscr, ybase, 1, f" {decisao.nivel.upper()} ", tarja)
         _somar(stdscr, ybase, len(decisao.nivel) + 4,
                f"modo {decisao.modo} · "
                f"{'AGE' if decisao.executar else ('sugere' if decisao.alvo else 'espera')}"
-               f" · {decisao.porque}", 6, maxx - len(decisao.nivel) - 5)
+               f" · {decisao.porque}", 3, maxx - len(decisao.nivel) - 5)
         _somar(stdscr, ybase + 1, 1,
                f"fechar: {'SIM' if motor.cfg['fechar_abas'] else 'não'}   "
                f"ordem: {motor.cfg['ordem']}   protegidos: {len(motor.cfg['protegidos'])}",

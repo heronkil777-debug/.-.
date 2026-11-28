@@ -36,6 +36,20 @@ PADRAO = {
     # nomes de processo que nunca são candidatos a fechar. O TAMPA vivo também
     # é protegido por heurística (ver _e_o_proprio_tampa), porque ele aparece
     # como "python3" — e bloquear todo "python3" esconderia o que o usuário roda.
+    # peças de encanamento do sistema: nunca são "o app que você esqueceu".
+    # Fechar o dbus-broker derruba metade da sessão silenciosamente, e o
+    # xdg-desktop-portal nem tem janela. Se um dia faltar memória, o problema
+    # está nos apps que usam essas peças, não nelas.
+    "infra": [
+        "dbus-broker", "dbus-daemon", "dbus-broker-launch", "xdg-dbus-proxy",
+        "xdg-desktop-portal", "xdg-desktop-por", "flatpak-portal",
+        "flatpak-session", "flatpak", "bwrap", "pipewire", "pipewire-pulse",
+        "wireplumber", "gvfsd", "gvfs-udisks2-volume-monitor", "dconf-service",
+        "at-spi2-registryd", "tracker-miner-fs", "power-profiles-daemon",
+        "xdg-permission-store", "xdg-document-portal", "xdg-desktop-portal-gnome",
+        "xdg-desktop-portal-hyprland", "xdg-desktop-portal-kde", "xdg-desktop-portal-wlr",
+        "xdg-desktop-portal-gtk", "xdg-open", "dms", "qs",
+    ],
     # só quem derruba a sessão inteira se cair. Gerenciador de arquivos,
     # portal, sshd e afins o usuário pode querer fechar: não entram aqui.
     "protegidos": [
@@ -377,6 +391,17 @@ def _programa(cmdline: str, nome: str) -> str:
     return _tirar_numero(nome)
 
 
+def _alvo_do_bwrap(cmdline: str) -> str:
+    """`bwrap --args 76 -- gearlever` roda o gearlever: o nome é o de depois do `--`."""
+    partes = (cmdline or "").split()
+    if "--" in partes:
+        resto = partes[partes.index("--") + 1:]
+        resto = [x for x in resto if not x.startswith("-")]
+        if resto:
+            return os.path.basename(resto[0])
+    return ""
+
+
 def _o_que_e(p: Processo) -> str:
     """Uma linha que explica o processo, mesmo sem janela.
 
@@ -461,7 +486,12 @@ def listar_processos(somente_meus: bool = True) -> list[Processo]:
             st = _ler(f"/proc/{pid}/status")
             if "Uid:" in st and st.split("Uid:")[1].split()[0] != eu:
                 continue
-        proc = Processo(pid=pid, ppid=ppid, nome=nome, cmdline=_cmdline(pid),
+        cmdline = _cmdline(pid)
+        if len(nome) >= 15 and cmdline:
+            # o comm de /proc é cortado em 15 letras ("xdg-desktop-por" e
+            # "xdg-desktop-portal" viravam dois apps): o argv tem o nome inteiro
+            nome = os.path.basename(cmdline.split()[0]).split(":")[0] or nome
+        proc = Processo(pid=pid, ppid=ppid, nome=nome, cmdline=cmdline,
                         rss=_rss(pid), cpu=0.0, usuario=_usuario(pid), cgroup=_cgroup(pid),
                         inicio=float(inicio_ticks) / os.sysconf("SC_CLK_TCK"))
         if proc.rss <= 0:
@@ -840,7 +870,10 @@ def montar_alvos(procs: list[Processo], titulos: dict[int, str], abas: list[dict
             continue
         if not (p.cmdline or "").strip():
             continue            # kernel thread: não é app, não há o que fechar
-        grupos.setdefault(_familia(p.app or _programa(p.cmdline, p.nome)), []).append(p)
+        if p.app in cfg["infra"] or _familia(p.app) in cfg["infra"]:
+            continue            # encanamento: nunca é "o app que você esqueceu"
+        nome = _alvo_do_bwrap(p.cmdline) or p.app or _programa(p.cmdline, p.nome)
+        grupos.setdefault(_familia(nome), []).append(p)
 
     for nome, membros in grupos.items():
         # a janela do grupo manda no título; sem janela, o que o processo é
@@ -1009,6 +1042,35 @@ def decidir(alvos: list[Alvo], pressao: Pressao, cfg: dict,
                   f"e {alvo.mb:.0f} MB há tempo")
         if criticou:
             porque = "crítico: " + porque
+    elif nivel != "ok" and arvores:
+        # um navegador sozinho com 80% da RAM é o que está apertando a máquina.
+        # Não matamos a árvore, mas apontamos as abas dele.
+        gordo = max(arvores, key=lambda a: a.rss)
+        fatia = gordo.rss / pressao.ram_total if pressao.ram_total else 0.0
+        if fatia >= 0.5:
+            irmas = [a for a in abas if a.app == gordo.app]
+            alvo = irmas[0] if irmas else gordo
+            porque = (f"o {gordo.app} sozinho ocupa {fatia * 100:.0f}% da RAM"
+                      + ("" if irmas else " · feche abas ou reinicie o navegador"))
+            if criticou:
+                porque = "crítico: " + porque
+            if resfriando:
+                return Decisao(nivel, modo, alvo, False,
+                               porque + " · aguardando resfriamento", pressao)
+            return Decisao(nivel, modo, alvo,
+                           bool(cfg["fechar_abas"]) and alvo.tipo == "aba",
+                           porque, pressao)
+        # não é o navegador: segue para o critério normal abaixo
+        pesadas = sorted(abas, key=lambda a: a.rss, reverse=True)
+        if nivel == "critico" and pesadas:
+            alvo, porque = pesadas[0], "crítico: a mais pesada"
+        else:
+            gorduchos = sorted(apps, key=lambda a: a.rss, reverse=True)
+            if gorduchos and nivel == "critico":
+                alvo, porque = gorduchos[0], "crítico: o processo que mais consome"
+            else:
+                return Decisao(nivel, modo, None, False,
+                               "nada pesado o bastante para valer a pena", pressao)
     else:
         pesadas = sorted(abas, key=lambda a: a.rss, reverse=True)
         if nivel == "critico" and pesadas:
