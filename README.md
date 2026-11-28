@@ -23,7 +23,7 @@ então localmente o app cai no espelho do seed. A verificação real roda no bui
 da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
 
 ```
-[verificar-banco] ✓ 200 em 145 ms
+[verificar-banco] ✓ 200 em 142 ms
     88   Caparaó Geisha (Sítio Canaã) · v60
     87.6 Reserva do Vale (Sítio Serra Alta) · v60
     87.2 Caparaó Geisha (Sítio Canaã) · sifao
@@ -32,6 +32,9 @@ da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
 
 Mesma chave, mesmo endpoint, mesma query que o site usa em produção. E a
 tentativa de escrita negada é o RLS fazendo o trabalho.
+
+Esse log é do deploy `dpl_2wMxwvu1a5gydB1YkSr5FcKFzHbv` (commit `7507450`),
+o mesmo que serve `mesa-taupe.vercel.app` hoje.
 
 ---
 
