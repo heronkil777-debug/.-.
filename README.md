@@ -14,7 +14,7 @@ SCA (0–100), decomposta em cinco atributos, com o preparo registrado junto.
 | Banco | Supabase `xefgngdhjciuzfzqeomz` (Postgres 17, us-east-1) |
 | Planilha | [MESA — provas de café](https://docs.google.com/spreadsheets/d/1acOfJsfqLScs-LS_TttzjbKMQUZADbVoSP2eVyrbTDQ/edit) |
 | Notion | [MESA — caderno de degustação](https://app.notion.com/p/MESA-caderno-de-degusta-o-4261a5b668c1817892aad19ff43bfb6b) |
-| Linear | projeto `MESA`, issues ARE-5 a ARE-9 (todas concluídas) |
+| Linear | projeto `MESA`, issues ARE-5 a ARE-10 (todas concluídas) |
 
 ## Como sei que o banco funciona de verdade
 
@@ -159,6 +159,24 @@ vestindo texto ou cartão de dado. No CSS servido são três seletores:
 `.vidro` (pílulas de navegação), `.filtros` (barra de filtros) e
 `.segmentado` (eixos do plano). A tira de estatísticas virou folha sólida,
 o cabeçalho ao rolar virou fio de papel e a folha de seções é papel.
+
+## A planilha
+
+Três abas, cada uma fazendo o que só uma planilha sabe fazer:
+
+| Aba | Para quê |
+| --- | --- |
+| `Provas` | as 11 provas com nota, os cinco atributos, preparo e comentário — o mesmo dado que o site lê |
+| `Resumo` | médias por método com gráfico de barras nativo, recalculado sozinho |
+| `Site` | o mapa das rotas, o que cada uma calcula, a origem do dado, e a paleta |
+
+`Site` é documento, não duplicata: serve para bater o site contra a planilha
+quando alguém quiser saber de onde vem a barra do ranking ou o quadrante do
+plano. Cada linha diz a rota, o que ela mostra e de que parte do Postgres
+sai — `vw_provas`, um `group by`, uma ordenação por data ou dois atributos
+cruzados. As três últimas linhas são a prova de produção: `200 em 114 ms`
+no preflight do build, escrita negada com a chave publicável (RLS), e as
+nove rotas renderizadas.
 
 ## Licença
 
