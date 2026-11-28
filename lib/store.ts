@@ -10,9 +10,15 @@ import type { Catalog, RotationArtist, TrackHistory } from "./types.ts";
  * Padrão: arquivo JSON em `data/state.json` — zero infraestrutura, roda no seu
  * CachyOS com `npm run dev`.
  *
- * Em produção com Postgres: defina DATABASE_URL e rode `supabase/migrations/*
- * .sql` (já vêm no repositório). O formato dos registros é o mesmo, então a
- * troca não muda a lógica de rotação.
+ * Em produção com Postgres: defina DATABASE_URL e rode `supabase/migrations/*.sql`
+ * (já vêm no repositório). O formato dos registros é o mesmo, então a troca não
+ * muda a lógica de rotação.
+ *
+ * O cache é invalidado pelo mtime do arquivo. Sem isso, cada módulo que importa
+ * este arquivo (a página e a rota de API são bundles separados) guardaria para
+ * sempre o snapshot que leu na primeira requisição — e o catálogo gerado pela
+ * API sumiria da página. Foi exatamente esse o bug que apareceu no teste
+ * ponta a ponta.
  */
 
 export interface UserState {
@@ -21,7 +27,6 @@ export interface UserState {
   artists: RotationArtist[];
   history: Record<string, TrackHistory>;
   catalogs: Record<string, Catalog>;
-  /** manifest exportado na última vez, para o RiffSimp importar */
   lastExportAt: string | null;
   settings: {
     catalogSize: number;
@@ -48,18 +53,31 @@ const DEFAULT_SETTINGS: UserState["settings"] = {
   reducedGlass: false,
 };
 
-let cache: Database | null = null;
+let cache: { mtimeMs: number; db: Database } | null = null;
 let writing: Promise<void> = Promise.resolve();
 
+async function fileMtime(): Promise<number> {
+  try {
+    return (await fs.stat(DATA_FILE)).mtimeMs;
+  } catch {
+    return 0; // arquivo ainda não existe
+  }
+}
+
 async function load(): Promise<Database> {
-  if (cache) return cache;
+  const mtimeMs = await fileMtime();
+  if (cache && cache.mtimeMs === mtimeMs) return cache.db;
+
+  let db: Database;
   try {
     const raw = await fs.readFile(DATA_FILE, "utf8");
-    cache = JSON.parse(raw) as Database;
+    db = JSON.parse(raw) as Database;
+    if (!db.users) db = { version: 1, users: {} };
   } catch {
-    cache = { version: 1, users: {} };
+    db = { version: 1, users: {} };
   }
-  return cache;
+  cache = { mtimeMs, db };
+  return db;
 }
 
 /** Escrita atômica: grava em tmp e renomeia (nada de arquivo pela metade). */
@@ -69,6 +87,7 @@ async function persist(db: Database): Promise<void> {
     const tmp = `${DATA_FILE}.${process.pid}.tmp`;
     await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
     await fs.rename(tmp, DATA_FILE);
+    cache = { mtimeMs: await fileMtime(), db };
   });
   return writing;
 }
@@ -84,6 +103,7 @@ export async function getUser(userId: string): Promise<UserState> {
     existing.settings = { ...DEFAULT_SETTINGS, ...existing.settings };
     return existing;
   }
+
   const created: UserState = {
     id: userId,
     timezone: process.env.DEFAULT_TZ ?? "America/Sao_Paulo",
@@ -94,6 +114,7 @@ export async function getUser(userId: string): Promise<UserState> {
     settings: { ...DEFAULT_SETTINGS },
   };
   db.users[userId] = created;
+  // persiste na criação: senão o usuário só existiria na memória deste processo
   await persist(db);
   return created;
 }
@@ -112,11 +133,11 @@ export async function listUsers(): Promise<UserState[]> {
 /**
  * Grava no histórico tudo que o catálogo mostrou. É o que faz a rotação
  * funcionar no dia seguinte — sem isso o app repetiria o mesmo catálogo.
+ * Regerar o MESMO dia não conta como nova aparição.
  */
 export function commitCatalogToHistory(user: UserState, catalog: Catalog): void {
   for (const entry of catalog.entries) {
     const prev = user.history[entry.id];
-    // regerar o MESMO dia não conta como nova aparição
     const alreadyToday = prev?.lastShown === catalog.date;
     user.history[entry.id] = {
       trackId: entry.id,

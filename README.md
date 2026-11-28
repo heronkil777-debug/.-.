@@ -19,7 +19,7 @@ provedor `demo` (dados sintéticos, offline). Nada abaixo é apresentado como
 ```sh
 npm install
 npm run dev          # http://localhost:3000
-npm test             # 32 testes: matemática, rotação, favoritas, export
+npm test             # 39 testes: matemática, rotação, favoritas, export, store
 npm run build        # produção
 ```
 
