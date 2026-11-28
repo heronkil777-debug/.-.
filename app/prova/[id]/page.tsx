@@ -7,10 +7,6 @@ import { formatarData, formatarTempo } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-/* circunferência do arco da nota: 2πr com r = 46 */
-const RAIO = 46;
-const VOLTA = 2 * Math.PI * RAIO;
-
 export default async function ProvaPage({
   params,
 }: {
@@ -23,8 +19,11 @@ export default async function ProvaPage({
 
   const tempo = formatarTempo(prova.tempo_s);
 
-  /* a nota ocupa 70 pontos do arco: 70–100 vira leitura cheia */
-  const preenchido = Math.max(0, Math.min(1, (prova.total - 70) / 30));
+  /* posição na régua: mesma escala do altímetro da capa (74–90) */
+  const posicao = Math.max(
+    0,
+    Math.min(100, Math.round(((prova.total - 74) / 16) * 100))
+  );
 
   const tecnicos: Array<[string, string]> = [];
   if (prova.dose_g !== null) tecnicos.push(["dose", `${prova.dose_g} g`]);
@@ -46,42 +45,37 @@ export default async function ProvaPage({
       </div>
 
       <section className="detalhe-capa">
-        <div>
-          <p className="detalhe-eyebrow">{prova.metodo}</p>
-          <h1 className="detalhe-titulo">{prova.lote}</h1>
-          <p className="detalhe-sub">
-            {prova.produtor} · {prova.regiao}, {prova.estado}
-            {prova.altitude_m ? ` · ${prova.altitude_m} m` : ""}
-          </p>
-          <div className="detalhe-meta">
-            <span>{formatarData(prova.data)}</span>
-            <span>{prova.variedade}</span>
-            <span>{prova.processo}</span>
-            <span>torra {prova.torra}</span>
-            {prova.safra && <span>safra {prova.safra}</span>}
-          </div>
-        </div>
-
-        <div className="nota-heroi">
-          <svg className="arco" viewBox="0 0 100 100" aria-hidden="true">
-            <circle className="trilho" cx="50" cy="50" r={RAIO} />
-            <circle
-              className="valor"
-              cx="50"
-              cy="50"
-              r={RAIO}
-              style={
-                {
-                  "--dash": VOLTA.toFixed(2),
-                  "--off": (VOLTA * (1 - preenchido)).toFixed(2),
-                } as React.CSSProperties
-              }
-            />
-          </svg>
-          <NotaAnimada valor={prova.total} />
-          <small>pontos SCA</small>
+        <p className="detalhe-eyebrow">{prova.metodo}</p>
+        <h1 className="detalhe-titulo">{prova.lote}</h1>
+        <p className="detalhe-sub">
+          {prova.produtor} · {prova.regiao}, {prova.estado}
+          {prova.altitude_m ? ` · ${prova.altitude_m} m` : ""}
+        </p>
+        <div className="detalhe-meta">
+          <span>{formatarData(prova.data)}</span>
+          <span>{prova.variedade}</span>
+          <span>{prova.processo}</span>
+          <span>torra {prova.torra}</span>
+          {prova.safra && <span>safra {prova.safra}</span>}
         </div>
       </section>
+
+      <div className="nota-faixa" data-surgir="seco">
+        <span className="nota-faixa-num">
+          <NotaAnimada valor={prova.total} />
+        </span>
+        <div className="nota-faixa-lado">
+          <span className="rotulo">pontos SCA · escala 74–90</span>
+          <div className="regua-nota" aria-hidden="true">
+            <i style={{ left: `${posicao}%` }} />
+          </div>
+          <div className="regua-nota-faixa" aria-hidden="true">
+            <span>74</span>
+            <span>82</span>
+            <span>90</span>
+          </div>
+        </div>
+      </div>
 
       <section className="bloco">
         <div className="duplo">

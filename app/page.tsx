@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { Altimetro } from "@/components/altimetro";
 import { FichaProva } from "@/components/ficha-prova";
 import { buscarProvas } from "@/lib/supabase";
-import { ATRIBUTOS, formatarNota, METODOS } from "@/lib/types";
+import { formatarNota, METODOS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -29,32 +30,39 @@ export default async function Home({ searchParams }: Props) {
   return (
     <>
       <section className="capa">
-        <div className="capa-fita">
-          <span>
-            caderno <b>nº 01</b>
-          </span>
-          <span className="fita-linha" aria-hidden="true" />
-          <span>escala SCA</span>
-          <span className="fita-linha" aria-hidden="true" />
-          <span>arquivo aberto</span>
+        <div className="palco">
+          <div>
+            <div className="capa-fita">
+              <span>
+                caderno <b>nº 01</b>
+              </span>
+              <span className="fita-linha" aria-hidden="true" />
+              <span>escala SCA</span>
+              <span className="fita-linha" aria-hidden="true" />
+              <span>arquivo aberto</span>
+            </div>
+
+            <h1 className="titulo">
+              <span className="linha">
+                <span style={{ "--i": 0 } as React.CSSProperties}>
+                  Todo café
+                </span>
+              </span>
+              <span className="linha">
+                <span style={{ "--i": 1 } as React.CSSProperties}>
+                  passa pela
+                </span>
+              </span>
+              <span className="linha recuo">
+                <span style={{ "--i": 2 } as React.CSSProperties}>
+                  <span className="grifo">mesa</span>.
+                </span>
+              </span>
+            </h1>
+          </div>
+
+          {melhor && <Altimetro prova={melhor} />}
         </div>
-
-        <span className="fantasma" aria-hidden="true">
-          {String(provas.length || 11).padStart(2, "0")}
-        </span>
-
-        <h1 className="titulo">
-          <span className="linha">
-            <span style={{ "--i": 0 } as React.CSSProperties}>
-              Todo café
-            </span>
-          </span>
-          <span className="linha">
-            <span style={{ "--i": 1 } as React.CSSProperties}>
-              passa pela <span className="grifo">mesa</span>.
-            </span>
-          </span>
-        </h1>
 
         <div className="capa-base">
           <div data-surgir>
@@ -77,15 +85,6 @@ export default async function Home({ searchParams }: Props) {
             </div>
           </div>
 
-          <ul className="capa-perfil" data-surgir>
-            {ATRIBUTOS.map(({ nome }, i) => (
-              <li key={nome}>
-                <i aria-hidden="true">{String(i + 1).padStart(2, "0")}</i>
-                {nome}
-                <b>0–10</b>
-              </li>
-            ))}
-          </ul>
         </div>
 
         {provas.length > 0 && (
