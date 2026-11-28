@@ -23,7 +23,7 @@ então localmente o app cai no espelho do seed. A verificação real roda no bui
 da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
 
 ```
-[verificar-banco] ✓ 200 em 502 ms
+[verificar-banco] ✓ 200 em 114 ms
     88   Caparaó Geisha (Sítio Canaã) · v60
     87.6 Reserva do Vale (Sítio Serra Alta) · v60
     87.2 Caparaó Geisha (Sítio Canaã) · sifao
@@ -33,7 +33,7 @@ da Vercel (`scripts/verificar-banco.mjs`) e fica registrada no log:
 Mesma chave, mesmo endpoint, mesma query que o site usa em produção. E a
 tentativa de escrita negada é o RLS fazendo o trabalho.
 
-Esse log é do deploy `dpl_DLZFpjJPpr7aVwaPTcKv3s3i5PK6` (commit `3b46911`),
+Esse log é do deploy `dpl_4quGpag7a8C2YpFPpYUYe38cbfrD` (commit `e557fed`),
 o mesmo que serve `mesa-taupe.vercel.app` hoje.
 
 ---
@@ -137,11 +137,28 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
 ## Rotas
 
+Nove rotas, todas lendo a mesma view `vw_provas` — nenhuma inventa dado.
+
 | Rota | O que é |
 | --- | --- |
-| `/` | lista de provas, filtro por método |
-| `/prova/[id]` | ficha completa: perfil, preparo, comentário |
+| `/` | capa com o altímetro, lista de provas, filtro por método |
+| `/prova/[id]` | ficha completa, nota em sangria, perfil, preparo, comentário |
+| `/ranking` | ordem por nota, barra relativa ao topo, filtro por método |
+| `/produtores` | grade de sítios com média, região e altitude |
+| `/produtores/[slug]` | as provas de um produtor, ordenadas |
+| `/metodos` | média, piso e teto por método + faixa de dispersão |
+| `/diario` | o arquivo em ordem de data, com o comentário de cada prova |
+| `/plano` | plano sensorial em SVG, eixos escolhidos, médias como quadrante |
+| `/comparar` | duas provas lado a lado, atributo por atributo |
 | `/sobre` | método de avaliação e faixas de nota |
+
+### Onde o vidro aparece
+
+Só em superfície de controle, como o iOS faz com barras e botões — nunca
+vestindo texto ou cartão de dado. No CSS servido são três seletores:
+`.vidro` (pílulas de navegação), `.filtros` (barra de filtros) e
+`.segmentado` (eixos do plano). A tira de estatísticas virou folha sólida,
+o cabeçalho ao rolar virou fio de papel e a folha de seções é papel.
 
 ## Licença
 
