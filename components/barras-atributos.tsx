@@ -8,27 +8,28 @@ type Props = {
     nota_docura: number;
     nota_final: number;
   };
-  compacto?: boolean;
 };
 
 export function BarrasAtributos({ valores }: Props) {
   return (
-    <ul className="bars">
+    <div className="atributos">
       {ATRIBUTOS.map(({ chave, nome }) => {
         const valor = Number(valores[chave]);
         return (
-          <li key={chave}>
-            <span>{nome}</span>
-            <span className="track">
+          <div className="atr" key={chave}>
+            <span className="atr-nome">{nome}</span>
+            <span className="atr-trilho">
               <span
-                className="fill"
-                style={{ width: `${Math.max(4, valor * 10)}%` }}
+                className="atr-preenche"
+                style={{ width: `${Math.max(3, valor * 10)}%` }}
               />
             </span>
-            <b>{valor.toFixed(1).replace(".", ",")}</b>
-          </li>
+            <span className="atr-num">
+              {valor.toFixed(1).replace(".", ",")}
+            </span>
+          </div>
         );
       })}
-    </ul>
+    </div>
   );
 }

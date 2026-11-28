@@ -1,30 +1,43 @@
 import Link from "next/link";
-import { BarrasAtributos } from "./barras-atributos";
-import { formatarData, formatarNota, type Prova } from "@/lib/types";
+import {
+  ATRIBUTOS,
+  formatarData,
+  formatarNota,
+  type Prova,
+} from "@/lib/types";
 
 export function FichaProva({ prova }: { prova: Prova }) {
   return (
     <li>
-      <Link href={`/prova/${prova.id}`} className="ficha">
-        <div className="ficha-topo">
-          <div>
-            <p className="ficha-origem">
+      <Link href={`/prova/${prova.id}`} className="prova">
+        <div>
+          <p className="prova-nome">{prova.lote}</p>
+          <p className="prova-meta">
+            <span className="met">{prova.metodo}</span>
+            <span className="sep" aria-hidden="true" />
+            <span>{prova.produtor}</span>
+            <span className="sep" aria-hidden="true" />
+            <span>
               {prova.regiao} · {prova.estado}
-            </p>
-            <h3 className="ficha-nome">{prova.lote}</h3>
-          </div>
-          <div className="score">
-            {formatarNota(prova.total)}
-            <span>SCA</span>
-          </div>
+            </span>
+            <span className="sep" aria-hidden="true" />
+            <span>{prova.variedade}</span>
+            <span className="sep" aria-hidden="true" />
+            <span>{formatarData(prova.data)}</span>
+          </p>
         </div>
 
-        <BarrasAtributos valores={prova} />
+        <div className="prova-nota">
+          {formatarNota(prova.total)}
+          <small>SCA</small>
+        </div>
 
-        <div className="tags">
-          <span className="tag">{prova.metodo}</span>
-          <span className="tag neutra">{prova.variedade}</span>
-          <span className="tag neutra">{formatarData(prova.data)}</span>
+        <div className="prova-barras" aria-hidden="true">
+          {ATRIBUTOS.map(({ chave }) => (
+            <span key={chave}>
+              <i style={{ width: `${Number(prova[chave]) * 10}%` }} />
+            </span>
+          ))}
         </div>
       </Link>
     </li>
