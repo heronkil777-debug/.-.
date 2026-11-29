@@ -42,11 +42,8 @@ export function TrackRow({
   const isFav = Boolean(history?.favorite);
   return (
     <div
-      className="glass glass-hover glass-lite group grid items-center gap-3 px-3 py-2.5 sm:grid-cols-[28px_44px_1fr_auto_auto]"
-      style={{
-        borderColor: active ? "rgba(var(--accent-1), 0.45)" : undefined,
-        background: active ? "rgba(var(--accent-1), 0.10)" : undefined,
-      }}
+      className="track-row group grid-cols-[26px_38px_minmax(0,1fr)_auto] sm:grid-cols-[28px_42px_minmax(0,1fr)_auto_auto_auto]"
+      data-active={active}
     >
       {/* número / play */}
       <button
@@ -65,7 +62,7 @@ export function TrackRow({
         )}
       </button>
 
-      <div className="relative h-11 w-11 overflow-hidden rounded-[10px] bg-white/5">
+      <div className="relative h-[38px] w-[38px] overflow-hidden rounded-[8px] bg-white/5">
         {entry.cover ? (
           <img src={entry.cover} alt="" className="h-full w-full object-cover" loading="lazy" />
         ) : null}
@@ -75,8 +72,12 @@ export function TrackRow({
         <p className="truncate text-[15px] leading-tight text-white/96">{entry.title}</p>
         <p className="meta truncate">
           {entry.artistName}
+          <span className="sm:hidden">
+            {" · "}
+            {REASON_LABEL[entry.reason]} · {fmt(entry.durationMs)}
+          </span>
           {entry.daysSinceShown !== null && (
-            <span className="opacity-70"> · {entry.daysSinceShown}d atrás</span>
+            <span className="hidden opacity-70 sm:inline"> · {entry.daysSinceShown}d atrás</span>
           )}
         </p>
       </div>

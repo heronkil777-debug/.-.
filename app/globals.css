@@ -16,13 +16,15 @@
   --wall-scale: 1.1;
   --wall-fade: 800ms;
 
-  --curtain-top: rgba(6, 6, 11, 0.35);
-  --curtain-bottom: rgba(6, 6, 11, 0.62);
+  /* um pouco mais funda que a spec: sem isso o fundo fica lavado e o texto
+     branco perde contraste */
+  --curtain-top: rgba(6, 6, 11, 0.5);
+  --curtain-bottom: rgba(6, 6, 11, 0.72);
 
-  --orb-size: 85%;
-  --orb-blur: 100px;
-  --orb-opacity: 0.5;
-  --orb-drift: 36s;
+  --orb-size: 78%;
+  --orb-blur: 90px;
+  --orb-opacity: 0.55;
+  --orb-drift: 34s;
 
   --accent-fallback-1: 122, 92, 255;
   --accent-fallback-2: 255, 90, 165;
@@ -162,6 +164,16 @@ body {
   pointer-events: none;
 }
 
+.orb-b {
+  width: calc(var(--orb-size) * 0.82);
+  height: calc(var(--orb-size) * 0.82);
+}
+.orb-c {
+  width: calc(var(--orb-size) * 0.7);
+  height: calc(var(--orb-size) * 0.7);
+  opacity: calc(var(--orb-opacity) * 0.85);
+}
+
 @keyframes drift {
   from {
     transform: translate3d(-6%, -4%, 0) scale(1);
@@ -201,6 +213,21 @@ body {
   background: radial-gradient(circle at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.4) 100%);
 }
 
+/* brilho de topo: a página ganha luz vinda de cima, em vez de mancha uniforme */
+.top-light {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 60vh;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    120% 100% at 50% -20%,
+    rgba(var(--accent-1), 0.18) 0%,
+    rgba(var(--accent-2), 0.07) 45%,
+    transparent 72%
+  );
+}
+
 /* -------------------------------------------------------------- paredão --- */
 .wall {
   position: fixed;
@@ -225,6 +252,39 @@ body {
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(180deg, var(--curtain-top) 0%, var(--curtain-bottom) 100%);
+}
+
+/* Lista longa (75 faixas): um painel só com divisórias. 75 cartões soltos
+   viram ruído — a leitura fica lenta e o vidro custa caro. */
+.overlay-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
+  background-color: rgba(10, 10, 16, 0.34);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--glass-radius);
+}
+.overlay-panel > * + * {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* linha de faixa dentro do painel */
+.track-row {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 12px;
+  transition: background 140ms ease;
+}
+.track-row:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+.track-row[data-active="true"] {
+  background: rgba(var(--accent-1), 0.12);
 }
 
 /* ------------------------------------------------------------- controles -- */

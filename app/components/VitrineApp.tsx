@@ -44,6 +44,13 @@ export function VitrineApp({ initial }: { initial: ApiCatalog }) {
   const [favTarget, setFavTarget] = useState<{ entry: CatalogEntry; current: number } | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [reduced, setReduced] = useState(initial.settings.reducedGlass);
+  // busca fica aqui (e não no ArtistPicker) porque a tela inicial mostra o
+  // acervo de um toque na segunda coluna
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<RotationArtist[]>([]);
+  const [loadingSearch, setLoadingSearch] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchProvider, setSearchProvider] = useState("demo");
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const player = usePlayer({ catalog });
@@ -53,6 +60,29 @@ export function VitrineApp({ initial }: { initial: ApiCatalog }) {
   useEffect(() => {
     document.documentElement.dataset.reducedGlass = reduced ? "true" : "false";
   }, [reduced]);
+
+  // acervo de um toque: primeira leva sem digitar nada
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setLoadingSearch(true);
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { cache: "no-store" });
+        const data = (await res.json()) as { artists?: RotationArtist[]; provider?: string };
+        if (cancelled) return;
+        setResults(data.artists ?? []);
+        setSearchProvider(data.provider ?? "demo");
+      } catch {
+        /* rede fora: mantém o que já estava na tela */
+      } finally {
+        if (!cancelled) setLoadingSearch(false);
+      }
+    }, query.trim().length === 0 ? 0 : 280);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query]);
 
   const refresh = useCallback(async () => {
     const res = await fetch("/api/catalog", { cache: "no-store" });
@@ -185,7 +215,7 @@ export function VitrineApp({ initial }: { initial: ApiCatalog }) {
 
       <div className="relative z-10 flex h-[100dvh] gap-3 p-3 pb-[calc(var(--player-h)+80px)] sm:pb-[108px]">
         <div className="hidden sm:block">
-          <Sidebar page={page} onChange={setPage} favCount={favCount} variant="side" />
+          <Sidebar page={page} onChange={setPage} favCount={favCount} variant="side" artistCount={artists.length} />
         </div>
 
         <main className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden">
@@ -203,31 +233,60 @@ export function VitrineApp({ initial }: { initial: ApiCatalog }) {
           )}
 
           {showPicker && (
-            <div className="scroll-fina min-h-0 overflow-y-auto">
-              <div className="mx-auto w-full max-w-[720px] pb-4">
-                <header className="mb-4 px-1 pt-2">
-                  <p className="meta uppercase tracking-[0.16em]">vitrine</p>
-                  <h1 className="display mt-1 text-[30px] sm:text-[38px]">
-                    seu catálogo de hoje,
-                    <br />
-                    montado só com quem você escolheu.
-                  </h1>
-                  <p className="meta mt-2 max-w-[52ch] leading-relaxed">
-                    de 1 a 25 artistas. 75 músicas por dia, a maioria inédita, algumas repetidas de
-                    propósito — e as favoritas voltam no intervalo que você definir.
+            <div className="scroll-fina min-h-0 flex-1 overflow-y-auto">
+              <div className="mx-auto flex min-h-full w-full max-w-[1080px] flex-col pb-2">
+                <header className="mb-4 flex flex-wrap items-end justify-between gap-3 px-1 pt-1">
+                  <div>
+                    <p className="meta text-[10.5px] uppercase tracking-[0.18em]">vitrine</p>
+                    <h1 className="display mt-1.5 text-[26px] leading-[1.06] sm:text-[32px]">
+                      seu catálogo de hoje,
+                      <br className="hidden sm:block" />{" "}
+                      <span className="text-white/55">montado com quem você escolheu.</span>
+                    </h1>
+                  </div>
+                  <p className="meta max-w-[34ch] text-[12px] leading-relaxed">
+                    75 músicas por dia, a maioria inédita, algumas repetidas de propósito. As
+                    favoritas voltam no intervalo que você definir.
                   </p>
                 </header>
+
+                <div className="flex flex-1 flex-col justify-center py-1">
                 <ArtistPicker
                   selected={artists}
                   onChange={setArtists}
                   onGenerate={() => generate(Boolean(catalog))}
                   generating={generating}
+                  results={results}
+                  loading={loadingSearch}
+                  provider={searchProvider}
+                  query={query}
+                  onQuery={setQuery}
+                  open={searchOpen}
+                  onOpen={setSearchOpen}
                 />
+
+                <section className="glass mt-3 grid gap-x-5 gap-y-2.5 p-4 sm:grid-cols-3 sm:p-4">
+                  <p className="meta text-[10.5px] uppercase tracking-[0.14em] sm:col-span-3">
+                    como o dia se monta
+                  </p>
+                  {[
+                    ["85–90% inéditas", "nunca vistas ou vistas há mais de 14 dias"],
+                    ["10–15% repetidas", "de propósito, para o catálogo não congelar"],
+                    ["favorita garantida", "volta no intervalo marcado, mesmo acima da cota"],
+                  ].map(([title, sub]) => (
+                    <div key={title}>
+                      <p className="text-[12.5px] text-white/90">{title}</p>
+                      <p className="meta text-[11.5px] leading-snug">{sub}</p>
+                    </div>
+                  ))}
+                </section>
+                </div>
+
                 {catalog && (
                   <button
                     type="button"
                     onClick={() => setPage("catalogo")}
-                    className="meta mt-3 px-1 text-[12px] underline"
+                    className="meta mt-3 self-start px-1 text-[12px] underline decoration-white/25 underline-offset-4 hover:text-white"
                   >
                     voltar para o catálogo de hoje
                   </button>

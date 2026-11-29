@@ -189,6 +189,35 @@ aparição duas vezes no histórico.
 
 ---
 
+## Telas verificadas com navegador real
+
+Até esta rodada a UI nunca tinha sido olhada, só o HTML. As capturas em
+`screenshots/` foram tiradas com um Chromium headless de verdade
+(1440×900 e 390×844), com o app em modo produção:
+
+| arquivo | o que mostra |
+| --- | --- |
+| `01-inicio.png` | primeira tela: busca, acervo de um toque e a prévia da conta do dia |
+| `02-escolhido.png` | três artistas escolhidos, cotas 25/25/25 e o botão de gerar |
+| `03-catalogo.png` | 75 faixas depois do clique, com o aviso de origem do acervo |
+| `04-catalogo-mobile.png` | a mesma lista em 390px, com mini-player e tab bar |
+
+O que a inspeção consertou (nenhum desses defeitos aparecia nos testes de
+unidade):
+
+- **player cobrindo o pé da lateral** — `bottom-16` era do celular e estava
+  aplicado também no desktop;
+- **fundo lavado** — os orbes usavam `rgb(var(--x) / 0.55)`, mistura de sintaxe
+  antiga e nova, que é inválida: o `background` caía fora e sobrava só o
+  degradê da cortina. O mesmo erro deixava o painel sem cor;
+- **primeira tela vazia** — hero ocupando meia tela e um cartão de 720px no meio
+  de um deserto. Virou duas colunas (escolha + acervo) com a conta do dia, e a
+  lista de faixas deixou de ser 75 cartões soltos para virar um painel único;
+- **lista ilegível no celular** — a grade só existia em `sm:`; cada faixa
+  empilhava número, capa, título e estrela em quatro linhas;
+- **textos errados** — "225 vagas divididas entre 3 artistas" (são 75) e
+  "a sobra de 0 vaga(s)".
+
 ## O que NÃO foi provado
 
 Sendo explícito, porque prometer sem testar é o que estraga o resto:

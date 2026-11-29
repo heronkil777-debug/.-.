@@ -170,7 +170,7 @@ export function CatalogPanel({
 
         {/* lista */}
         <div ref={scrollRef} className="scroll-fina flex-1 overflow-y-auto px-2 py-2 sm:px-3">
-          <div className="grid gap-1.5">
+          <div className="overlay-panel overflow-hidden">
             {rows.map((entry) => {
               const index = catalog.entries.indexOf(entry);
               return (

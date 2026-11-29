@@ -9,6 +9,8 @@ interface Props {
   onChange: (page: Page) => void;
   favCount: number;
   variant: "side" | "bottom";
+  /** quantos artistas o usuário já escolheu — mostrado no pé da lateral */
+  artistCount?: number;
 }
 
 const ITEMS: { id: Page; label: string; icon: (p: { size?: number }) => React.ReactElement }[] = [
@@ -18,7 +20,7 @@ const ITEMS: { id: Page; label: string; icon: (p: { size?: number }) => React.Re
   { id: "perfil", label: "Perfil", icon: User },
 ];
 
-export function Sidebar({ page, onChange, favCount, variant }: Props) {
+export function Sidebar({ page, onChange, favCount, variant, artistCount = 0 }: Props) {
   if (variant === "bottom") {
     return (
       <nav
@@ -54,7 +56,7 @@ export function Sidebar({ page, onChange, favCount, variant }: Props) {
   return (
     <aside
       className="glass flex w-[212px] shrink-0 flex-col gap-1 p-3"
-      style={{ height: "calc(100vh - 24px)" }}
+      style={{ height: "calc(100dvh - 108px)" }}
     >
       <div className="mb-4 px-2 pt-2">
         <p className="display text-[19px] leading-none">Vitrine</p>
@@ -82,18 +84,29 @@ export function Sidebar({ page, onChange, favCount, variant }: Props) {
         </button>
       ))}
 
-      <div className="mt-auto px-2 pb-1">
+      {artistCount > 0 && (
+        <div className="mt-auto mb-3 rounded-xl border border-white/[0.07] bg-white/[0.03] px-2.5 py-2">
+          <p className="tabular text-[19px] leading-none text-white/90">
+            {artistCount === 1 ? "75" : `${Math.floor(75 / artistCount)}${75 % artistCount ? `+${75 % artistCount}` : ""}`}
+          </p>
+          <p className="meta mt-1 text-[10.5px] leading-tight">
+            por artista · {artistCount * 75} no total
+          </p>
+        </div>
+      )}
+      <div className={artistCount > 0 ? "px-2 pb-1" : "mt-auto px-2 pb-1"}>
         <p className="meta text-[10.5px] leading-relaxed">
           o catálogo vira à meia-noite
           <br />
           no seu fuso
         </p>
-        <a
-          href="/api/settings"
-          className="mt-2 flex items-center gap-1.5 text-[11px] text-white/45 hover:text-white/80"
+        <button
+          type="button"
+          onClick={() => onChange("perfil")}
+          className="mt-2 flex items-center gap-1.5 text-[11px] text-white/45 transition hover:text-white/80"
         >
           <Gear size={14} /> ajustes
-        </a>
+        </button>
       </div>
     </aside>
   );

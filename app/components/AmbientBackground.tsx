@@ -179,35 +179,39 @@ export function AmbientBackground({ cover, trackKey }: Props) {
         }}
       >
         <div
-          className="orb"
+          className="orb orb-a"
           style={{
-            background: "radial-gradient(circle, rgb(var(--accent-1)) 0%, transparent 70%)",
-            left: "-20%",
-            top: "-25%",
+            background:
+              "radial-gradient(circle at 40% 35%, rgb(var(--accent-1)) 0%, rgba(var(--accent-1), 0.55) 38%, transparent 72%)",
+            left: "-18%",
+            top: "-22%",
             animationDelay: "0s",
           }}
         />
         <div
-          className="orb"
+          className="orb orb-b"
           style={{
-            background: "radial-gradient(circle, rgb(var(--accent-2)) 0%, transparent 70%)",
-            right: "-25%",
-            top: "10%",
+            background:
+              "radial-gradient(circle at 55% 45%, rgb(var(--accent-2)) 0%, rgba(var(--accent-2), 0.5) 40%, transparent 74%)",
+            right: "-22%",
+            top: "6%",
             animationDelay: "-12s",
             animationDirection: "alternate-reverse",
           }}
         />
         <div
-          className="orb"
+          className="orb orb-c"
           style={{
-            background: "radial-gradient(circle, rgb(var(--accent-3)) 0%, transparent 70%)",
-            left: "15%",
-            bottom: "-30%",
+            background:
+              "radial-gradient(circle at 50% 40%, rgb(var(--accent-3)) 0%, rgba(var(--accent-3), 0.45) 42%, transparent 76%)",
+            left: "18%",
+            bottom: "-32%",
             animationDelay: "-24s",
           }}
         />
       </div>
 
+      <div className="top-light" aria-hidden />
       <div className="vignette" aria-hidden />
       <div className="grain" aria-hidden />
     </>

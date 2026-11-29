@@ -51,7 +51,7 @@ export function PlayerBar({
 
   return (
     <div
-      className="glass fixed inset-x-0 bottom-16 z-30 mx-auto flex h-[var(--player-h)] max-w-none items-center gap-3 rounded-none border-x-0 border-b-0 px-3 sm:bottom-3 sm:mx-3 sm:h-[84px] sm:rounded-[18px] sm:border-x sm:border-b"
+      className="glass fixed inset-x-0 bottom-16 z-30 sm:bottom-0 mx-auto flex h-[var(--player-h)] max-w-none items-center gap-3 rounded-none border-x-0 border-b-0 px-3 sm:bottom-3 sm:mx-3 sm:h-[84px] sm:rounded-[18px] sm:border-x sm:border-b"
       style={{ backdropFilter: "blur(24px) saturate(170%)" }}
     >
       <button

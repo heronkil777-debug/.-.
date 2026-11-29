@@ -27,16 +27,16 @@ const SUFFIXES = [
 ];
 
 export const DEMO_ARTISTS: RotationArtist[] = [
-  { id: "demo-neon-lab", name: "Neon Lab", provider: "demo" },
-  { id: "demo-vidro-fosco", name: "Vidro Fosco", provider: "demo" },
-  { id: "demo-margem", name: "Margem Azul", provider: "demo" },
-  { id: "demo-osso", name: "Osso de Peixe", provider: "demo" },
-  { id: "demo-rua-11", name: "Rua 11", provider: "demo" },
-  { id: "demo-clara-fim", name: "Clara Fim", provider: "demo" },
-  { id: "demo-selvagem", name: "Selvagem Sutil", provider: "demo" },
-  { id: "demo-quimera", name: "Quimera Digital", provider: "demo" },
-  { id: "demo-lenta", name: "Lenta Coreografia", provider: "demo" },
-  { id: "demo-poente", name: "Poente Elétrico", provider: "demo" },
+  { id: "demo-neon-lab", genres: ["synthwave", "eletrônico"], name: "Neon Lab", provider: "demo" },
+  { id: "demo-vidro-fosco", genres: ["dream pop", "shoegaze"], name: "Vidro Fosco", provider: "demo" },
+  { id: "demo-margem", genres: ["indie", "mpb"], name: "Margem Azul", provider: "demo" },
+  { id: "demo-osso", genres: ["pós-punk", "art rock"], name: "Osso de Peixe", provider: "demo" },
+  { id: "demo-rua-11", genres: ["hip hop", "boom bap"], name: "Rua 11", provider: "demo" },
+  { id: "demo-clara-fim", genres: ["voz e violão", "folk"], name: "Clara Fim", provider: "demo" },
+  { id: "demo-selvagem", genres: ["psych", "groove"], name: "Selvagem Sutil", provider: "demo" },
+  { id: "demo-quimera", genres: ["idm", "ambiente"], name: "Quimera Digital", provider: "demo" },
+  { id: "demo-lenta", genres: ["bossa", "jazz"], name: "Lenta Coreografia", provider: "demo" },
+  { id: "demo-poente", genres: ["post-rock", "instrumental"], name: "Poente Elétrico", provider: "demo" },
 ];
 
 /** Paletas para as capas SVG geradas — a extração de cor do app lê estas cores. */
