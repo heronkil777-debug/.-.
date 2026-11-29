@@ -22,6 +22,7 @@ export function ArtistPicker({ selected, onChange, onGenerate, generating }: Pro
   const [warning, setWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const [suggested, setSuggested] = useState<RotationArtist[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -32,6 +33,8 @@ export function ArtistPicker({ selected, onChange, onGenerate, generating }: Pro
         const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&limit=8`);
         const data = await res.json();
         setResults(data.artists ?? []);
+        // a primeira leva (campo vazio) vira sugestão de um clique
+        setSuggested((prev) => (prev.length === 0 ? (data.artists ?? []).slice(0, 6) : prev));
         setProvider(data.provider ?? "demo");
         setWarning(data.warning ?? null);
       } catch {
@@ -68,6 +71,34 @@ export function ArtistPicker({ selected, onChange, onGenerate, generating }: Pro
           </span>
         </span>
       </div>
+
+      {selected.length === 0 && suggested.length > 0 && (
+        <div className="mb-3">
+          <p className="meta mb-2 text-[11px] uppercase tracking-[0.12em]">
+            para ver funcionando agora — clique em um
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {suggested.map((artist) => (
+              <li key={artist.id}>
+                <button
+                  type="button"
+                  onClick={() => add(artist)}
+                  className="chip flex items-center gap-2 py-1 pl-1 pr-3 text-[13px] transition hover:border-white/25"
+                >
+                  <span className="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-white/10 text-[11px]">
+                    {artist.image ? (
+                      <img src={artist.image} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      artist.name.slice(0, 1)
+                    )}
+                  </span>
+                  {artist.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="relative">
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40">
