@@ -1,33 +1,48 @@
 # Fornalha — site da pizzaria
 
-Site estático (HTML, CSS e um arquivo pequeno de JavaScript). Não precisa de
-build, banco, palavra-passe nem mensalidade de plataforma: é só subir a pasta.
+Site do Marcão, feito em **Next.js 16 (App Router) + TypeScript** e publicado na
+Vercel.
 
-## Ver no seu computador
+> **No ar:** https://fornalha-sandy.vercel.app
+> Projeto `fornalha` (`prj_KsS8YyWzwMqbdIgoD0JUEhkQxwgL`) na Vercel.
 
-Na pasta do projeto:
+## Rodar no seu computador
+
+Precisa de Node 20 ou mais novo.
 
 ```
-python3 -m http.server 8080
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-E abrir `http://localhost:8080`.
+Outros comandos:
 
-## Publicar
-
-Arraste a pasta inteira para Netlify Drop, Vercel ou Cloudflare Pages — ou
-copie via FTP para a hospedagem que o Marcão já tiver. Não há chave de API
-envolvida.
+```
+npm run build     # build de produção
+npm run start     # serve o build
+npm run typecheck # tsc --noEmit
+```
 
 ## Páginas
 
-| arquivo | conteúdo |
-| --- | --- |
-| `index.html` | capa com o forno, frase de efeito, como a pizza é feita, três destaques |
-| `cardapio.html` | tradicionais, especiais da casa, doces e bebidas, com preço e ingredientes |
-| `sobre.html` | a história dos 8 anos, o Marcão, a equipe, os princípios |
-| `localizacao.html` | mapa, endereço, horário, retirada, delivery, estacionamento |
-| `contato.html` | WhatsApp em destaque, telefone, e-mail, como pedir em 3 passos |
+| rota | arquivo | conteúdo |
+| --- | --- | --- |
+| `/` | `app/page.tsx` | capa com o forno, faixa de destaques, como a pizza é feita, trinca de fotos, bloco dos 8 anos |
+| `/cardapio` | `app/cardapio/page.tsx` | tradicionais, especiais da casa, doces e bebidas, com preço e ingredientes |
+| `/sobre` | `app/sobre/page.tsx` | a história dos 8 anos, o Marcão, a equipe, os princípios |
+| `/locais` | `app/locais/page.tsx` | mapa, endereço, horário, retirada, delivery, estacionamento |
+| `/contato` | `app/contato/page.tsx` | WhatsApp em destaque, telefone, como pedir em 3 passos |
+
+Também existem `app/not-found.tsx` (404), `app/sitemap.ts` e `app/robots.ts`.
+
+## Onde ficam os dados
+
+**Tudo que é do negócio está em `lib/dados.ts`**: WhatsApp, endereço, horários,
+serviço, e-mail, assinatura, cardápio completo e preços. Mudar um preço ou o
+número do zap é mexer num arquivo só — todas as páginas puxam de lá.
+
+A categoria do cardápio vive na URL (`/cardapio?categoria=doces`), resolvida no
+servidor. Dá para mandar o link direto no WhatsApp e abrir já filtrado.
 
 ## Decisões que seguem o pedido do cliente
 
@@ -38,23 +53,26 @@ envolvida.
 - **Sem formulário**: contato é WhatsApp, com botão fixo no canto em todas as
   páginas.
 - **Sem pop-up, sem newsletter, sem rastreador.**
-- **Cardápio com abas** que também funcionam sem JavaScript (todos os grupos
-  aparecem) e com link direto por categoria (`cardapio.html?categoria=doces`) —
-  bom para mandar no zap.
 
-## Imagens
+## Fontes e imagens
 
-As cinco fotos em `public/images/` foram geradas por IA como referência de
-clima (forno, massa, fatia, salão, equipe). **Não são da pizzaria do Marcão.**
-Antes de publicar, troque pelas fotos reais — basta manter os mesmos nomes de
-arquivo. Fotos reais do forno dele vão vender muito mais do que qualquer imagem
-gerada.
+As fontes são servidas pelo próprio projeto (`next/font/local` lendo
+`public/fonts/`): Inter 400/500/700/800 e Caveat 400/700. Nada de Google Fonts —
+carrega mais rápido e não depende de terceiro.
 
-## Dados preenchidos — e o que conferir com o Marcão
+As imagens passam por `next/image`: o navegador recebe o tamanho certo para a
+tela, em WebP, em vez do jpg de 1,5 MB.
 
-O site está completo e publicável, mas os dados de contato são **fictícios**,
-escolhidos para ficar coerente com o bairro que o cliente descreveu. Trocar
-pelos reais antes de ir ao ar:
+As cinco fotos em `public/images/` foram geradas por IA como referência de clima
+(forno, massa, fatia, salão, equipe). **Não são da pizzaria do Marcão.** Trocar
+pelas fotos reais mantendo os mesmos nomes de arquivo — fotos reais do forno dele
+vendem muito mais do que qualquer imagem gerada.
+
+## Dados fictícios — conferir com o Marcão antes de divulgar
+
+O site está completo e no ar, mas os dados de contato e os preços são
+**fictícios**, escolhidos para ficar coerentes com o bairro que ele descreveu.
+Trocar pelos reais em `lib/dados.ts`:
 
 | onde | valor no site | trocar por |
 | --- | --- | --- |
@@ -64,23 +82,35 @@ pelos reais antes de ir ao ar:
 | Preços | tradicionais R$ 34–52 · especiais R$ 50–59 · doces R$ 33–34 · bebidas R$ 6–16 | tabela do Marcão |
 | Delivery | só no bairro, taxa R$ 6, 40–50 min | confirmar se existe e a taxa |
 | E-mail | contato@fornalha.com.br | e-mail real ou remover |
-| Mapa | bloco estilizado com botão para Google Maps/OSM | embed do Google Meu Negócio, se tiver |
+| Mapa | bloco estilizado com botão para Google Maps/OpenStreetMap | embed do Google Meu Negócio, se tiver |
 | Fotos | 5 imagens geradas por IA | fotos reais da pizzaria |
 
-Para trocar o número de uma vez, é só substituir `5518988771234` e
-`(18) 98877-1234` em todos os arquivos:
+O JSON-LD em `app/layout.tsx` também repete horário e endereço para o Google
+mostrar na busca — se mudar o endereço, ajuste lá também.
 
-```
-grep -rl 5518988771234 . | xargs sed -i 's/5518988771234/55SEUNUMERO/g'
-```
+## SEO
+
+`app/layout.tsx` traz título, descrição, Open Graph (o cartão que aparece quando
+alguém manda o link no zap) e um JSON-LD `Restaurant` com horários, endereço e
+telefone. `sitemap.xml` e `robots.txt` são gerados pelo próprio Next.
+
+## Deploy
+
+O projeto está ligado ao repositório GitHub `heronkil777-debug/.-.` na Vercel,
+framework Next.js. **A criação automática de deploy está desligada no projeto**,
+então um push não publica sozinho: o deploy é criado explicitamente apontando
+para o commit (foi assim que o de produção saiu do `66df82b`).
+
+Domínio próprio (`fornalha.com.br` ou o que o Marcão tiver) é configurado em
+Vercel → projeto `fornalha` → Domains.
 
 ## Verificado
 
-Todas as cinco páginas foram abertas em navegador de verdade (Chromium) em
-1440×900 e 390×844: sem erro de console, navegação funcionando, abas do
-cardápio filtrando e gravando a categoria na URL, fontes carregando de
-`assets/fonts` (não do Google), imagens respondendo 200.
+O site foi aberto em navegador de verdade (Chromium) em 1440×900 e 390×844:
+sem erro de console, navegação funcionando, abas do cardápio filtrando e gravando
+a categoria na URL, fontes carregando de `public/fonts` e imagens respondendo
+200. Prints em `screenshots/`.
 
-Pontos corrigidos durante essa verificação: "Início" duplicado no menu, nome da
-casa saindo em sans em vez de manuscrita, e o menu do celular sendo empurrado
-para fora da tela.
+O deploy de produção passou com build limpo (9 páginas, incluindo as estáticas) e
+as cinco rotas respondendo 200 no domínio público, com o filtro
+`?categoria=doces` funcionando.
