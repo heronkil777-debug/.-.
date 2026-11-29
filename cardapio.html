@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio — Fornalha</title>
+<meta name="description" content="Cardápio da Fornalha: tradicionais, especiais da casa e doces. Ingredientes e preços.">
+<meta name="theme-color" content="#1a1613">
+<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/caveat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="container topo__interior">
+    <a class="marca" href="index.html">
+      <span class="marca__nome">Fornalha</span>
+      <span class="marca__chama">forno a lenha</span>
+    </a>
+    <nav class="menu" aria-label="Páginas">
+      <a href="index.html">Início</a>
+      <a href="cardapio.html">Cardápio</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="localizacao.html">Onde estamos</a>
+      <a href="contato.html">Contato</a>
+      <a class="btn btn--brasa menu__cta" href="contato.html">Pedir no WhatsApp</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="secao" style="padding-bottom: 34px;">
+    <div class="container">
+      <p class="rotulo">Cardápio</p>
+      <h1 style="font-size: clamp(34px, 5.5vw, 54px); font-weight: 800; margin-bottom: 14px;">O que sai do forno</h1>
+      <p style="color: var(--farinha-fraca); max-width: 56ch; margin: 0;">
+        Todas as pizzas são individuais e abertas na mão. Temos massa integral e sem glúten sob encomenda —
+        avise no pedido. Aceitamos retirada, salão e delivery no bairro.
+      </p>
+    </div>
+  </section>
+
+  <section style="padding-bottom: 90px;">
+    <div class="container">
+
+      <p class="aviso-celular">
+        <strong>Pedir pelo celular:</strong> manda um oi no WhatsApp com o número das pizzas que você quer.
+        Respondemos com o valor e o tempo — sem cadastro, sem app.
+      </p>
+
+      <div class="abas" role="tablist" aria-label="Categorias do cardápio">
+        <button type="button" role="tab" data-aba="tudo" aria-selected="true">Tudo</button>
+        <button type="button" role="tab" data-aba="tradicionais" aria-selected="false">Tradicionais</button>
+        <button type="button" role="tab" data-aba="especiais" aria-selected="false">Especiais da casa</button>
+        <button type="button" role="tab" data-aba="doces" aria-selected="false">Doces</button>
+        <button type="button" role="tab" data-aba="bebidas" aria-selected="false">Bebidas</button>
+      </div>
+
+      <!-- TRADICIONAIS -->
+      <div class="grupo-prato" data-grupo="tradicionais">
+        <div class="grupo-prato__titulo"><h2>Tradicionais</h2></div>
+        <p class="grupo-prato__nota">As de sempre, feitas do jeito que devem ser.</p>
+        <ul class="pratos">
+          <li class="prato">
+            <span class="prato__nome">Margherita</span>
+            <span class="prato__preco">R$ 52</span>
+            <p class="prato__ingredientes">Molho de tomate italiano, mozzarella de búfala, manjericão fresco, azeite e flor de sal.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Marinara</span>
+            <span class="prato__preco">R$ 42</span>
+            <p class="prato__ingredientes">Molho de tomate, alho laminado, orégano, azeite. Sem queijo — como em Nápoles.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Calabresa</span>
+            <span class="prato__preco">R$ 55</span>
+            <p class="prato__ingredientes">Molho, mozzarella, calabresa artesanal fatiada grossa, cebola roxa e orégano.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Portuguesa da casa</span>
+            <span class="prato__preco">R$ 58</span>
+            <p class="prato__ingredientes">Molho, mozzarella, presunto, ovo, cebola, azeitona preta e pimentão.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Quatro Queijos</span>
+            <span class="prato__preco">R$ 62</span>
+            <p class="prato__ingredientes">Mozzarella, gorgonzola, parmesão de 12 meses e provolone defumado.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Napolitana</span>
+            <span class="prato__preco">R$ 56</span>
+            <p class="prato__ingredientes">Molho, mozzarella, rodelas de tomate, alho, parmesão e manjericão.</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- ESPECIAIS -->
+      <div class="grupo-prato" data-grupo="especiais">
+        <div class="grupo-prato__titulo"><h2>Especiais da casa</h2></div>
+        <p class="grupo-prato__nota">Criações nossas. Só existem aqui.</p>
+        <ul class="pratos">
+          <li class="prato">
+            <span class="prato__nome">Fornalha</span>
+            <span class="prato__preco">R$ 69</span>
+            <p class="prato__ingredientes">Mozzarella, linguiça artesanal na brasa, cebola caramelizada no vinho e queijo canastra ralado na hora.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Fumo</span>
+            <span class="prato__preco">R$ 66</span>
+            <p class="prato__ingredientes">Base de creme de leite fresco, provolone defumado, cogumelo paris fresco e tomilho.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Brasa</span>
+            <span class="prato__preco">R$ 68</span>
+            <p class="prato__ingredientes">Molho, mozzarella, pimenta biquinho, carne seca desfiada e cheiro-verde.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Serra</span>
+            <span class="prato__preco">R$ 64</span>
+            <p class="prato__ingredientes">Mozzarella, abobrinha fatiada fina, alho-poró, parmesão e raspas de limão-siciliano.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Ortolana</span>
+            <span class="prato__preco">R$ 60</span>
+            <p class="prato__ingredientes">Molho, mozzarella, berinjela, abobrinha, pimentão e tomate assados no forno antes de ir pra pizza.</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- DOCES -->
+      <div class="grupo-prato" data-grupo="doces">
+        <div class="grupo-prato__titulo"><h2>Doces</h2></div>
+        <p class="grupo-prato__nota">Mesma massa, 90 segundos no forno. Peça junto — sai quentinha.</p>
+        <ul class="pratos">
+          <li class="prato">
+            <span class="prato__nome">Chocolate e flor de sal</span>
+            <span class="prato__preco">R$ 44</span>
+            <p class="prato__ingredientes">Chocolate meio amargo derretido, flor de sal e azeite.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Romeu e Julieta</span>
+            <span class="prato__preco">R$ 42</span>
+            <p class="prato__ingredientes">Goiabada derretida e queijo minas frescal.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Banana e canela</span>
+            <span class="prato__preco">R$ 42</span>
+            <p class="prato__ingredientes">Banana assada, açúcar mascavo, canela e um fio de doce de leite.</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- BEBIDAS -->
+      <div class="grupo-prato" data-grupo="bebidas">
+        <div class="grupo-prato__titulo"><h2>Bebidas</h2></div>
+        <p class="grupo-prato__nota">Cerveja gelada, vinho da casa e refrigerante de garrafa.</p>
+        <ul class="pratos">
+          <li class="prato">
+            <span class="prato__nome">Chope artesanal 300ml</span>
+            <span class="prato__preco">R$ 14</span>
+            <p class="prato__ingredientes">Pilsen de produtor local. Pergunte o rótulo da semana.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Vinho da casa — taça</span>
+            <span class="prato__preco">R$ 18</span>
+            <p class="prato__ingredientes">Tinto italiano, servido na temperatura da sala.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Refrigerante de garrafa</span>
+            <span class="prato__preco">R$ 9</span>
+            <p class="prato__ingredientes">Cola, guaraná ou laranja, 600ml.</p>
+          </li>
+          <li class="prato">
+            <span class="prato__nome">Água com gás</span>
+            <span class="prato__preco">R$ 7</span>
+            <p class="prato__ingredientes">Garrafa 500ml.</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="rodape-cardapio">
+        <p><strong style="color: var(--farinha);">Massa integral ou sem glúten:</strong> sob encomenda, avise no pedido com 2 horas de antecedência.</p>
+        <p><strong style="color: var(--farinha);">Delivery:</strong> apenas no bairro, taxa de R$ 8. Tempo médio de 40 a 50 minutos.</p>
+        <p>Não cobramos taxa de serviço no salão.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <div class="container rodape__interior">
+    <div>
+      <p style="font-family: var(--fonte-script); font-size: 28px; color: var(--farinha); margin: 0 0 6px;">Fornalha</p>
+      <p>Rua das Acácias, 412 — Centro</p>
+      <p>Terça a domingo, 18h às 23h30</p>
+    </div>
+    <div class="rodape__links">
+      <a href="cardapio.html">Cardápio</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="localizacao.html">Onde estamos</a>
+      <a href="contato.html">Contato</a>
+    </div>
+    <div>
+      <p>Feito na hora, no forno a lenha.</p>
+    </div>
+  </div>
+</footer>
+
+<a class="zap-flutuante" href="contato.html" aria-label="Falar com a Fornalha no WhatsApp">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm5.8 14.03c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.37-.14-.2-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2 .9 2.14.07.14.12.31.02.5-.1.2-.15.32-.29.49-.14.17-.3.38-.43.51-.14.14-.29.29-.12.58.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.21.55.33.07.12.07.68-.17 1.36Z"/></svg>
+  <span class="zap-flutuante__texto">Chamar no WhatsApp</span>
+</a>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>

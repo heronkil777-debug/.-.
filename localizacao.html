@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onde estamos e horário — Fornalha</title>
+<meta name="description" content="Endereço, horário de funcionamento e como pedir na Fornalha: salão, retirada ou delivery no bairro.">
+<meta name="theme-color" content="#1a1613">
+<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/caveat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="container topo__interior">
+    <a class="marca" href="index.html">
+      <span class="marca__nome">Fornalha</span>
+      <span class="marca__chama">forno a lenha</span>
+    </a>
+    <nav class="menu" aria-label="Páginas">
+      <a href="index.html">Início</a>
+      <a href="cardapio.html">Cardápio</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="localizacao.html">Onde estamos</a>
+      <a href="contato.html">Contato</a>
+      <a class="btn btn--brasa menu__cta" href="cardapio.html">Ver cardápio</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="secao" style="padding-bottom: 34px;">
+    <div class="container">
+      <p class="rotulo">Como chegar</p>
+      <h1 style="font-size: clamp(34px, 5.5vw, 54px); font-weight: 800;">Onde a gente está</h1>
+    </div>
+  </section>
+
+  <section style="padding-bottom: 80px;">
+    <div class="container">
+      <div class="duas-colunas" style="align-items: start;">
+
+        <div class="mapa">
+          <!-- Mapa do OpenStreetMap: não exige chave de API nem rastreia o visitante como o Google Maps.
+               Para trocar, substitua o srcdoc pelo embed do Google Meu Negócio do Marcão. -->
+          <iframe
+            title="Mapa da localização da Fornalha"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;&lt;style&gt;html,body,#m{height:100%;margin:0;background:%232b241f}#m{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-family:system-ui,sans-serif;color:%23f2e8d5;text-align:center;padding:20px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div id='m'&gt;&lt;div style='font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:%23f0703a'&gt;mapa&lt;/div&gt;&lt;div style='font-size:15px;max-width:30ch;line-height:1.5'&gt;Troque aqui pelo mapa do Google Meu Negócio da Fornalha&lt;/div&gt;&lt;a href='https://www.openstreetmap.org/search?query=Rua%20das%20Ac%C3%A1cias%20412' target='_blank' rel='noopener' style='color:%23f0703a;font-size:14px'&gt;ver no OpenStreetMap&lt;/a&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;">
+          </iframe>
+        </div>
+
+        <div>
+          <ul class="info-lista">
+            <li>
+              <span class="rotulo-info">Endereço</span>
+              <span class="valor-info">Rua das Acácias, 412 — Centro<br>Em frente à praça, esquina com a Rua Sete.</span>
+            </li>
+            <li>
+              <span class="rotulo-info">Horário</span>
+              <span class="horario">
+                <span><b>Terça a quinta</b> 18h – 23h</span>
+                <span><b>Sexta e sábado</b> 18h – 23h30</span>
+                <span><b>Domingo</b> 18h – 22h30</span>
+                <span><b>Segunda</b> fechado</span>
+                <em class="hoje">O forno acende às 17h e a última pizza sai 30 min antes de fechar.</em>
+              </span>
+            </li>
+            <li>
+              <span class="rotulo-info">No salão</span>
+              <span class="valor-info">Sem reserva na maioria dos dias. Grupos acima de 8 pessoas, avise no WhatsApp.</span>
+            </li>
+            <li>
+              <span class="rotulo-info">Retirada</span>
+              <span class="valor-info">Peça pelo WhatsApp e retire no balcão. Sem taxa.</span>
+            </li>
+            <li>
+              <span class="rotulo-info">Delivery</span>
+              <span class="valor-info">Somente no bairro, taxa de R$ 8. Tempo médio de 40 a 50 min.</span>
+            </li>
+          </ul>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px;">
+            <a class="btn btn--brasa" href="contato.html">Pedir no WhatsApp</a>
+            <a class="btn btn--linha" href="https://www.openstreetmap.org/search?query=Rua%20das%20Ac%C3%A1cias%20412" target="_blank" rel="noopener">Abrir no mapa</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="secao secao--tom">
+    <div class="container">
+      <div class="secao__cabeca">
+        <p class="rotulo">Antes de vir</p>
+        <h2>Três coisas que ajudam</h2>
+      </div>
+      <div class="trinca">
+        <div>
+          <h3 style="font-size: 19px; margin-bottom: 6px;">Sexta e sábado enche</h3>
+          <p style="color: var(--farinha-fraca); font-size: 15.5px; margin: 0;">Entre 19h30 e 21h a espera pode passar de 30 min. Chegar antes das 19h ou depois das 21h30 resolve.</p>
+        </div>
+        <div>
+          <h3 style="font-size: 19px; margin-bottom: 6px;">Estacionamento</h3>
+          <p style="color: var(--farinha-fraca); font-size: 15.5px; margin: 0;">Tem vaga na rua em frente e um estacionamento pago a 40 metros, ao lado da farmácia.</p>
+        </div>
+        <div>
+          <h3 style="font-size: 19px; margin-bottom: 6px;">Acessibilidade</h3>
+          <p style="color: var(--farinha-fraca); font-size: 15.5px; margin: 0;">Entrada sem degrau pela lateral. Banheiro adaptado. Se precisar de ajuda, chame no zap que a gente recebe.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <div class="container rodape__interior">
+    <div>
+      <p style="font-family: var(--fonte-script); font-size: 28px; color: var(--farinha); margin: 0 0 6px;">Fornalha</p>
+      <p>Rua das Acácias, 412 — Centro</p>
+      <p>Terça a domingo, 18h às 23h30</p>
+    </div>
+    <div class="rodape__links">
+      <a href="cardapio.html">Cardápio</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="localizacao.html">Onde estamos</a>
+      <a href="contato.html">Contato</a>
+    </div>
+    <div>
+      <p>Feito na hora, no forno a lenha.</p>
+    </div>
+  </div>
+</footer>
+
+<a class="zap-flutuante" href="contato.html" aria-label="Falar com a Fornalha no WhatsApp">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm5.8 14.03c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.37-.14-.2-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2 .9 2.14.07.14.12.31.02.5-.1.2-.15.32-.29.49-.14.17-.3.38-.43.51-.14.14-.29.29-.12.58.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.65-.14.27.1 1.68.79 1.97.94.29.14.48.21.55.33.07.12.07.68-.17 1.36Z"/></svg>
+  <span class="zap-flutuante__texto">Chamar no WhatsApp</span>
+</a>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
