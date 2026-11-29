@@ -241,7 +241,20 @@ export function ArtistPicker({
         </header>
 
         <ul className="scroll-fina -mx-1 max-h-[236px] min-h-[120px] overflow-y-auto px-1">
-          {results.length === 0 && <li className="meta text-[12px]">buscando…</li>}
+          {results.length === 0 && (
+            <li className="px-1.5 py-2">
+              {loading ? (
+                <span className="meta text-[12px]">buscando…</span>
+              ) : query.trim() ? (
+                <span className="meta text-[12px]">
+                  nada encontrado para “{query.trim()}”
+                  {provider === "demo" ? " — no acervo de demonstração só existem 10 nomes" : ""}
+                </span>
+              ) : (
+                <span className="meta text-[12px]">nenhum artista disponível</span>
+              )}
+            </li>
+          )}
           {results.map((artist) => {
             const already = selectedIds.has(artist.id);
             const tracks = artist.provider === "demo" ? demoTracksFor(artist, 120) : [];
@@ -279,6 +292,16 @@ export function ArtistPicker({
             );
           })}
         </ul>
+
+        {!loading && query.trim() !== "" && results.length === 0 && (
+          <button
+            type="button"
+            onClick={() => onQuery("")}
+            className="chip mt-2 self-start px-3 text-[12px] text-white/75 transition hover:border-white/25 hover:text-white"
+          >
+            limpar busca
+          </button>
+        )}
 
         <footer className="mt-auto border-t border-white/[0.07] pt-2.5">
           <p className="meta text-[11.5px] leading-relaxed">
