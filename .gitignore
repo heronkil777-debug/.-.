@@ -1,2 +1,7 @@
-screenshots/
+node_modules/
+.next/
+.env*.local
 .DS_Store
+next-env.d.ts
+*.tsbuildinfo
+screenshots/
