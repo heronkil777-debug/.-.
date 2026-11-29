@@ -381,7 +381,23 @@ h2.script,
   overflow: hidden;
   background: var(--carvao-3);
 }
-.mapa iframe { display: block; width: 100%; height: 420px; border: 0; filter: grayscale(0.3) contrast(1.05); }
+.mapa { position: relative; }
+.mapa__arte { display: block; line-height: 0; }
+.mapa__arte svg { display: block; width: 100%; height: 300px; }
+.mapa__texto {
+  padding: 18px 20px 20px;
+  border-top: 1px solid var(--borda);
+  background: rgba(26, 22, 19, 0.55);
+}
+.mapa__rotulo {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brasa-clara);
+}
+.mapa__endereco { margin: 0 0 16px; font-size: 17px; color: var(--farinha); }
+.mapa__acoes { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .info-lista { list-style: none; margin: 0; padding: 0; }
 .info-lista li { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 15px 0; border-bottom: 1px solid rgba(242, 232, 213, 0.09); }
@@ -465,7 +481,7 @@ h2.script,
   .trinca { grid-template-columns: 1fr; gap: 26px; }
   .trinca img { aspect-ratio: 16 / 10; }
   .contato-grid { grid-template-columns: 1fr; }
-  .mapa iframe { height: 320px; }
+  .mapa__arte svg { height: 220px; }
   .secao { padding: 58px 0; }
   .secao--alta { padding: 66px 0; }
   .abertura { min-height: 78vh; }

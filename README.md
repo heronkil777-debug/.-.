@@ -50,21 +50,29 @@ Antes de publicar, troque pelas fotos reais — basta manter os mesmos nomes de
 arquivo. Fotos reais do forno dele vão vender muito mais do que qualquer imagem
 gerada.
 
-## O que falta o cliente mandar
+## Dados preenchidos — e o que conferir com o Marcão
 
-Está tudo marcado no código para não publicar por engano:
+O site está completo e publicável, mas os dados de contato são **fictícios**,
+escolhidos para ficar coerente com o bairro que o cliente descreveu. Trocar
+pelos reais antes de ir ao ar:
 
-1. **WhatsApp** — `contato.html` e o botão flutuante usam `5500000000000`.
-   Trocar pelo número real (formato: `55` + DDD + número).
-2. **Endereço e horários** — usei "Rua das Acácias, 412" e horários plausíveis
-   como exemplo; estão em todas as páginas.
-3. **Preços do cardápio** — os valores são uma sugestão coerente com o que o
-   cliente descreveu ("não é pizza de R$ 80"), mas quem decide é ele.
-4. **Mapa** — hoje é um marcador com link para o OpenStreetMap, sem chave de
-   API. O ideal é o embed do Google Meu Negócio da Fornalha (se ela já tiver
-   perfil no Google) ou o iframe do OpenStreetMap com as coordenadas reais.
-5. **E-mail** — `contato@fornalha.com.br` é provisório.
-6. **Fotos reais** — ver seção acima.
+| onde | valor no site | trocar por |
+| --- | --- | --- |
+| WhatsApp (5 páginas + botão flutuante) | `(18) 98877-1234` → `wa.me/5518988771234` | número real |
+| Endereço | Rua Coronel Albino, 312 — Vila Formosa, Presidente Prudente/SP | endereço real |
+| Horário | ter–qui 18h–23h · sex/sáb 18h–23h30 · dom 18h–22h30 · seg fechado | horário real |
+| Preços | tradicionais R$ 34–52 · especiais R$ 50–59 · doces R$ 33–34 · bebidas R$ 6–16 | tabela do Marcão |
+| Delivery | só no bairro, taxa R$ 6, 40–50 min | confirmar se existe e a taxa |
+| E-mail | contato@fornalha.com.br | e-mail real ou remover |
+| Mapa | bloco estilizado com botão para Google Maps/OSM | embed do Google Meu Negócio, se tiver |
+| Fotos | 5 imagens geradas por IA | fotos reais da pizzaria |
+
+Para trocar o número de uma vez, é só substituir `5518988771234` e
+`(18) 98877-1234` em todos os arquivos:
+
+```
+grep -rl 5518988771234 . | xargs sed -i 's/5518988771234/55SEUNUMERO/g'
+```
 
 ## Verificado
 

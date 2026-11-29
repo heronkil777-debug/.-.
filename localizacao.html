@@ -42,22 +42,41 @@
     <div class="container">
       <div class="duas-colunas" style="align-items: start;">
 
+        <!-- DADOS FICTÍCIOS: endereço e telefone de exemplo. Trocar pelos reais
+             (e de preferência usar o embed do Google Meu Negócio da Fornalha). -->
         <div class="mapa">
-          <!-- Mapa do OpenStreetMap: não exige chave de API nem rastreia o visitante como o Google Maps.
-               Para trocar, substitua o srcdoc pelo embed do Google Meu Negócio do Marcão. -->
-          <iframe
-            title="Mapa da localização da Fornalha"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;&lt;style&gt;html,body,#m{height:100%;margin:0;background:%232b241f}#m{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-family:system-ui,sans-serif;color:%23f2e8d5;text-align:center;padding:20px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div id='m'&gt;&lt;div style='font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:%23f0703a'&gt;mapa&lt;/div&gt;&lt;div style='font-size:15px;max-width:30ch;line-height:1.5'&gt;Troque aqui pelo mapa do Google Meu Negócio da Fornalha&lt;/div&gt;&lt;a href='https://www.openstreetmap.org/search?query=Rua%20das%20Ac%C3%A1cias%20412' target='_blank' rel='noopener' style='color:%23f0703a;font-size:14px'&gt;ver no OpenStreetMap&lt;/a&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;">
-          </iframe>
+          <div class="mapa__arte" aria-hidden="true">
+            <svg viewBox="0 0 400 260" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <pattern id="grade" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M40 0H0V40" fill="none" stroke="rgba(242,232,213,0.07)" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="400" height="260" fill="#221d19"/>
+              <rect width="400" height="260" fill="url(#grade)"/>
+              <path d="M0 168 H400" stroke="rgba(242,232,213,0.16)" stroke-width="9"/>
+              <path d="M132 0 V260" stroke="rgba(242,232,213,0.13)" stroke-width="7"/>
+              <path d="M300 0 V260" stroke="rgba(242,232,213,0.09)" stroke-width="4"/>
+              <circle cx="200" cy="126" r="26" fill="rgba(217,72,31,0.18)"/>
+              <circle cx="200" cy="126" r="9" fill="#d9481f"/>
+              <circle cx="200" cy="126" r="3.5" fill="#f2e8d5"/>
+            </svg>
+          </div>
+          <div class="mapa__texto">
+            <p class="mapa__rotulo">Vila Formosa · Presidente Prudente</p>
+            <p class="mapa__endereco">Rua Coronel Albino, 312</p>
+            <div class="mapa__acoes">
+              <a class="btn btn--brasa" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Coronel+Albino+312+Vila+Formosa+Presidente+Prudente" target="_blank" rel="noopener">Abrir no Google Maps</a>
+              <a class="btn btn--linha" href="https://www.openstreetmap.org/search?query=Rua%20Coronel%20Albino%20312%20Vila%20Formosa%20Presidente%20Prudente" target="_blank" rel="noopener">OpenStreetMap</a>
+            </div>
+          </div>
         </div>
 
         <div>
           <ul class="info-lista">
             <li>
               <span class="rotulo-info">Endereço</span>
-              <span class="valor-info">Rua das Acácias, 412 — Centro<br>Em frente à praça, esquina com a Rua Sete.</span>
+              <span class="valor-info">Rua Coronel Albino, 312 — Vila Formosa<br>Meio quarteirão depois da praça da Vila Formosa, portão de madeira.</span>
             </li>
             <li>
               <span class="rotulo-info">Horário</span>
@@ -79,13 +98,13 @@
             </li>
             <li>
               <span class="rotulo-info">Delivery</span>
-              <span class="valor-info">Somente no bairro, taxa de R$ 8. Tempo médio de 40 a 50 min.</span>
+              <span class="valor-info">Somente no bairro, taxa de R$ 6. Tempo médio de 40 a 50 min.</span>
             </li>
           </ul>
 
           <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px;">
             <a class="btn btn--brasa" href="contato.html">Pedir no WhatsApp</a>
-            <a class="btn btn--linha" href="https://www.openstreetmap.org/search?query=Rua%20das%20Ac%C3%A1cias%20412" target="_blank" rel="noopener">Abrir no mapa</a>
+            <a class="btn btn--linha" href="https://www.openstreetmap.org/search?query=Rua%20Coronel%20Albino%20312%20Vila%20Formosa%20Presidente%20Prudente" target="_blank" rel="noopener">Abrir no mapa</a>
           </div>
         </div>
 
@@ -122,8 +141,9 @@
   <div class="container rodape__interior">
     <div>
       <p style="font-family: var(--fonte-script); font-size: 28px; color: var(--farinha); margin: 0 0 6px;">Fornalha</p>
-      <p>Rua das Acácias, 412 — Centro</p>
-      <p>Terça a domingo, 18h às 23h30</p>
+      <p>Rua Coronel Albino, 312 — Vila Formosa</p>
+      <p>Presidente Prudente — SP</p>
+      <p>Ter a dom, 18h — segunda fechado</p>
     </div>
     <div class="rodape__links">
       <a href="cardapio.html">Cardápio</a>
