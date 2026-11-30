@@ -33,7 +33,7 @@ export const turnos = ["19:00", "19:30", "20:00", "20:30", "21:00", "21:30"];
 
 export const peixes = {
   /** Uma linha que só existe hoje. É o que diz que o menu mudou. */
-  doDia: "Hoje o peixe chegou de manhã: robalo de criaçao do litoral norte e atum da costa de Santa Catarina.",
+  doDia: "Hoje o peixe chegou de manhã: robalo de cativeiro do litoral norte e atum da costa de Santa Catarina.",
 };
 
 export const menu = [
