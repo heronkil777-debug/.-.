@@ -1,0 +1,835 @@
+/* ============================================================
+   BALCÃO 6 — madeira de hinoki no fundo, sumi no texto,
+   vermelho-seco só no botão e no que está acabando.
+   Nada de pincel, bambu, lanterna ou letra decorativa.
+   ============================================================ */
+
+:root {
+  --hinoki: #e9d8be;
+  --hinoki-claro: #f2e6d4;
+  --hinoki-escuro: #dcc8a9;
+  --sumi: #1e1b18;
+  --sumi-suave: rgba(30, 27, 24, 0.66);
+  --sumi-fraco: rgba(30, 27, 24, 0.42);
+  --vermelho: #b5482e;
+
+  --larg: 720px;
+  --folga: clamp(1.15rem, 4.5vw, 2.2rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--hinoki);
+  color: var(--sumi);
+  font-family: var(--fonte-texto), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  /* veio de madeira bem discreto, sem textura pesada */
+  background-image:
+    repeating-linear-gradient(
+      96deg,
+      rgba(30, 27, 24, 0.022) 0 1px,
+      transparent 1px 7px
+    ),
+    repeating-linear-gradient(
+      93deg,
+      rgba(30, 27, 24, 0.014) 0 1px,
+      transparent 1px 19px
+    );
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--vermelho);
+  color: var(--hinoki-claro);
+}
+
+:focus-visible {
+  outline: 2px solid var(--vermelho);
+  outline-offset: 3px;
+}
+
+.miolo {
+  width: 100%;
+  max-width: var(--larg);
+  margin-inline: auto;
+  padding-inline: var(--folga);
+}
+
+.titulo {
+  font-family: var(--fonte-titulo), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+
+.olho {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sumi-fraco);
+  margin: 0 0 0.7rem;
+}
+
+/* ---------------- topo ---------------- */
+
+.topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem var(--folga);
+  border-bottom: 1px solid rgba(30, 27, 24, 0.14);
+}
+
+.topo-marca {
+  font-family: var(--fonte-titulo), Georgia, serif;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.topo-dir {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sumi-fraco);
+  text-align: right;
+}
+
+/* ---------------- sinal de lugar ---------------- */
+
+.sinal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sinal::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sinal--livre {
+  color: var(--sumi);
+}
+
+.sinal--ultimo {
+  color: var(--vermelho);
+}
+
+.sinal--cheio {
+  color: var(--sumi-fraco);
+}
+
+.sinal--cheio::before {
+  background: none;
+  border: 1px solid currentColor;
+}
+
+/* ---------------- capa ---------------- */
+
+.capa {
+  position: relative;
+}
+
+.capa-quadro {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  max-height: 62vh;
+  overflow: hidden;
+  background: var(--hinoki-escuro);
+}
+
+.capa-foto {
+  object-fit: cover;
+  object-position: 50% 55%;
+  filter: saturate(0.96) contrast(1.02);
+}
+
+.capa-texto {
+  padding-top: clamp(1.2rem, 4vw, 1.8rem);
+  padding-bottom: clamp(1.8rem, 6vw, 2.6rem);
+}
+
+.capa-interior {
+  padding-inline: var(--folga);
+  max-width: var(--larg);
+}
+
+.capa-titulo {
+  font-size: clamp(2.4rem, 10vw, 3.9rem);
+  margin: 0 0 0.75rem;
+}
+
+.capa-titulo em {
+  font-style: italic;
+  color: var(--vermelho);
+}
+
+.capa-sub {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(1rem, 3.6vw, 1.12rem);
+  line-height: 1.55;
+  color: var(--sumi-suave);
+}
+
+.capa-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1.1rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sumi-fraco);
+}
+
+.capa-pe span + span::before {
+  content: "·";
+  margin-right: 1rem;
+  opacity: 0.6;
+}
+
+/* ---------------- blocos ---------------- */
+
+.bloco {
+  padding-block: clamp(2.2rem, 7vw, 3.4rem);
+  border-top: 1px solid rgba(30, 27, 24, 0.14);
+}
+
+.bloco-titulo {
+  font-size: clamp(1.7rem, 6.4vw, 2.4rem);
+  margin: 0 0 0.5rem;
+}
+
+.bloco-intro {
+  margin: 0 0 1.4rem;
+  color: var(--sumi-suave);
+  max-width: 52ch;
+}
+
+/* ---------------- 1. hoje no balcão ---------------- */
+
+.hoje {
+  background: var(--hinoki-claro);
+  border: 1px solid rgba(30, 27, 24, 0.16);
+  padding: clamp(1.15rem, 4.5vw, 1.8rem);
+  margin-top: 1rem;
+}
+
+.hoje-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px dashed rgba(30, 27, 24, 0.22);
+}
+
+.hoje-data {
+  font-family: var(--fonte-titulo), Georgia, serif;
+  font-size: clamp(1.3rem, 5vw, 1.7rem);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.hoje-numero {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hoje-numero strong {
+  font-family: var(--fonte-titulo), Georgia, serif;
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.hoje-numero span {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sumi-fraco);
+  max-width: 7ch;
+  line-height: 1.25;
+}
+
+/* bolinhas dos seis lugares */
+.lugares {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.lugar-ponto {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1.5px solid var(--sumi);
+  border-radius: 50%;
+}
+
+.lugar-ponto--ocupado {
+  background: var(--sumi);
+}
+
+.lugar-ponto--ultimo {
+  border-color: var(--vermelho);
+  background: var(--vermelho);
+}
+
+.hoje-nota {
+  margin: 0.9rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--sumi-suave);
+}
+
+/* ---------------- botão ---------------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.3rem;
+  background: var(--vermelho);
+  color: var(--hinoki-claro);
+  border: 0;
+  font-family: var(--fonte-texto), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 160ms ease, transform 120ms ease;
+}
+
+.botao:hover {
+  filter: brightness(1.09);
+}
+
+.botao:active {
+  transform: translateY(1px);
+}
+
+.botao--largo {
+  width: 100%;
+}
+
+.botao--off {
+  background: none;
+  border: 1px dashed var(--sumi-fraco);
+  color: var(--sumi-fraco);
+  font-weight: 500;
+  cursor: not-allowed;
+}
+
+.botao--off:hover {
+  filter: none;
+}
+
+.botao--fantasma {
+  background: none;
+  border: 1px solid var(--sumi);
+  color: var(--sumi);
+}
+
+/* ---------------- 2. menu do dia ---------------- */
+
+.menu-grupo + .menu-grupo {
+  margin-top: 2rem;
+}
+
+.grupo-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--sumi);
+}
+
+.grupo-nome {
+  font-family: var(--fonte-titulo), Georgia, serif;
+  font-size: clamp(1.25rem, 4.6vw, 1.55rem);
+  margin: 0;
+}
+
+.grupo-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--sumi-fraco);
+}
+
+.pecas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.peca {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid rgba(30, 27, 24, 0.12);
+}
+
+.peca-topo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.peca-nome {
+  font-weight: 600;
+  font-size: 1.02rem;
+  white-space: nowrap;
+}
+
+.peca-pontos {
+  flex: 1;
+  border-bottom: 1px dotted rgba(30, 27, 24, 0.3);
+  transform: translateY(-0.25rem);
+  min-width: 1rem;
+}
+
+.peca-preco {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.peca-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.7rem;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--sumi-suave);
+}
+
+.peca-origem {
+  color: var(--sumi-fraco);
+}
+
+.peca-origem::before {
+  content: "";
+  display: inline-block;
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.15em;
+  margin-right: 0.4rem;
+}
+
+.peca-sobra {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.peca-sobra--pouco {
+  color: var(--vermelho);
+  font-weight: 600;
+}
+
+.peca-sobra--acabou {
+  color: var(--vermelho);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.peca-nota {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--sumi-suave);
+  max-width: 56ch;
+}
+
+.peca--acabou .peca-nome,
+.peca--acabou .peca-preco {
+  color: var(--sumi-fraco);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.peca--acabou .peca-nota {
+  opacity: 0.6;
+}
+
+.menu-pe {
+  margin: 1.6rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--sumi-fraco);
+  font-style: italic;
+}
+
+/* ---------------- 3. o que eu não faço ---------------- */
+
+.nao-lista {
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+  background: rgba(30, 27, 24, 0.14);
+  border: 1px solid rgba(30, 27, 24, 0.14);
+}
+
+.nao-item {
+  background: var(--hinoki);
+  padding: 0.85rem 1rem;
+}
+
+.nao-item strong {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.nao-item strong::before {
+  content: "×";
+  color: var(--vermelho);
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.nao-item p {
+  margin: 0.25rem 0 0 1.35rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--sumi-suave);
+}
+
+/* ---------------- 4. reserva ---------------- */
+
+.reserva-card {
+  margin-top: 1.2rem;
+  border: 1px solid rgba(30, 27, 24, 0.2);
+  background: var(--hinoki-claro);
+  padding: clamp(1.15rem, 4.5vw, 1.8rem);
+}
+
+.campo + .campo {
+  margin-top: 1.35rem;
+}
+
+.campo-rotulo {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--sumi-fraco);
+  margin-bottom: 0.55rem;
+}
+
+.pessoas {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.pessoa-botao {
+  min-width: 3rem;
+  padding: 0.6rem 0.5rem;
+  background: none;
+  border: 1px solid rgba(30, 27, 24, 0.3);
+  color: var(--sumi);
+  font-family: var(--fonte-texto), sans-serif;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.pessoa-botao:hover:not(:disabled) {
+  border-color: var(--sumi);
+}
+
+.pessoa-botao[aria-pressed="true"] {
+  background: var(--sumi);
+  border-color: var(--sumi);
+  color: var(--hinoki-claro);
+  font-weight: 600;
+}
+
+.pessoa-botao:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.horarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.horario {
+  padding: 0.55rem 0.8rem;
+  background: none;
+  border: 1px solid rgba(30, 27, 24, 0.3);
+  color: var(--sumi);
+  font-family: var(--fonte-texto), sans-serif;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.horario:hover:not(:disabled) {
+  border-color: var(--sumi);
+}
+
+.horario[aria-pressed="true"] {
+  background: var(--sumi);
+  border-color: var(--sumi);
+  color: var(--hinoki-claro);
+  font-weight: 600;
+}
+
+.horario:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.reserva-aviso {
+  margin: 1rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--sumi-fraco);
+  text-align: center;
+}
+
+/* ---------------- rodapé / contato ---------------- */
+
+.rodape {
+  border-top: 1px solid rgba(30, 27, 24, 0.2);
+  background: var(--hinoki-escuro);
+  padding-block: clamp(2rem, 6vw, 3rem);
+}
+
+.rodape-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1.5rem 1.8rem;
+}
+
+.rodape-bloco h3 {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sumi-fraco);
+  margin: 0 0 0.5rem;
+}
+
+.rodape-bloco p,
+.rodape-bloco address {
+  margin: 0;
+  font-style: normal;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.rodape-bloco a {
+  text-decoration-color: rgba(30, 27, 24, 0.35);
+  text-underline-offset: 3px;
+}
+
+.rodape-bloco a:hover {
+  text-decoration-color: var(--vermelho);
+}
+
+.nao-quebra {
+  white-space: nowrap;
+}
+
+.rodape-fim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  padding-top: 1.1rem;
+  border-top: 1px dashed rgba(30, 27, 24, 0.25);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--sumi-fraco);
+}
+
+/* ---------------- barra fixa do celular ---------------- */
+
+.barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem var(--folga) calc(0.6rem + env(safe-area-inset-bottom));
+  background: rgba(233, 216, 190, 0.96);
+  border-top: 1px solid rgba(30, 27, 24, 0.18);
+  backdrop-filter: blur(10px);
+}
+
+.barra-info {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--sumi-suave);
+}
+
+.barra-info strong {
+  display: block;
+  color: var(--sumi);
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+.barra .botao {
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+body {
+  padding-bottom: 4.2rem;
+}
+
+/* ---------------- sobre o balcão ---------------- */
+
+.frase {
+  margin: 0;
+  max-width: 30ch;
+  font-family: var(--fonte-titulo), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.45rem, 6vw, 2.1rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.frase-pe {
+  margin: 0.9rem 0 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sumi-fraco);
+}
+
+/* ---------------- responsivo ---------------- */
+
+@media (min-width: 721px) {
+  .capa {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .capa-quadro {
+    aspect-ratio: auto;
+    max-height: none;
+    min-height: 460px;
+  }
+
+  .capa-texto {
+    align-self: center;
+    padding-block: 2rem;
+    padding-right: var(--folga);
+    max-width: 34rem;
+  }
+
+  .capa-interior {
+    padding-left: clamp(1.5rem, 4vw, 3rem);
+    padding-right: 0;
+    max-width: none;
+  }
+
+  body {
+    padding-bottom: 0;
+  }
+
+  .barra {
+    display: none;
+  }
+
+  .nao-lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .reserva-card {
+    max-width: 34rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .peca-nome {
+    font-size: 0.98rem;
+  }
+
+  .capa-titulo {
+    font-size: 2.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
