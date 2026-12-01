@@ -1,7 +1,7 @@
 // Reserva: se o banco não responder, o site continua mostrando o cardápio e a
 // promoção. Nunca deixar cliente na mão com tela vazia. Quando o banco volta,
 // os valores reais (que o Du edita no painel) sobrescrevem isto sozinhos.
-import type { Item, Promo } from "./banco";
+import type { FaseFesta, Item, Promo } from "./banco";
 
 export const cardapioReserva: Item[] = [
   { id: "du-simples", categoria: "lanche", nome: "Du Simples", descricao: "Blend 160g na chapa, queijo prato, alface, tomate e molho da casa no pão brioche.", preco: 2600, foto: "/images/du-simples.jpg", destaque: true, ativo: true, ordem: 1 },
@@ -28,4 +28,12 @@ export const promosReserva: Promo[] = [
   { dia: 4, titulo: "Quinta do Bacon", descricao: "Bacon do Du + cerveja long neck.", preco_de: 4200, preco_por: 3400, ativo: true },
   { dia: 5, titulo: "Sexta da Costela", descricao: "Costela do Du + batata rústica.", preco_de: 4800, preco_por: 3900, ativo: true },
   { dia: 6, titulo: "Sábado do Combo", descricao: "Dois Du Simples e uma batata grande.", preco_de: 7400, preco_por: 5900, ativo: true },
+];
+
+/** Combo de aniversário de reserva: se o banco cair no dia 10, a festa não some. */
+export const festasReserva: FaseFesta[] = [
+  { id: 1, titulo: "Combo 1 — a contagem começou", descricao: "Ainda é segredo. O combo de aniversário começa a ser montado agora e a cada fase fica melhor.", preco_de: 5400, preco_por: 4400, de_dias: 11, ate_dias: 60, ativo: true, ordem: 1 },
+  { id: 2, titulo: "Combo 2 — esquenta", descricao: "Já dá pra sentir o cheiro. Du Duplo, batata grande e dois refris.", preco_de: 7200, preco_por: 5900, de_dias: 4, ate_dias: 10, ativo: true, ordem: 2 },
+  { id: 3, titulo: "Combo 3 — véspera", descricao: "Amanhã é o dia. Combo completo com sobremesa de brinde.", preco_de: 8600, preco_por: 6900, de_dias: 1, ate_dias: 3, ativo: true, ordem: 3 },
+  { id: 4, titulo: "Combo do dia 10 — a festa", descricao: "É hoje. Dois Du Duplo, batata grande, dois refris e o brinde da casa.", preco_de: 9600, preco_por: 7400, de_dias: 0, ate_dias: 0, ativo: true, ordem: 4 },
 ];

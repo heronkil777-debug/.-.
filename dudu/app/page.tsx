@@ -4,7 +4,7 @@ import Cardapio from "./components/Cardapio";
 import Fidelidade from "./components/Fidelidade";
 import { banco, type FaseFesta, type Item, type Promo } from "@/lib/banco";
 import { diasParaFesta, faseDeHoje } from "@/lib/festa";
-import { cardapioReserva, promosReserva } from "@/lib/reserva";
+import { cardapioReserva, festasReserva, promosReserva } from "@/lib/reserva";
 import {
   casa,
   diaDeHoje,
@@ -32,7 +32,7 @@ export default async function Home() {
   // continuam na tela. Nada de Promise.all derrubando a página inteira.
   let itens: Item[] = cardapioReserva;
   let promos: Promo[] = promosReserva;
-  let fases: FaseFesta[] = [];
+  let fases: FaseFesta[] = festasReserva;
 
   const cardapio = await banco.cardapio().catch(() => null);
   if (cardapio?.length) itens = cardapio;
