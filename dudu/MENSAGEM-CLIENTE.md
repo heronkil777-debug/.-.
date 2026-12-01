@@ -53,3 +53,14 @@ Depois me fala o que quer mudar nos preços e me manda as fotos dos lanches que 
 - [ ] Trocar o prazo se quiser citar (a mensagem não cita número de dias)
 - [ ] Se ele perguntar "quanto ficou", isso é contigo — a mensagem não fala de valor
 - [ ] Se ele for abrir na hora, o cardápio responde: já testei em produção
+
+---
+
+## Curadoria do Heron
+
+**⭐ THE FAVORITE** — 01/12/2026, v1.0. Escolhido a dedo entre os sites do estúdio.
+
+Drive: pasta **⭐ Favoritos** → `⭐ FAVORITO — hamburguer-do-du-site-v1.0 (01-12-2026).zip`
+https://drive.google.com/file/d/1AHNsdRw-PHyiU_o9EyYa7YuZ7MOShCOQ/view
+
+Backup de arquivo comum também existe (pasta dos sites): `hamburguer-do-du-site-v1.0.zip`.
