@@ -30,7 +30,7 @@ const texto = localFont({
 const descricao = `Sushi bar de seis lugares em ${lugar.bairro}. Menu do dia, corte na frente de quem senta. ${lugar.dias}, ${lugar.horario}.`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://balcao6.com.br"),
+  metadataBase: new URL("https://balcao-6.vercel.app"),
   title: `${lugar.nome} — ${dataDeHoje}`,
   description: descricao,
   applicationName: lugar.nome,
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#E9D8BE",
+  themeColor: "#171512",
   width: "device-width",
   initialScale: 1,
 };
