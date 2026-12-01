@@ -17,7 +17,7 @@ npm run build && npm start
 
 ## O que o Du troca sozinho
 
-No `/painel`, com a senha (padrão `dudu2026`, trocada em **Ajustes**):
+No `/painel`, com a senha (padrão `duchapa10`, trocada em **Ajustes**):
 
 | Aba | O que faz |
 | --- | --- |
@@ -25,6 +25,9 @@ No `/painel`, com a senha (padrão `dudu2026`, trocada em **Ajustes**):
 | Promoção | um cartão por dia da semana, com preço cheio e preço da promo |
 | Fidelidade | quem está com quantos selos e quantos brindes já levou |
 | Ajustes | troca a senha do painel |
+
+A senha **não aparece escrita na tela de login** (de propósito: a página é pública).
+Se o Du esquecer, troca-se direto no banco pela função `trocar_pin`.
 
 A promoção é **por dia da semana**: o site mostra sozinho a de hoje. Ele não precisa
 lembrar de trocar nada de manhã. O robô de verdade é o banco.

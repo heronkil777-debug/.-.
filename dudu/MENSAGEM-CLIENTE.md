@@ -18,7 +18,7 @@ O que tem nele:
 • A brasa acendendo quando a pessoa entra, rapidinho, sem travar
 
 E tem o teu painel: https://hamburguer-do-du.vercel.app/painel
-Senha: dudu2026 (troca no primeiro acesso, em Ajustes)
+Senha: duchapa10 (troca no primeiro acesso, em Ajustes)
 
 No painel você vê os pedidos do dia, marca "na chapa", "saiu", "entregue", chama o cliente no zap com um toque, e troca a promoção de qualquer dia da semana. Um cartão pra cada dia — o site mostra a de hoje sozinho.
 
@@ -42,7 +42,7 @@ Oi, Du! Site no ar: https://hamburguer-do-du.vercel.app
 
 Abre no celular. Cardápio com foto, pedido que cai no teu zap já escrito, mapa, fidelidade de 10 lanches e a promoção do dia que você troca sozinho.
 
-Teu painel: https://hamburguer-do-du.vercel.app/painel — senha dudu2026 (troca no primeiro acesso)
+Teu painel: https://hamburguer-do-du.vercel.app/painel — senha duchapa10 (troca no primeiro acesso)
 
 Depois me fala o que quer mudar nos preços e me manda as fotos dos lanches que eu troco as que eu gerei.
 

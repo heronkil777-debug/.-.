@@ -169,7 +169,7 @@ export default function Painel() {
             </button>
           </form>
           <p className="micro">
-            Senha inicial: <strong>dudu2026</strong> — troque em Ajustes no primeiro acesso.
+            Esqueceu a senha? Chama o Heron que ele destrava pra você.
           </p>
           <a className="micro" href="/" style={{ display: "block", color: "var(--creme-fraco)" }}>
             ← voltar pro site
