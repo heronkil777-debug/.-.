@@ -2,7 +2,8 @@ import Image from "next/image";
 import BrasaEntrada from "./components/BrasaEntrada";
 import Cardapio from "./components/Cardapio";
 import Fidelidade from "./components/Fidelidade";
-import { banco, type Item, type Promo } from "@/lib/banco";
+import { banco, type FaseFesta, type Item, type Promo } from "@/lib/banco";
+import { diasParaFesta, faseDeHoje } from "@/lib/festa";
 import { cardapioReserva, promosReserva } from "@/lib/reserva";
 import {
   casa,
@@ -27,19 +28,26 @@ function abertoAgora() {
 }
 
 export default async function Home() {
+  // Cada consulta falha sozinha: se o cardápio cair, a promoção e o combo
+  // continuam na tela. Nada de Promise.all derrubando a página inteira.
   let itens: Item[] = cardapioReserva;
   let promos: Promo[] = promosReserva;
-  try {
-    const [i, p] = await Promise.all([banco.cardapio(), banco.promos()]);
-    if (i?.length) itens = i;
-    if (p?.length) promos = p;
-  } catch {
-    // banco fora do ar: segue com o cardápio de reserva, a chapa não fecha
-  }
+  let fases: FaseFesta[] = [];
+
+  const cardapio = await banco.cardapio().catch(() => null);
+  if (cardapio?.length) itens = cardapio;
+
+  const promosBanco = await banco.promos().catch(() => null);
+  if (promosBanco?.length) promos = promosBanco;
+
+  const festaBanco = await banco.festa().catch(() => null);
+  if (festaBanco?.length) fases = festaBanco;
 
   const hoje = diaDeHoje();
   const promo = promos.find((p) => p.dia === hoje && p.ativo) ?? null;
   const situacao = abertoAgora();
+  const diasFesta = diasParaFesta();
+  const fase = faseDeHoje(fases, diasFesta);
   const maisBarato = itens.filter((i) => i.ativo).reduce((m, i) => Math.min(m, i.preco), Infinity);
 
   return (
@@ -116,6 +124,34 @@ export default async function Home() {
           ))}
         </div>
       </div>
+
+      {/* ------------------------------------------------------------ combo de aniversário */}
+      {fase && (
+        <section className="festa" id="aniversario">
+          <div className="faixa festa-linha">
+            <div className="festa-texto">
+              <span className="festa-rotulo">
+                <span className="festa-vela" aria-hidden="true" />
+                aniversário de 2 anos · faltam {diasFesta} {diasFesta === 1 ? "dia" : "dias"}
+              </span>
+              <h2>{fase.titulo}</h2>
+              <p>{fase.descricao}</p>
+            </div>
+            <div className="festa-acoes">
+              {fase.preco_por ? (
+                <div className="festa-preco">
+                  {fase.preco_de ? <s>{precoBRL(fase.preco_de)}</s> : null}
+                  <strong>{precoBRL(fase.preco_por)}</strong>
+                  <small>só até o dia 10</small>
+                </div>
+              ) : null}
+              <a className="botao botao-brasa" href="#cardapio">
+                pedir o combo
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ------------------------------------------------------------ promo do dia */}
       {promo && (

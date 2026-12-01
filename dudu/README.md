@@ -67,3 +67,18 @@ consegue inventar selo nem preço.
 3. **Fotos**: os 8 lanches já têm foto. Faltam porções e bebidas (mostram "foto em
    breve") e as fotos reais dos lanches dele devem substituir as geradas.
 4. Trocar a senha do painel no primeiro acesso.
+
+## Fidelidade com pedido no zap
+
+O selo entra sozinho só no pedido feito pelo site. Quem pede direto no WhatsApp
+não estava contando — o que deixaria de fora a maioria dos clientes hoje.
+Por isso o painel tem **Somar selo**: o Du digita o WhatsApp, quantos lanches e
+soma. Também tem **Entregar o brinde**, que zera a cartela e conta o resgate.
+
+## Combo de aniversário
+
+Tabela `festa`, com uma linha por fase. Cada fase tem uma faixa de dias
+(`de_dias` / `ate_dias`) contada até 10 de dezembro. O site calcula os dias no
+fuso de São Paulo e mostra só a fase que vale hoje, com contagem regressiva.
+Quando o dia 10 passa, a contagem passa a apontar pro ano seguinte.
+Editar as fases: `/painel` → (as fases já vêm prontas no banco).
