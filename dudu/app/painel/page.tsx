@@ -50,6 +50,11 @@ export default function Painel() {
 
   const [pinNovo, setPinNovo] = useState("");
 
+  const [seloTel, setSeloTel] = useState("");
+  const [seloNome, setSeloNome] = useState("");
+  const [seloQtd, setSeloQtd] = useState("1");
+  const [seloMsg, setSeloMsg] = useState("");
+
   const carregar = useCallback(
     async (p: string) => {
       setCarregando(true);
@@ -378,8 +383,80 @@ export default function Painel() {
           <h2>Fidelidade</h2>
           <p className="painel-dica">
             {resumo?.clientes_fidelidade ?? 0} clientes na cartela · {resumo?.brindes_dados ?? 0}{" "}
-            brindes já dados. A contagem entra automática quando o pedido é feito pelo site.
+            brindes já dados. Pedido pelo site entra sozinho. Pedido que chegou pelo zap ou no
+            balcão, você soma aqui embaixo.
           </p>
+
+          <div className="painel-form" style={{ marginBottom: "1rem" }}>
+            <h3 style={{ fontSize: "1rem", marginBottom: "0.6rem" }}>
+              Somar selo de quem pediu no zap
+            </h3>
+            <div className="duas-colunas">
+              <div className="campo">
+                <label htmlFor="selo-tel">whatsapp do cliente</label>
+                <input
+                  id="selo-tel"
+                  value={seloTel}
+                  onChange={(e) => setSeloTel(e.target.value)}
+                  placeholder="(18) 99999-0000"
+                  inputMode="tel"
+                />
+              </div>
+              <div className="campo">
+                <label htmlFor="selo-qtd">quantos lanches</label>
+                <input
+                  id="selo-qtd"
+                  value={seloQtd}
+                  onChange={(e) => setSeloQtd(e.target.value)}
+                  inputMode="numeric"
+                  placeholder="1"
+                />
+              </div>
+            </div>
+            <div className="campo">
+              <label htmlFor="selo-nome">nome (opcional)</label>
+              <input
+                id="selo-nome"
+                value={seloNome}
+                onChange={(e) => setSeloNome(e.target.value)}
+                placeholder="Como você chama ele"
+              />
+            </div>
+            <button
+              className="botao botao-brasa"
+              style={{ width: "100%" }}
+              onClick={async () => {
+                setSeloMsg("");
+                try {
+                  const r = await banco.darSelo(
+                    pin,
+                    seloTel,
+                    seloNome,
+                    Math.max(1, parseInt(seloQtd || "1", 10))
+                  );
+                  setSeloMsg(
+                    `Somei. Agora está com ${r.selos} de 10.${
+                      r.brinde_liberado ? " Pode dar o lanche grátis." : ""
+                    }`
+                  );
+                  setSeloTel("");
+                  setSeloNome("");
+                  setSeloQtd("1");
+                  setClientes(await banco.fidelidade(pin));
+                  setResumo(await banco.resumoPainel(pin));
+                } catch (e) {
+                  setSeloMsg(e instanceof Error ? e.message : "Não deu pra somar.");
+                }
+              }}
+            >
+              somar selo
+            </button>
+            {seloMsg && (
+              <p className="micro" style={{ textAlign: "left" }}>
+                {seloMsg}
+              </p>
+            )}
+          </div>
           <div className="lista-pedidos">
             {clientes.map((c) => (
               <article className="cartao-pedido" key={c.telefone}>
@@ -399,6 +476,23 @@ export default function Painel() {
                 </div>
                 {c.resgatados > 0 && (
                   <p className="cartao-pedido-cliente">já ganhou {c.resgatados} brinde(s)</p>
+                )}
+                {c.selos >= 10 && (
+                  <div className="cartao-pedido-acoes">
+                    <button
+                      className="botao botao-brasa"
+                      onClick={async () => {
+                        if (!window.confirm(`Dar o lanche grátis pra ${c.nome || c.telefone}?`))
+                          return;
+                        await banco.resgatarBrinde(pin, c.telefone);
+                        setClientes(await banco.fidelidade(pin));
+                        setResumo(await banco.resumoPainel(pin));
+                        setAviso("Brinde entregue e cartela reiniciada.");
+                      }}
+                    >
+                      entregar o brinde
+                    </button>
+                  </div>
                 )}
               </article>
             ))}

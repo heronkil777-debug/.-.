@@ -29,6 +29,18 @@ export type Promo = {
   atualizado_em?: string;
 };
 
+export type FaseFesta = {
+  id: number;
+  titulo: string;
+  descricao: string;
+  preco_de: number | null;
+  preco_por: number | null;
+  de_dias: number;
+  ate_dias: number;
+  ativo: boolean;
+  ordem: number;
+};
+
 export type Pedido = {
   id: string;
   codigo: string;
@@ -114,6 +126,21 @@ export const banco = {
     }>("resumo_painel", { p_pin: pin }),
 
   pedidos: (pin: string) => rpc<Pedido[]>("lista_pedidos", { p_pin: pin, p_limite: 40 }),
+  festa: () => rpc<FaseFesta[]>("listar_festa"),
+
+  salvarFesta: (pin: string, f: Omit<FaseFesta, "ordem">) =>
+    rpc<boolean>("salvar_festa", {
+      p_pin: pin,
+      p_id: f.id || 0,
+      p_titulo: f.titulo,
+      p_descricao: f.descricao,
+      p_preco_de: f.preco_de,
+      p_preco_por: f.preco_por,
+      p_de_dias: f.de_dias,
+      p_ate_dias: f.ate_dias,
+      p_ativo: f.ativo,
+    }),
+
   fidelidade: (pin: string) =>
     rpc<{ telefone: string; nome: string; selos: number; resgatados: number }[]>(
       "lista_fidelidade",
@@ -130,6 +157,19 @@ export const banco = {
       p_preco_por: p.preco_por,
       p_ativo: p.ativo,
     }),
+
+  // pedido que chegou pelo zap: o Du soma o selo na mão
+  darSelo: (pin: string, telefone: string, nome: string, qtd: number, definir = false) =>
+    rpc<{ selos: number; nome: string; brinde_liberado: boolean }>("dar_selo", {
+      p_pin: pin,
+      p_telefone: telefone,
+      p_nome: nome,
+      p_qtd: qtd,
+      p_definir: definir,
+    }),
+
+  resgatarBrinde: (pin: string, telefone: string) =>
+    rpc<{ selos: number }>("resgatar_brinde", { p_pin: pin, p_telefone: telefone }),
 
   trocarStatus: (pin: string, id: string, status: string) =>
     rpc<boolean>("mudar_status", { p_pin: pin, p_id: id, p_status: status }),

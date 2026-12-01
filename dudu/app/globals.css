@@ -1728,6 +1728,13 @@ p {
   margin: 0.4rem 0 1rem;
 }
 
+.painel-form h3 {
+  font-family: var(--fonte-estreita), sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
 .painel-form {
   border: 1px solid var(--linha);
   border-radius: 10px;
