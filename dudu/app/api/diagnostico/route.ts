@@ -1,37 +1,52 @@
-// Rota temporária de verificação: confirma se o banco responde com a chave
-// publicável e qual forma de autenticação ele aceita. Removida após o teste.
+// Rota temporária de verificação. Removida depois do teste.
 import { NextResponse } from "next/server";
 
 const URL_BANCO = "https://xefgngdhjciuzfzqeomz.supabase.co";
 const CHAVE = "sb_publishable_IUNuN4bckrlFCO7ls_RyVg_rgjZZ-FQ";
-
-async function tentar(headers: Record<string, string>) {
-  try {
-    const r = await fetch(`${URL_BANCO}/rest/v1/rpc/listar_cardapio`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...headers },
-      body: "{}",
-    });
-    const t = await r.text();
-    return { status: r.status, amostra: t.slice(0, 120) };
-  } catch (e) {
-    return { status: 0, amostra: String(e).slice(0, 120) };
-  }
-}
+const CAB = { "Content-Type": "application/json", apikey: CHAVE };
 
 export async function GET() {
-  const soApikey = await tentar({ apikey: CHAVE });
-  const comBearer = await tentar({ apikey: CHAVE, Authorization: `Bearer ${CHAVE}` });
-
-  let promo = null;
+  // 1. CORS: a origem do site é aceita pelo banco?
+  let cors = "sem resposta";
   try {
-    const r = await fetch(`${URL_BANCO}/rest/v1/rpc/listar_promos`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: CHAVE },
-      body: "{}",
+    const r = await fetch(`${URL_BANCO}/rest/v1/rpc/listar_cardapio`, {
+      method: "OPTIONS",
+      headers: {
+        ...CAB,
+        Origin: "https://hamburguer-do-du.vercel.app",
+        "Access-Control-Request-Method": "POST",
+      },
     });
-    if (r.ok) promo = (await r.json()).map((p: { dia: number; titulo: string }) => `${p.dia}:${p.titulo}`);
-  } catch {}
+    cors = `${r.status} · ${r.headers.get("access-control-allow-origin") ?? "sem ACAO"}`;
+  } catch (e) {
+    cors = String(e).slice(0, 80);
+  }
 
-  return NextResponse.json({ soApikey, comBearer, promo, env: process.env.VERCEL_ENV ?? "local" });
+  // 2. Escrita de verdade pela função do banco (mesma que o celular chama).
+  let pedido: unknown = null;
+  let erro: string | null = null;
+  try {
+    const r = await fetch(`${URL_BANCO}/rest/v1/rpc/criar_pedido`, {
+      method: "POST",
+      headers: { ...CAB, Origin: "https://hamburguer-do-du.vercel.app" },
+      body: JSON.stringify({
+        p_nome: "Teste da Vercel",
+        p_telefone: "(18) 99000-0001",
+        p_tipo: "retirada",
+        p_endereco: null,
+        p_obs: "pedido de teste, apagar",
+        p_itens: [
+          { id: "du-duplo", nome: "Du Duplo", qtd: 10, preco: 3600, categoria: "lanche" },
+        ],
+        p_total: 36000,
+      }),
+    });
+    const t = await r.text();
+    if (r.ok) pedido = JSON.parse(t);
+    else erro = `${r.status} ${t.slice(0, 160)}`;
+  } catch (e) {
+    erro = String(e).slice(0, 120);
+  }
+
+  return NextResponse.json({ cors, pedido, erro, env: process.env.VERCEL_ENV ?? "local" });
 }
