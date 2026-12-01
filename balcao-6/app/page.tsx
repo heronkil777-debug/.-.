@@ -27,7 +27,7 @@ export default function Pagina() {
         <div className="topo-dir">
           {dataDeHoje}
           <br />
-          {lugar.dias}, {lugar.horario}
+          {lugar.dias} · {lugar.horario}
         </div>
       </header>
 
@@ -39,12 +39,12 @@ export default function Pagina() {
             alt="Mãos cortando um filé de peixe no balcão de madeira clara, com arroz fumegando ao fundo"
             fill
             priority
-            sizes="(min-width: 721px) 55vw, 100vw"
+            sizes="100vw"
             className="capa-foto"
           />
+          <div className="capa-sombra" aria-hidden="true" />
         </div>
         <div className="capa-texto">
-          <div className="capa-interior">
           <p className="olho">sushi bar · {lugar.capacidade} lugares no balcão</p>
           <h1 className="capa-titulo titulo" id="capa-titulo">
             Balcão <em>6</em>
@@ -59,7 +59,6 @@ export default function Pagina() {
             <span>{lugar.horario}</span>
             <span>{lugar.bairro}</span>
           </div>
-          </div>
         </div>
       </section>
 
@@ -73,15 +72,15 @@ export default function Pagina() {
               : "Balcão cheio esta noite"}
           </h2>
 
-          <div className="hoje">
-            <div className="hoje-linha">
-              <p className="hoje-data">{dataDeHoje}</p>
-              <div className="hoje-numero">
-                <strong>{lugaresLivres}</strong>
-                <span>
-                  de {totalDeLugares} livres
-                </span>
-              </div>
+          <div className="papel">
+            <div className="papel-topo">
+              <span>comanda do balcão · {dataDeHoje}</span>
+              <span>{lugaresLivres} de {totalDeLugares}</span>
+            </div>
+
+            <div className="papel-numero">
+              <strong>{lugaresLivres}</strong>
+              <span>lugares livres</span>
             </div>
 
             <div className="lugares" aria-hidden="true">
@@ -99,26 +98,41 @@ export default function Pagina() {
               })}
             </div>
 
-            <p className="hoje-nota">
+            <p className="papel-nota">
               {temLugar
-                ? `Cada turno é de 2 horas. Entrada às ${"19:00"} e a última às 21:30 — depois disso o peixe já foi.`
+                ? "Cada turno é de 2 horas. Entrada às 19:00 e a última às 21:30 — depois disso o peixe já foi."
                 : "Hoje não tem lugar. Amanhã abre de novo, às 19h."}
             </p>
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", marginTop: "1.1rem" }}>
+          <div className="acoes">
             <a className="botao" href="#reserva">
               reservar um lugar
             </a>
             <a
               className="botao botao--fantasma"
-              href={linkZap(`Oi, Tomo. Tem lugar hoje?`)}
+              href={linkZap("Oi, Tomo. Tem lugar hoje?")}
               target="_blank"
               rel="noopener noreferrer"
             >
               perguntar no zap
             </a>
           </div>
+
+          <figure className="faixa faixa--larga">
+            <div className="faixa-quadro">
+              <Image
+                src="/images/balcao.jpg"
+                alt="O balcão de seis lugares, vazio, com a luz quente caindo sobre a madeira"
+                width={1536}
+                height={1024}
+                sizes="(min-width: 721px) 90vw, 92vw"
+              />
+            </div>
+            <figcaption className="faixa-legenda">
+              Seis cadeiras. Nenhuma de frente para a televisão.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -163,9 +177,7 @@ export default function Pagina() {
                                 : ""
                           }`}
                         >
-                          {acabou
-                            ? "acabou hoje"
-                            : `sobraram ${peca.sobraram}`}
+                          {acabou ? "acabou hoje" : `sobraram ${peca.sobraram}`}
                         </span>
                       </div>
                       <p className="peca-nota">{peca.nota}</p>
@@ -180,6 +192,21 @@ export default function Pagina() {
             O menu muda com o peixe. O que está escrito aqui é o de hoje — se
             você chegou depois das 22h, pergunta pelo que ainda tem.
           </p>
+
+          <figure className="faixa faixa--larga">
+            <div className="faixa-quadro">
+              <Image
+                src="/images/pecas.jpg"
+                alt="Seis peças de nigiri enfileiradas sobre o balcão de madeira clara"
+                width={1536}
+                height={1024}
+                sizes="(min-width: 721px) 90vw, 92vw"
+              />
+            </div>
+            <figcaption className="faixa-legenda">
+              O que sai hoje: seis peças, nenhuma com molho por cima.
+            </figcaption>
+          </figure>
         </div>
       </section>
 
@@ -218,8 +245,11 @@ export default function Pagina() {
             escrita — eu respondo confirmando. Se eu não responder em 15
             minutos, é porque estou com a mão no peixe: tenta de novo ou liga.
           </p>
-          <p style={{ margin: "0 0 0.4rem", fontSize: "0.86rem" }}>
-            <Sinal /> <span style={{ color: "var(--sumi-fraco)" }}>· {lugar.dias}, {lugar.horario}</span>
+          <p className="status-linha">
+            <Sinal />
+            <span className="status-dias">
+              {lugar.dias}, {lugar.horario}
+            </span>
           </p>
           <Reserva />
         </div>
@@ -227,14 +257,40 @@ export default function Pagina() {
 
       {/* ------------------------------------------------ 6. sobre o balcão */}
       <section className="bloco" id="sobre" aria-labelledby="sobre-titulo">
-        <div className="miolo">
+        <div className="miolo miolo--largo">
           <p className="olho" id="sobre-titulo">
             sobre o balcão
           </p>
-          <blockquote className="frase" style={{ margin: 0 }}>
-            “{lugar.frase}”
-          </blockquote>
-          <p className="frase-pe">Tomo · {lugar.nome}</p>
+          <div className="chapa">
+            <div className="chapa-quadro">
+              <Image
+                src="/images/tomo.jpg"
+                alt="Tomo atrás do balcão, olhando o peixe nas mãos, no meio do serviço"
+                width={1536}
+                height={1024}
+                sizes="(min-width: 721px) 32vw, 92vw"
+              />
+            </div>
+            <div>
+              <blockquote className="frase">“{lugar.frase}”</blockquote>
+              <p className="frase-pe">Tomo · {lugar.nome}</p>
+            </div>
+          </div>
+
+          <figure className="faixa faixa--larga">
+            <div className="faixa-quadro">
+              <Image
+                src="/images/arroz.jpg"
+                alt="Mãos mexendo o arroz quente no balde de madeira, com o vapor subindo"
+                width={1536}
+                height={1024}
+                sizes="(min-width: 721px) 90vw, 92vw"
+              />
+            </div>
+            <figcaption className="faixa-legenda">
+              O arroz sai do forno às 18h e é virado na madeira até a hora de abrir.
+            </figcaption>
+          </figure>
         </div>
       </section>
 

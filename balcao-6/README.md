@@ -5,7 +5,7 @@ rápido no celular de quem está no metrô: nenhum cadastro, nenhum pop-up,
 nenhuma biblioteca de animação.
 
 Next.js 16 (App Router) + TypeScript, publicado na Vercel.
-Toggle de imagem único (a capa) e mais nada de foto grande.
+Ainda é uma página só — agora com fundo escuro, foto grande e cartão de papel.
 
 ---
 
@@ -68,15 +68,19 @@ npm run typecheck
 
 ## Decisões que seguem o pedido
 
-- **Cores:** hinoki `#E9D8BE` no fundo, sumi `#1E1B18` no texto, e o
-  vermelho-seco `#B5482E` **só** nos botões e no que está acabando.
+- **Cores:** sumi `#171512` no fundo, hinoki `#E9D8BE` no texto e no papel, e o
+  vermelho-seco `#B5482E` **só** nos botões e no que está acabando. (Na v1.0 o
+  hinoki era o fundo; o cliente pediu o peso de casa de pizza/hambúrguer, então
+  os papéis se inverteram — as três cores continuam as mesmas.)
 - **Nada de japonês decorativo:** sem fonte de pincel, sem bambu, sem lanterna,
   sem letra japonesa. A tipografia é uma serifa de jornal (Instrument Serif) nos
   títulos e Inter no texto — legível no metrô.
 - **Reserva sem cadastro:** nenhum campo de nome, e-mail ou telefone. A reserva
   é uma mensagem de WhatsApp já escrita.
 - **Sem carrinho e sem delivery** — está escrito na lista do que ele não faz.
-- **Uma foto só** (a capa). O resto é tipografia e espaço.
+- **Foto grande, cartão de papel, grão de filme:** a capa é a mão dele cortando
+  o peixe; o arroz, o balcão vazio, as seis peças e o retrato entram como
+  respiro, nunca como enfeite.
 
 ---
 
@@ -90,7 +94,7 @@ endereço e horário já estão certos. O que é ilustrativo:
 | Peixes, origens e preços | robalo, atum, camarão, polvo, negi-toro... | trocar pelo menu real de cada dia |
 | Sobras de cada peça | 9, 6, 0, 3... | atualizar conforme o balcão |
 | Lugares livres | 2 de 6 | atualizar antes de abrir |
-| Foto da capa | imagem gerada por IA | trocar por foto real das mãos dele cortando |
+| Fotos (capa, arroz, balcão, peças, retrato) | imagens geradas por IA | trocar pelas fotos reais dele trabalhando |
 | `funciona aos feriados` | não tratado | confirmar se abre em feriado |
 
 A data do site (`dataDeHoje`) também é fixa até alguém trocar — se quiser que
@@ -107,10 +111,12 @@ reserva testada clicando em "2 pessoas" e "20:30" — o link sai
 dezembro`. A peça esgotada (camarão) aparece riscada com "acabou hoje" em
 vermelho. Prints em `screenshots/`.
 
-Ajustes durante a verificação: o texto da capa estava colado na borda no
-celular (padding lateral), o "de" automático na origem criava "de litoral norte
-de SP" (virou um marcador neutro), e o aviso de lugares ocupados foi movido para
-ficar legível acima do cartão de reserva.
+Na versão escura (v1.1) os ajustes foram: o número de lugares no cartão de papel
+estava cortado pelo `line-height` da serifa; as fotos ficavam presas na coluna
+estreita de texto e passaram a sangrar para os lados (`.faixa--larga`); o
+endereço quebrava em três linhas no celular e o rodapé virou coluna única; e o
+separador "·" do aviso de últimos lugares ficou órfão no começo da linha no
+celular, então só aparece quando cabe.
 
 ---
 

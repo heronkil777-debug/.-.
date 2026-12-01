@@ -1,19 +1,24 @@
 /* ============================================================
-   BALCÃO 6 — madeira de hinoki no fundo, sumi no texto,
-   vermelho-seco só no botão e no que está acabando.
-   Nada de pincel, bambu, lanterna ou letra decorativa.
+   BALCÃO 6 — agora na linguagem dos outros dois sites:
+   fundo de sumi, foto grande, cartão de papel e grão de filme.
+   As três cores do briefing continuam as mesmas, invertidas de papel:
+   sumi #1E1B18 segura o fundo, hinoki #E9D8BE vira o texto e o papel,
+   vermelho-seco #B5482E só nos botões e no que está acabando.
    ============================================================ */
 
 :root {
+  --sumi: #1e1b18;
+  --sumi-fundo: #171512;
+  --sumi-alto: #262320;
   --hinoki: #e9d8be;
   --hinoki-claro: #f2e6d4;
-  --hinoki-escuro: #dcc8a9;
-  --sumi: #1e1b18;
-  --sumi-suave: rgba(30, 27, 24, 0.66);
-  --sumi-fraco: rgba(30, 27, 24, 0.42);
+  --hinoki-fraco: rgba(233, 216, 190, 0.62);
+  --hinoki-fantasma: rgba(233, 216, 190, 0.15);
   --vermelho: #b5482e;
+  --vermelho-claro: #c65a3e;
 
-  --larg: 720px;
+  --larg: 700px;
+  --larga: 980px;
   --folga: clamp(1.15rem, 4.5vw, 2.2rem);
 }
 
@@ -30,24 +35,25 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--hinoki);
-  color: var(--sumi);
+  background-color: var(--sumi-fundo);
+  color: var(--hinoki);
   font-family: var(--fonte-texto), system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  /* veio de madeira bem discreto, sem textura pesada */
-  background-image:
-    repeating-linear-gradient(
-      96deg,
-      rgba(30, 27, 24, 0.022) 0 1px,
-      transparent 1px 7px
-    ),
-    repeating-linear-gradient(
-      93deg,
-      rgba(30, 27, 24, 0.014) 0 1px,
-      transparent 1px 19px
-    );
+  overflow-x: hidden;
+}
+
+/* grão de filme por cima de tudo — a textura de foto de cozinha */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.15;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
 }
 
 img {
@@ -65,7 +71,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--vermelho);
+  outline: 2px solid var(--vermelho-claro);
   outline-offset: 3px;
 }
 
@@ -76,31 +82,38 @@ a {
   padding-inline: var(--folga);
 }
 
+.miolo--largo {
+  max-width: var(--larga);
+}
+
 .titulo {
   font-family: var(--fonte-titulo), Georgia, serif;
   font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.015em;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
 }
 
 .olho {
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
-  color: var(--sumi-fraco);
+  color: var(--hinoki-fraco);
   margin: 0 0 0.7rem;
 }
 
 /* ---------------- topo ---------------- */
 
 .topo {
+  position: relative;
+  z-index: 20;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem var(--folga);
-  border-bottom: 1px solid rgba(30, 27, 24, 0.14);
+  padding: 0.8rem var(--folga);
+  border-bottom: 1px solid var(--hinoki-fantasma);
+  background: var(--sumi-fundo);
 }
 
 .topo-marca {
@@ -112,12 +125,13 @@ a {
 }
 
 .topo-dir {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--sumi-fraco);
+  color: var(--hinoki-fraco);
   text-align: right;
+  line-height: 1.4;
 }
 
 /* ---------------- sinal de lugar ---------------- */
@@ -126,9 +140,9 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -141,15 +155,15 @@ a {
 }
 
 .sinal--livre {
-  color: var(--sumi);
+  color: var(--hinoki);
 }
 
 .sinal--ultimo {
-  color: var(--vermelho);
+  color: var(--vermelho-claro);
 }
 
 .sinal--cheio {
-  color: var(--sumi-fraco);
+  color: var(--hinoki-fraco);
 }
 
 .sinal--cheio::before {
@@ -161,146 +175,180 @@ a {
 
 .capa {
   position: relative;
+  min-height: clamp(440px, 78vh, 680px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--sumi);
 }
 
 .capa-quadro {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  max-height: 62vh;
-  overflow: hidden;
-  background: var(--hinoki-escuro);
+  position: absolute;
+  inset: 0;
 }
 
 .capa-foto {
   object-fit: cover;
-  object-position: 50% 55%;
-  filter: saturate(0.96) contrast(1.02);
+  object-position: 50% 50%;
+  filter: contrast(1.05) brightness(0.82) saturate(0.95);
+}
+
+.capa-sombra {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to top, var(--sumi-fundo) 0%, rgba(23, 21, 18, 0.88) 18%, rgba(23, 21, 18, 0.3) 48%, transparent 72%),
+    linear-gradient(to right, rgba(18, 16, 14, 0.7) 0%, rgba(18, 16, 14, 0.25) 40%, transparent 65%);
 }
 
 .capa-texto {
-  padding-top: clamp(1.2rem, 4vw, 1.8rem);
-  padding-bottom: clamp(1.8rem, 6vw, 2.6rem);
-}
-
-.capa-interior {
-  padding-inline: var(--folga);
-  max-width: var(--larg);
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0 var(--folga) clamp(1.6rem, 5vw, 2.8rem);
+  max-width: var(--larga);
+  margin-inline: auto;
 }
 
 .capa-titulo {
-  font-size: clamp(2.4rem, 10vw, 3.9rem);
-  margin: 0 0 0.75rem;
+  font-size: clamp(2.9rem, 13vw, 5.4rem);
+  margin: 0 0 0.6rem;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55);
 }
 
 .capa-titulo em {
   font-style: italic;
-  color: var(--vermelho);
+  color: var(--vermelho-claro);
 }
 
 .capa-sub {
   margin: 0;
-  max-width: 44ch;
-  font-size: clamp(1rem, 3.6vw, 1.12rem);
+  max-width: 40ch;
+  font-size: clamp(1rem, 3.6vw, 1.15rem);
   line-height: 1.55;
-  color: var(--sumi-suave);
+  color: rgba(233, 216, 190, 0.92);
 }
 
 .capa-pe {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  margin-top: 1.1rem;
-  font-size: 0.78rem;
+  gap: 0.5rem 1.05rem;
+  margin-top: 1.2rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--sumi-fraco);
+  color: var(--hinoki-fraco);
 }
 
 .capa-pe span + span::before {
-  content: "·";
-  margin-right: 1rem;
-  opacity: 0.6;
+  content: "/";
+  margin-right: 0.9rem;
+  opacity: 0.45;
 }
 
 /* ---------------- blocos ---------------- */
 
 .bloco {
-  padding-block: clamp(2.2rem, 7vw, 3.4rem);
-  border-top: 1px solid rgba(30, 27, 24, 0.14);
+  padding-block: clamp(2.4rem, 8vw, 4rem);
+  position: relative;
+}
+
+.bloco + .bloco {
+  border-top: 1px solid var(--hinoki-fantasma);
 }
 
 .bloco-titulo {
-  font-size: clamp(1.7rem, 6.4vw, 2.4rem);
-  margin: 0 0 0.5rem;
+  font-size: clamp(2rem, 8vw, 3rem);
+  margin: 0 0 0.6rem;
 }
 
 .bloco-intro {
-  margin: 0 0 1.4rem;
-  color: var(--sumi-suave);
-  max-width: 52ch;
+  margin: 0 0 1.5rem;
+  color: rgba(233, 216, 190, 0.78);
+  max-width: 54ch;
+  font-size: 1.02rem;
 }
 
-/* ---------------- 1. hoje no balcão ---------------- */
+/* ---------------- 1. cartão de papel (hoje no balcão) ---------------- */
 
-.hoje {
-  background: var(--hinoki-claro);
-  border: 1px solid rgba(30, 27, 24, 0.16);
-  padding: clamp(1.15rem, 4.5vw, 1.8rem);
-  margin-top: 1rem;
+.papel {
+  position: relative;
+  background: var(--hinoki);
+  color: var(--sumi);
+  padding: clamp(1.25rem, 5vw, 2rem);
+  margin-top: 1.4rem;
+  transform: rotate(-0.5deg);
+  box-shadow: 0 22px 48px -22px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(0, 0, 0, 0.25);
+  background-image: radial-gradient(70% 55% at 15% 5%, rgba(255, 255, 255, 0.5), transparent 70%);
 }
 
-.hoje-linha {
+/* fita crepe segurando o papel */
+.papel::before {
+  content: "";
+  position: absolute;
+  top: -0.8rem;
+  left: 50%;
+  width: 6rem;
+  height: 1.6rem;
+  transform: translateX(-50%) rotate(1.3deg);
+  background: rgba(233, 216, 190, 0.28);
+  border-left: 1px dashed rgba(30, 27, 24, 0.2);
+  border-right: 1px dashed rgba(30, 27, 24, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.papel-topo {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px dashed rgba(30, 27, 24, 0.22);
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1.5px dashed rgba(30, 27, 24, 0.3);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(30, 27, 24, 0.6);
 }
 
-.hoje-data {
-  font-family: var(--fonte-titulo), Georgia, serif;
-  font-size: clamp(1.3rem, 5vw, 1.7rem);
-  line-height: 1.1;
-  margin: 0;
-}
-
-.hoje-numero {
+.papel-numero {
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
-  font-variant-numeric: tabular-nums;
+  margin-top: 0.85rem;
 }
 
-.hoje-numero strong {
+.papel-numero strong {
   font-family: var(--fonte-titulo), Georgia, serif;
-  font-size: clamp(2rem, 8vw, 2.6rem);
+  font-size: clamp(2.6rem, 11vw, 3.6rem);
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.05;
+  display: block;
 }
 
-.hoje-numero span {
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
+.papel-numero span {
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--sumi-fraco);
-  max-width: 7ch;
-  line-height: 1.25;
+  color: rgba(30, 27, 24, 0.6);
+  max-width: 9ch;
+  line-height: 1.2;
 }
 
-/* bolinhas dos seis lugares */
 .lugares {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.42rem;
   margin-top: 0.9rem;
 }
 
 .lugar-ponto {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.1rem;
+  height: 1.1rem;
   border: 1.5px solid var(--sumi);
   border-radius: 50%;
 }
@@ -314,11 +362,11 @@ a {
   background: var(--vermelho);
 }
 
-.hoje-nota {
+.papel-nota {
   margin: 0.9rem 0 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   line-height: 1.5;
-  color: var(--sumi-suave);
+  color: rgba(30, 27, 24, 0.72);
 }
 
 /* ---------------- botão ---------------- */
@@ -328,21 +376,20 @@ a {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.85rem 1.3rem;
+  padding: 0.9rem 1.4rem;
   background: var(--vermelho);
   color: var(--hinoki-claro);
   border: 0;
   font-family: var(--fonte-texto), sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
   transition: filter 160ms ease, transform 120ms ease;
 }
 
 .botao:hover {
-  filter: brightness(1.09);
+  filter: brightness(1.12);
 }
 
 .botao:active {
@@ -355,8 +402,8 @@ a {
 
 .botao--off {
   background: none;
-  border: 1px dashed var(--sumi-fraco);
-  color: var(--sumi-fraco);
+  border: 1px dashed var(--hinoki-fraco);
+  color: var(--hinoki-fraco);
   font-weight: 500;
   cursor: not-allowed;
 }
@@ -367,14 +414,63 @@ a {
 
 .botao--fantasma {
   background: none;
-  border: 1px solid var(--sumi);
-  color: var(--sumi);
+  border: 1px solid rgba(233, 216, 190, 0.4);
+  color: var(--hinoki);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.3rem;
+}
+
+/* ---------------- foto larga no meio ---------------- */
+
+.faixa {
+  position: relative;
+  margin: clamp(2rem, 7vw, 3.2rem) 0 0;
+}
+
+/* foto que sangra para os lados, sem empurrar a coluna de texto */
+@media (min-width: 900px) {
+  .faixa--larga {
+    --largura-faixa: min(var(--larga), calc(100vw - 2 * var(--folga)));
+    width: var(--largura-faixa);
+    margin-inline: calc((100% - var(--largura-faixa)) / 2);
+  }
+}
+
+.faixa--larga .faixa-quadro {
+  aspect-ratio: 21 / 9;
+}
+
+.faixa-quadro {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--sumi-alto);
+}
+
+.faixa-quadro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.05) brightness(0.88);
+}
+
+.faixa-legenda {
+  margin: 0.6rem 0 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hinoki-fraco);
 }
 
 /* ---------------- 2. menu do dia ---------------- */
 
 .menu-grupo + .menu-grupo {
-  margin-top: 2rem;
+  margin-top: 2.2rem;
 }
 
 .grupo-topo {
@@ -384,19 +480,19 @@ a {
   justify-content: space-between;
   gap: 0.3rem 1rem;
   padding-bottom: 0.5rem;
-  border-bottom: 2px solid var(--sumi);
+  border-bottom: 2px solid rgba(233, 216, 190, 0.55);
 }
 
 .grupo-nome {
   font-family: var(--fonte-titulo), Georgia, serif;
-  font-size: clamp(1.25rem, 4.6vw, 1.55rem);
+  font-size: clamp(1.3rem, 4.8vw, 1.65rem);
   margin: 0;
 }
 
 .grupo-desc {
   margin: 0;
-  font-size: 0.82rem;
-  color: var(--sumi-fraco);
+  font-size: 0.8rem;
+  color: var(--hinoki-fraco);
 }
 
 .pecas {
@@ -406,8 +502,8 @@ a {
 }
 
 .peca {
-  padding: 0.9rem 0;
-  border-bottom: 1px solid rgba(30, 27, 24, 0.12);
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--hinoki-fantasma);
 }
 
 .peca-topo {
@@ -418,13 +514,13 @@ a {
 
 .peca-nome {
   font-weight: 600;
-  font-size: 1.02rem;
+  font-size: 1.05rem;
   white-space: nowrap;
 }
 
 .peca-pontos {
   flex: 1;
-  border-bottom: 1px dotted rgba(30, 27, 24, 0.3);
+  border-bottom: 1px dotted rgba(233, 216, 190, 0.28);
   transform: translateY(-0.25rem);
   min-width: 1rem;
 }
@@ -433,31 +529,28 @@ a {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;
+  color: var(--hinoki-claro);
 }
 
 .peca-info {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.3rem 0.7rem;
-  margin-top: 0.25rem;
-  font-size: 0.8rem;
-  color: var(--sumi-suave);
-}
-
-.peca-origem {
-  color: var(--sumi-fraco);
+  gap: 0.3rem 0.75rem;
+  margin-top: 0.28rem;
+  font-size: 0.79rem;
+  color: var(--hinoki-fraco);
 }
 
 .peca-origem::before {
   content: "";
   display: inline-block;
-  width: 0.28rem;
-  height: 0.28rem;
+  width: 0.26rem;
+  height: 0.26rem;
   border-radius: 50%;
   background: currentColor;
   vertical-align: 0.15em;
-  margin-right: 0.4rem;
+  margin-right: 0.42rem;
 }
 
 .peca-sobra {
@@ -466,41 +559,41 @@ a {
 }
 
 .peca-sobra--pouco {
-  color: var(--vermelho);
+  color: var(--vermelho-claro);
   font-weight: 600;
 }
 
 .peca-sobra--acabou {
-  color: var(--vermelho);
+  color: var(--vermelho-claro);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .peca-nota {
-  margin: 0.3rem 0 0;
+  margin: 0.35rem 0 0;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: var(--sumi-suave);
-  max-width: 56ch;
+  color: rgba(233, 216, 190, 0.7);
+  max-width: 58ch;
 }
 
 .peca--acabou .peca-nome,
 .peca--acabou .peca-preco {
-  color: var(--sumi-fraco);
+  color: var(--hinoki-fraco);
   text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
 
 .peca--acabou .peca-nota {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 .menu-pe {
-  margin: 1.6rem 0 0;
+  margin: 1.8rem 0 0;
   font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--sumi-fraco);
+  line-height: 1.55;
+  color: var(--hinoki-fraco);
   font-style: italic;
 }
 
@@ -512,58 +605,58 @@ a {
   padding: 0;
   display: grid;
   gap: 1px;
-  background: rgba(30, 27, 24, 0.14);
-  border: 1px solid rgba(30, 27, 24, 0.14);
+  background: var(--hinoki-fantasma);
+  border: 1px solid var(--hinoki-fantasma);
 }
 
 .nao-item {
-  background: var(--hinoki);
-  padding: 0.85rem 1rem;
+  background: var(--sumi-fundo);
+  padding: 0.95rem 1.05rem;
 }
 
 .nao-item strong {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
-  font-size: 0.98rem;
+  gap: 0.55rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
 .nao-item strong::before {
   content: "×";
-  color: var(--vermelho);
+  color: var(--vermelho-claro);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   line-height: 1;
 }
 
 .nao-item p {
-  margin: 0.25rem 0 0 1.35rem;
-  font-size: 0.88rem;
+  margin: 0.3rem 0 0 1.45rem;
+  font-size: 0.89rem;
   line-height: 1.5;
-  color: var(--sumi-suave);
+  color: rgba(233, 216, 190, 0.66);
 }
 
 /* ---------------- 4. reserva ---------------- */
 
 .reserva-card {
   margin-top: 1.2rem;
-  border: 1px solid rgba(30, 27, 24, 0.2);
-  background: var(--hinoki-claro);
-  padding: clamp(1.15rem, 4.5vw, 1.8rem);
+  border: 1px solid var(--hinoki-fantasma);
+  background: linear-gradient(180deg, var(--sumi-alto), var(--sumi-fundo));
+  padding: clamp(1.2rem, 4.5vw, 1.9rem);
 }
 
 .campo + .campo {
-  margin-top: 1.35rem;
+  margin-top: 1.4rem;
 }
 
 .campo-rotulo {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--sumi-fraco);
+  color: var(--hinoki-fraco);
   margin-bottom: 0.55rem;
 }
 
@@ -575,10 +668,10 @@ a {
 
 .pessoa-botao {
   min-width: 3rem;
-  padding: 0.6rem 0.5rem;
+  padding: 0.62rem 0.5rem;
   background: none;
-  border: 1px solid rgba(30, 27, 24, 0.3);
-  color: var(--sumi);
+  border: 1px solid rgba(233, 216, 190, 0.3);
+  color: var(--hinoki);
   font-family: var(--fonte-texto), sans-serif;
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
@@ -587,18 +680,18 @@ a {
 }
 
 .pessoa-botao:hover:not(:disabled) {
-  border-color: var(--sumi);
+  border-color: var(--hinoki);
 }
 
 .pessoa-botao[aria-pressed="true"] {
-  background: var(--sumi);
-  border-color: var(--sumi);
-  color: var(--hinoki-claro);
+  background: var(--hinoki);
+  border-color: var(--hinoki);
+  color: var(--sumi);
   font-weight: 600;
 }
 
 .pessoa-botao:disabled {
-  opacity: 0.32;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
@@ -609,10 +702,10 @@ a {
 }
 
 .horario {
-  padding: 0.55rem 0.8rem;
+  padding: 0.56rem 0.82rem;
   background: none;
-  border: 1px solid rgba(30, 27, 24, 0.3);
-  color: var(--sumi);
+  border: 1px solid rgba(233, 216, 190, 0.3);
+  color: var(--hinoki);
   font-family: var(--fonte-texto), sans-serif;
   font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
@@ -621,50 +714,100 @@ a {
 }
 
 .horario:hover:not(:disabled) {
-  border-color: var(--sumi);
+  border-color: var(--hinoki);
 }
 
 .horario[aria-pressed="true"] {
-  background: var(--sumi);
-  border-color: var(--sumi);
-  color: var(--hinoki-claro);
+  background: var(--hinoki);
+  border-color: var(--hinoki);
+  color: var(--sumi);
   font-weight: 600;
 }
 
 .horario:disabled {
-  opacity: 0.32;
+  opacity: 0.3;
   cursor: not-allowed;
   text-decoration: line-through;
 }
 
 .reserva-aviso {
   margin: 1rem 0 0;
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   line-height: 1.5;
-  color: var(--sumi-fraco);
+  color: var(--hinoki-fraco);
   text-align: center;
 }
 
-/* ---------------- rodapé / contato ---------------- */
+.status-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 0.4rem;
+  font-size: 0.86rem;
+  color: var(--hinoki-fraco);
+}
+
+/* ---------------- 6. sobre o balcão (Tomo) ---------------- */
+
+.chapa {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1rem, 4vw, 1.8rem);
+  align-items: center;
+}
+
+.chapa-quadro {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--sumi-alto);
+}
+
+.chapa-quadro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.05) brightness(0.86);
+}
+
+.frase {
+  margin: 0;
+  font-family: var(--fonte-titulo), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.35rem, 5.4vw, 1.85rem);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+
+.frase-pe {
+  margin: 1rem 0 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hinoki-fraco);
+}
+
+/* ---------------- rodapé ---------------- */
 
 .rodape {
-  border-top: 1px solid rgba(30, 27, 24, 0.2);
-  background: var(--hinoki-escuro);
-  padding-block: clamp(2rem, 6vw, 3rem);
+  border-top: 1px solid var(--hinoki-fantasma);
+  background: var(--sumi);
+  padding-block: clamp(2.2rem, 7vw, 3.2rem);
 }
 
 .rodape-grade {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1.5rem 1.8rem;
 }
 
 .rodape-bloco h3 {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
-  color: var(--sumi-fraco);
+  color: var(--hinoki-fraco);
   margin: 0 0 0.5rem;
 }
 
@@ -677,12 +820,12 @@ a {
 }
 
 .rodape-bloco a {
-  text-decoration-color: rgba(30, 27, 24, 0.35);
+  text-decoration-color: rgba(233, 216, 190, 0.35);
   text-underline-offset: 3px;
 }
 
 .rodape-bloco a:hover {
-  text-decoration-color: var(--vermelho);
+  text-decoration-color: var(--vermelho-claro);
 }
 
 .nao-quebra {
@@ -697,47 +840,57 @@ a {
   gap: 0.5rem;
   margin-top: 2rem;
   padding-top: 1.1rem;
-  border-top: 1px dashed rgba(30, 27, 24, 0.25);
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
-  color: var(--sumi-fraco);
+  border-top: 1px dashed var(--hinoki-fantasma);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(233, 216, 190, 0.4);
 }
 
-/* ---------------- barra fixa do celular ---------------- */
+.rodape-fim a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(233, 216, 190, 0.25);
+}
+
+/* ---------------- barra do celular ---------------- */
 
 .barra {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 40;
+  z-index: 50;
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  padding: 0.6rem var(--folga) calc(0.6rem + env(safe-area-inset-bottom));
-  background: rgba(233, 216, 190, 0.96);
-  border-top: 1px solid rgba(30, 27, 24, 0.18);
+  padding: 0.62rem var(--folga) calc(0.62rem + env(safe-area-inset-bottom));
+  background: rgba(23, 21, 18, 0.95);
+  border-top: 1px solid var(--hinoki-fantasma);
   backdrop-filter: blur(10px);
 }
 
 .barra-info {
   flex: 1;
   min-width: 0;
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   line-height: 1.3;
-  color: var(--sumi-suave);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hinoki-fraco);
 }
 
 .barra-info strong {
   display: block;
-  color: var(--sumi);
+  color: var(--hinoki);
   font-weight: 600;
-  font-size: 0.86rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
 }
 
 .barra .botao {
   padding: 0.7rem 1rem;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   white-space: nowrap;
   flex: 0 0 auto;
 }
@@ -746,52 +899,15 @@ body {
   padding-bottom: 4.2rem;
 }
 
-/* ---------------- sobre o balcão ---------------- */
-
-.frase {
-  margin: 0;
-  max-width: 30ch;
-  font-family: var(--fonte-titulo), Georgia, serif;
-  font-style: italic;
-  font-size: clamp(1.45rem, 6vw, 2.1rem);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.frase-pe {
-  margin: 0.9rem 0 0;
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--sumi-fraco);
-}
-
 /* ---------------- responsivo ---------------- */
 
 @media (min-width: 721px) {
-  .capa {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: stretch;
+  .nao-lista {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .capa-quadro {
-    aspect-ratio: auto;
-    max-height: none;
-    min-height: 460px;
-  }
-
-  .capa-texto {
-    align-self: center;
-    padding-block: 2rem;
-    padding-right: var(--folga);
+  .reserva-card {
     max-width: 34rem;
-  }
-
-  .capa-interior {
-    padding-left: clamp(1.5rem, 4vw, 3rem);
-    padding-right: 0;
-    max-width: none;
   }
 
   body {
@@ -801,23 +917,15 @@ body {
   .barra {
     display: none;
   }
-
-  .nao-lista {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .reserva-card {
-    max-width: 34rem;
-  }
 }
 
-@media (max-width: 420px) {
-  .peca-nome {
-    font-size: 0.98rem;
+@media (max-width: 520px) {
+  .chapa {
+    grid-template-columns: 1fr;
   }
 
-  .capa-titulo {
-    font-size: 2.3rem;
+  .chapa-quadro {
+    aspect-ratio: 3 / 2;
   }
 }
 
@@ -831,5 +939,26 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* separador só existe quando cabe na mesma linha */
+.status-dias::before {
+  content: "· ";
+}
+
+@media (max-width: 520px) {
+  .status-dias::before {
+    content: "";
+  }
+
+  .rodape-grade {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+  }
+
+  .rodape-bloco address,
+  .rodape-bloco p {
+    font-size: 0.95rem;
   }
 }
