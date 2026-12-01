@@ -116,7 +116,7 @@ O contato e o endereço **são os reais que ele passou**. O que é ilustrativo:
 | Fotos | imagens geradas | trocar pelas fotos reais da grelha e do quintal |
 | `atualizado` | 13h05 | é a hora que aparece no topo da lista |
 
-Uma coisa que vale confirmar com ele: o site abre com **"brasca acesa"** de
+Uma coisa que vale confirmar com ele: o site abre com **"brasa acesa"** de
 sexta a domingo. Se ele quiser que o site se feche sozinho nos outros dias,
 é uma mudança pequena em `lib/brasa.ts`.
 
