@@ -12,12 +12,12 @@ export const cardapioReserva: Item[] = [
   { id: "onion-du", categoria: "lanche", nome: "Onion Du", descricao: "Blend 160g, anéis de cebola empanados na hora, queijo e molho barbecue da casa.", preco: 3000, foto: "/images/onion-du.jpg", destaque: false, ativo: true, ordem: 6 },
   { id: "costela-do-du", categoria: "lanche", nome: "Costela do Du", descricao: "Costela desfiada cozida por 8 horas, queijo prato e vinagrete no pão rústico.", preco: 3800, foto: "/images/costela-do-du.jpg", destaque: false, ativo: true, ordem: 7 },
   { id: "veggie-do-du", categoria: "lanche", nome: "Veggie do Du", descricao: "Burger de grão-de-bico e cogumelo, queijo, rúcula e maionese de ervas.", preco: 2800, foto: "/images/veggie-do-du.jpg", destaque: false, ativo: true, ordem: 8 },
-  { id: "batata", categoria: "porcao", nome: "Batata Frita", descricao: "Porção de batata rústica com sal grosso e páprica. Serve 2.", preco: 2200, foto: null, destaque: false, ativo: true, ordem: 9 },
-  { id: "batata-cheddar", categoria: "porcao", nome: "Batata com Cheddar e Bacon", descricao: "Batata rústica coberta com cheddar cremoso e bacon em cubos. Serve 3.", preco: 3200, foto: null, destaque: false, ativo: true, ordem: 10 },
-  { id: "refri-lata", categoria: "bebida", nome: "Refrigerante lata", descricao: "Coca-Cola, Guaraná ou Sprite. 350ml, gelado.", preco: 700, foto: null, destaque: false, ativo: true, ordem: 11 },
-  { id: "refri-2l", categoria: "bebida", nome: "Refrigerante 2 litros", descricao: "Coca-Cola ou Guaraná. Pra dividir na mesa.", preco: 1400, foto: null, destaque: false, ativo: true, ordem: 12 },
-  { id: "suco", categoria: "bebida", nome: "Suco natural", descricao: "Laranja, limão ou maracujá, feito na hora. 500ml.", preco: 1200, foto: null, destaque: false, ativo: true, ordem: 13 },
-  { id: "cerveja", categoria: "bebida", nome: "Cerveja long neck", descricao: "Gelada. Pergunte os rótulos do dia.", preco: 1000, foto: null, destaque: false, ativo: true, ordem: 14 },
+  { id: "batata", categoria: "porcao", nome: "Batata Frita", descricao: "Porção de batata rústica com sal grosso e páprica. Serve 2.", preco: 2200, foto: "/images/batata.jpg", destaque: false, ativo: true, ordem: 9 },
+  { id: "batata-cheddar", categoria: "porcao", nome: "Batata com Cheddar e Bacon", descricao: "Batata rústica coberta com cheddar cremoso e bacon em cubos. Serve 3.", preco: 3200, foto: "/images/batata-cheddar.jpg", destaque: false, ativo: true, ordem: 10 },
+  { id: "refri-lata", categoria: "bebida", nome: "Refrigerante lata", descricao: "Coca-Cola, Guaraná ou Sprite. 350ml, gelado.", preco: 700, foto: "/images/refri-lata.jpg", destaque: false, ativo: true, ordem: 11 },
+  { id: "refri-2l", categoria: "bebida", nome: "Refrigerante 2 litros", descricao: "Coca-Cola ou Guaraná. Pra dividir na mesa.", preco: 1400, foto: "/images/refri-2l.jpg", destaque: false, ativo: true, ordem: 12 },
+  { id: "suco", categoria: "bebida", nome: "Suco natural", descricao: "Laranja, limão ou maracujá, feito na hora. 500ml.", preco: 1200, foto: "/images/suco.jpg", destaque: false, ativo: true, ordem: 13 },
+  { id: "cerveja", categoria: "bebida", nome: "Cerveja long neck", descricao: "Gelada. Pergunte os rótulos do dia.", preco: 1000, foto: "/images/cerveja.jpg", destaque: false, ativo: true, ordem: 14 },
 ];
 
 export const promosReserva: Promo[] = [
