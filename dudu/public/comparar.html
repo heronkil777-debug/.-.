@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Comparar fotos — Hambúrguer do Du</title>
+<style>
+  :root { --brasa:#d6321f; --chapa:#0f0505; --carvao:#1c1313; --creme:#f7ecdc; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--chapa); color:var(--creme);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; padding:24px 16px 60px; }
+  h1 { font-size:clamp(1.1rem,4vw,1.5rem); margin:0 0 6px; }
+  p.sub { color:rgba(247,236,220,.65); font-size:.85rem; margin:0 0 28px; line-height:1.5; max-width:70ch; }
+  h2 { font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--brasa);
+    margin:34px 0 12px; font-weight:700; }
+  .opcoes { display:grid; gap:14px; grid-template-columns:1fr; }
+  @media (min-width:760px){ .opcoes { grid-template-columns:1fr 1fr; } }
+  .opcao { background:var(--carvao); border:1px solid rgba(247,236,220,.14); border-radius:10px;
+    padding:14px; display:flex; gap:14px; align-items:center; }
+  .opcao img { width:92px; height:92px; object-fit:cover; border-radius:8px; flex:0 0 auto;
+    background:#000; }
+  .opcao b { display:block; font-size:.95rem; margin-bottom:4px; }
+  .opcao span { display:block; color:rgba(247,236,220,.6); font-size:.78rem; line-height:1.45; }
+  .tag { display:inline-block; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase;
+    background:var(--brasa); color:#fff; padding:3px 7px; border-radius:4px; margin-top:8px; font-weight:700; }
+  .tag.neutra { background:rgba(247,236,220,.18); color:var(--creme); }
+  .aviso { margin-top:30px; border-left:3px solid var(--brasa); background:rgba(214,50,31,.09);
+    padding:14px 16px; border-radius:0 8px 8px 0; font-size:.82rem; line-height:1.6;
+    color:rgba(247,236,220,.85); max-width:78ch; }
+</style>
+</head>
+<body>
+  <h1>Comparar fotos — bebidas</h1>
+  <p class="sub">Mesma foto, dois enquadramentos. A <b>v1</b> mostra a garrafa toda com muito respiro
+    (bom no celular, mas o objeto fica pequeno). A <b>v2</b> aproxima e o rótulo fica legível
+    no card de 92px. A que já está no ar é a v2.</p>
+
+  <h2>Cerveja Heineken</h2>
+  <div class="opcoes">
+    <div class="opcao">
+      <img src="/images/compara-heineken.jpg" alt="Heineken v1" />
+      <div><b>Cerveja Heineken</b><span>Long neck 330ml, gelada.</span>
+        <span class="tag neutra">v1 — plano aberto</span></div>
+    </div>
+    <div class="opcao">
+      <img src="/images/cerveja-heineken.jpg" alt="Heineken v2" />
+      <div><b>Cerveja Heineken</b><span>Long neck 330ml, gelada.</span>
+        <span class="tag">v2 — no ar</span></div>
+    </div>
+  </div>
+
+  <h2>Cerveja Budweiser</h2>
+  <div class="opcoes">
+    <div class="opcao">
+      <img src="/images/compara-budweiser.jpg" alt="Budweiser v1" />
+      <div><b>Cerveja Budweiser</b><span>Long neck 330ml, gelada.</span>
+        <span class="tag neutra">v1 — plano aberto</span></div>
+    </div>
+    <div class="opcao">
+      <img src="/images/cerveja-budweiser.jpg" alt="Budweiser v2" />
+      <div><b>Cerveja Budweiser</b><span>Long neck 330ml, gelada.</span>
+        <span class="tag">v2 — no ar</span></div>
+    </div>
+  </div>
+
+  <h2>Refrigerante lata (Coca-Cola Zero)</h2>
+  <div class="opcoes">
+    <div class="opcao">
+      <img src="/images/compara-lata.jpg" alt="Coca Zero v1" />
+      <div><b>Refrigerante lata</b><span>Coca-Cola Zero, Guaraná ou Sprite.</span>
+        <span class="tag neutra">v1 — plano aberto</span></div>
+    </div>
+    <div class="opcao">
+      <img src="/images/refri-lata.jpg" alt="Coca Zero v2" />
+      <div><b>Refrigerante lata</b><span>Coca-Cola Zero, Guaraná ou Sprite.</span>
+        <span class="tag">v2 — no ar</span></div>
+    </div>
+  </div>
+
+  <div class="aviso">
+    <b>Por que estou pedindo pra você escolher:</b> foto de produto com marca famosa
+    costuma vir do site oficial ou de banco de imagem — e aí a Coca-Cola vira um produto
+    que o Du não necessariamente tem. Se ele vende Heineken e Budweiser de verdade, isso é
+    ótimo: a foto com marca vende mais. Só vale confirmar com ele antes de divulgar.
+  </div>
+</body>
+</html>

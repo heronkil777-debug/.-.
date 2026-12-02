@@ -18,6 +18,8 @@ export const cardapioReserva: Item[] = [
   { id: "refri-2l", categoria: "bebida", nome: "Refrigerante 2 litros", descricao: "Coca-Cola Zero ou Guaraná. Pra dividir na mesa.", preco: 1400, foto: "/images/refri-2l.jpg", destaque: false, ativo: true, ordem: 12 },
   { id: "suco", categoria: "bebida", nome: "Suco natural", descricao: "Laranja, limão ou maracujá, feito na hora. 500ml.", preco: 1200, foto: "/images/suco.jpg", destaque: false, ativo: true, ordem: 13 },
   { id: "cerveja", categoria: "bebida", nome: "Cerveja long neck", descricao: "Gelada. Pergunte os rótulos do dia.", preco: 1000, foto: "/images/cerveja.jpg", destaque: false, ativo: true, ordem: 14 },
+  { id: "cerveja-heineken", categoria: "bebida", nome: "Cerveja Heineken", descricao: "Long neck 330ml, gelada. Heineken Original.", preco: 1200, foto: "/images/cerveja-heineken.jpg", destaque: false, ativo: true, ordem: 15 },
+  { id: "cerveja-budweiser", categoria: "bebida", nome: "Cerveja Budweiser", descricao: "Long neck 330ml, gelada. Budweiser.", preco: 1100, foto: "/images/cerveja-budweiser.jpg", destaque: false, ativo: true, ordem: 16 },
 ];
 
 export const promosReserva: Promo[] = [
