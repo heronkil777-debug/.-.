@@ -254,6 +254,13 @@ export function Acesso({ aoEntrar }: { aoEntrar: () => void }) {
         {ocupado ? "…" : ehCriar ? "Criar senha" : ehRecuperar ? "Trocar senha e entrar" : "Entrar"}
       </button>
 
+      <p
+        className="fraco"
+        style={{ fontSize: "0.76rem", margin: "0.7rem 0 0", lineHeight: 1.5, userSelect: "none" }}
+      >
+        Sem cadastro e sem e-mail: só a senha que você escolher.
+      </p>
+
       <div className="linha entre espaco" style={{ fontSize: "0.82rem" }}>
         {modo === "entrar" ? (
           <button type="button" className="btn btn-icone btn-fantasma" onClick={() => { setModo("recuperar"); setErro(""); }}>
@@ -264,7 +271,9 @@ export function Acesso({ aoEntrar }: { aoEntrar: () => void }) {
             já tenho senha
           </button>
         )}
-        <span className="fraco">sem cadastro, sem e-mail</span>
+        <span className="fraco" style={{ userSelect: "none" }}>
+          sem cadastro
+        </span>
       </div>
     </div>
   );
