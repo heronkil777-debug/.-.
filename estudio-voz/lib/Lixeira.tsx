@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { banco, DIAS_LIXEIRA_UI, limparLixeiraVencida } from "./banco";
 import { tempoLegivel } from "./texto";
 import { tocar } from "./Player";
+import { apagarNaNuvem, restaurarNaNuvem } from "./sync";
 
 function diasRestantes(apagadoEm: string): number {
   const passou = (Date.now() - new Date(apagadoEm).getTime()) / 86400000;
@@ -62,7 +63,10 @@ export function Lixeira() {
                 <button
                   type="button"
                   className="btn btn-icone btn-fantasma"
-                  onClick={() => banco.restaurarAudio(a.id)}
+                  onClick={() => {
+                    banco.restaurarAudio(a.id);
+                    void restaurarNaNuvem(a.id);
+                  }}
                 >
                   voltar
                 </button>
@@ -72,6 +76,7 @@ export function Lixeira() {
                   onClick={() => {
                     if (confirm("Apagar de vez? Isso não tem volta.")) {
                       banco.apagarDefinitivo(a.id);
+                      void apagarNaNuvem(a.id, true);
                     }
                   }}
                 >

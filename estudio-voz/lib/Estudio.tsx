@@ -7,6 +7,7 @@ import { banco, type VozSalva } from "./banco";
 import { corrigir, estimar, tempoLegivel, sugerirNome, diffLado } from "./texto";
 import { gerarAudio, wavParaMp3, type Progresso } from "./motor";
 import { tocar } from "./Player";
+import { subirAgora } from "./sync";
 
 type Fase = "editar" | "corrigir" | "gerando" | "pronto";
 
@@ -168,7 +169,7 @@ export function Estudio() {
     leitor.onload = () => {
       base64 = String(leitor.result);
       try {
-        banco.salvarAudio({
+        const guardado = banco.salvarAudio({
           nome: nomeAudio || "Áudio sem nome",
           vozSalvaId: voz?.id,
           vozNome: voz?.nome ?? vozBase?.nome ?? ajustes.vozId,
@@ -178,6 +179,8 @@ export function Estudio() {
         });
         setSalvo(true);
         setMensagem("Salvo no histórico, com o nome da voz que você usou.");
+        // a subida para o cofre acontece em segundo plano, sem travar a tela
+        void subirAgora(guardado.id);
       } catch (e) {
         setMensagem(
           e instanceof Error

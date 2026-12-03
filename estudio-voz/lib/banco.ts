@@ -40,6 +40,8 @@ export type AudioSalvo = {
   criadoEm: string;
   apagadoEm?: string;
   favorito?: boolean;
+  /** já subiu para a nuvem? (o MP3 é que sobe; o WAV fica no aparelho) */
+  naNuvem?: boolean;
 };
 
 export type Estado = {
@@ -93,6 +95,8 @@ function escrever(e: Estado) {
     if (atual) localStorage.setItem(CHAVE_BACKUP, atual);
     localStorage.setItem(CHAVE, JSON.stringify(e));
     window.dispatchEvent(new CustomEvent("estudio:mudou"));
+    // a fila de sincronização escuta isto e manda o que mudou para a nuvem
+    window.dispatchEvent(new CustomEvent("estudio:fila"));
   } catch (err) {
     // cota estourada: o caso mais comum é áudio demais.
     // remove os áudios mais antigos da lixeira para abrir espaço.
@@ -212,6 +216,28 @@ export const banco = {
 
   proximoNumero(): number {
     return ler().proximoNumero ?? 1;
+  },
+
+  /** Marca que este áudio já existe no cofre da nuvem. */
+  marcarNaNuvem(id: string, url?: string) {
+    const e = ler();
+    e.audios = e.audios.map((a) =>
+      a.id === id ? { ...a, naNuvem: true, ...(url ? { wav: a.wav } : {}) } : a,
+    );
+    escrever(e);
+  },
+
+  /** Guarda o áudio que veio da nuvem (sem WAV: ele só existe lá como MP3). */
+  guardarDaNuvem(a: AudioSalvo) {
+    const e = ler();
+    if (e.audios.some((x) => x.id === a.id)) return;
+    e.audios = [a, ...e.audios];
+    escrever(e);
+  },
+
+  /** Marca todas as vozes locais como "para subir" (primeira ligação da nuvem). */
+  vozesParaSubir(): VozSalva[] {
+    return ler().vozes;
   },
 
   /** Exporta tudo num JSON, para o botão de backup. */

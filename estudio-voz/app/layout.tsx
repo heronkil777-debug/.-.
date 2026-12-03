@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Nav } from "@/lib/Nav";
 import { Player } from "@/lib/Player";
+import { Portao } from "@/lib/Portao";
 
 const titulo = localFont({
   src: "../public/fonts/barlow-condensed-latin-700-normal.woff2",
@@ -56,7 +57,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </header>
 
-          <main className="conteudo">{children}</main>
+          <main className="conteudo">
+            <Portao>{children}</Portao>
+          </main>
         </div>
 
         <Player />

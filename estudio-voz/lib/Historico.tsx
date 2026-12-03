@@ -5,6 +5,7 @@ import Link from "next/link";
 import { banco, DIAS_LIXEIRA_UI, limparLixeiraVencida, type AudioSalvo } from "./banco";
 import { tempoLegivel } from "./texto";
 import { tocar } from "./Player";
+import { apagarNaNuvem } from "./sync";
 
 function data(iso: string): string {
   return new Date(iso).toLocaleString("pt-BR", {
@@ -140,6 +141,7 @@ export function Historico() {
                   className="btn btn-icone btn-perigo"
                   onClick={() => {
                     banco.apagarAudio(a.id);
+                    void apagarNaNuvem(a.id, false);
                   }}
                   title={`Vai para a lixeira por ${DIAS_LIXEIRA_UI} dias`}
                 >

@@ -6,6 +6,7 @@ import { banco, type VozSalva } from "./banco";
 import { acharTimbre, acharVoz, timbres } from "./vozes";
 import { gerarAudio } from "./motor";
 import { tocar } from "./Player";
+import { removerVozNaNuvem } from "./sync";
 
 export function Favoritos() {
   const [vozes, setVozes] = useState<VozSalva[]>([]);
@@ -129,6 +130,7 @@ export function Favoritos() {
                     onClick={() => {
                       if (confirm(`Apagar a voz "${v.nome}"? Os áudios já gerados continuam.`)) {
                         banco.apagarVoz(v.id);
+                        void removerVozNaNuvem(v.id);
                       }
                     }}
                   >

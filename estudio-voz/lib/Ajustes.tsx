@@ -3,10 +3,17 @@
 import { useEffect, useState } from "react";
 import { banco } from "./banco";
 import { vozesBase } from "./vozes";
+import { acompanhar, iniciar, sincronizar, type Situacao } from "./sync";
+import * as nuvem from "./nuvem";
 
 export function Ajustes() {
   const [chave, setChave] = useState("");
   const [msg, setMsg] = useState("");
+  const [cofre, setCofre] = useState<Situacao>({
+    ligada: false,
+    logado: false,
+    subindo: 0,
+  });
   const [linhas, setLinhas] = useState({ vozes: 0, audios: 0, lixo: 0, espaco: "0 MB" });
 
   const ler = () => {
@@ -29,6 +36,12 @@ export function Ajustes() {
 
   useEffect(ler, []);
 
+  useEffect(() => {
+    const desligar = acompanhar(setCofre);
+    void iniciar();
+    return desligar;
+  }, []);
+
   return (
     <div>
       <div className="olho">ajustes</div>
@@ -37,7 +50,64 @@ export function Ajustes() {
         Tudo que é seu: vozes, áudios e configurações. Nada sai do seu aparelho sem você mandar.
       </p>
 
+      {/* ---- cofre ---- */}
       <div className="cartao">
+        <div className="linha entre" style={{ marginBottom: 6 }}>
+          <span className="fader-rotulo">cofre na nuvem</span>
+          <span
+            className="chip"
+            data-ativo={cofre.ligada && cofre.logado}
+            style={{ fontSize: "0.72rem" }}
+          >
+            {cofre.ligada ? (cofre.logado ? "ligado" : "fora") : "desligado"}
+          </span>
+        </div>
+
+        {cofre.ligada && cofre.logado ? (
+          <>
+            <p style={{ marginTop: 6, fontSize: "0.86rem" }}>
+              Seus <b>MP3</b> sobem para o cofre e abrem em qualquer aparelho. O <b>WAV</b>{" "}
+              fica no aparelho, que é de onde você baixa na hora — e é o que deixa o
+              download rápido.
+            </p>
+            <p className="fraco" style={{ marginBottom: 8 }}>
+              {cofre.subindo > 0
+                ? `subindo ${cofre.subindo} áudio${cofre.subindo > 1 ? "s" : ""}…`
+                : cofre.sincronizadoEm
+                  ? `tudo em dia · ${new Date(cofre.sincronizadoEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`
+                  : "aguardando a primeira sincronização"}
+              {cofre.ultimoErro ? ` · ${cofre.ultimoErro}` : ""}
+            </p>
+            <div className="linha" style={{ gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-principal"
+                onClick={() => void sincronizar()}
+              >
+                Sincronizar agora
+              </button>
+              <button
+                type="button"
+                className="btn btn-fantasma"
+                onClick={async () => {
+                  await nuvem.sair();
+                  location.reload();
+                }}
+              >
+                sair da conta
+              </button>
+            </div>
+          </>
+        ) : (
+          <p style={{ marginTop: 6, fontSize: "0.86rem", marginBottom: 0 }}>
+            {cofre.ligada
+              ? "O cofre está ligado, mas você não está dentro. Recarregue a página para entrar."
+              : "Sem cofre ligado: tudo fica só neste aparelho. O backup abaixo é a sua segurança."}
+          </p>
+        )}
+      </div>
+
+      <div className="cartao espaco">
         <div className="fader-rotulo">motor de voz</div>
         <p style={{ marginTop: 6, fontSize: "0.86rem" }}>
           Rodando com as vozes do próprio navegador — {vozesBase.length} em português, cada uma

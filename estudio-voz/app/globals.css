@@ -776,3 +776,12 @@ input[type="range"]::-moz-range-thumb {
 .espaco-p {
   margin-top: 1.8rem;
 }
+
+/* painel trancado: sem menu, sem player, sem sobra */
+body[data-trancado="1"] .rodape-nav,
+body[data-trancado="1"] .player {
+  display: none;
+}
+body[data-trancado="1"] .conteudo {
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+}
