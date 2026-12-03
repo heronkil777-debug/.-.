@@ -5,3 +5,6 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 screenshots/
+# estúdio de voz
+estudio-voz/node_modules
+estudio-voz/.next
