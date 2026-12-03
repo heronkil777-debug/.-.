@@ -8,3 +8,7 @@ screenshots/
 # estúdio de voz
 estudio-voz/node_modules
 estudio-voz/.next
+# estúdio de voz — sobras de build/teste
+estudio-voz/tsconfig.tsbuildinfo
+estudio-voz/.env
+estudio-voz/.env.*.local
