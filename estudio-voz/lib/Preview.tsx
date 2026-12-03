@@ -201,6 +201,27 @@ export function Preview() {
         }}
         placeholder="Cole aqui o texto inteiro. Eu escolho um pedaço para a comparação."
       />
+      <div className="linha" style={{ gap: 6, marginTop: 6 }}>
+        <button
+          type="button"
+          className="btn btn-icone btn-fantasma"
+          onClick={async () => {
+            try {
+              const r = await fetch("/textos/serie-criacao-queda-redencao.txt");
+              const t = await r.text();
+              setTexto(t);
+              setTrecho(pegarTrecho(t));
+            } catch {
+              /* sem rede */
+            }
+          }}
+        >
+          usar o texto da série
+        </button>
+        <span className="fraco" style={{ alignSelf: "center" }}>
+          o seu, de CRIAÇÃO, QUEDA E REDENÇÃO
+        </span>
+      </div>
 
       {trecho && (
         <div className="cartao espaco" style={{ fontSize: "0.84rem", lineHeight: 1.65 }}>

@@ -1,7 +1,7 @@
 // Motor de voz: roda inteiro no navegador.
 //
 // Duas famílias:
-//  - kokoro (kokoro-js): melhor qualidade, modelo ~330 MB, 3 vozes PT
+//  - kokoro (kokoro-js): melhor qualidade, modelo ~90 MB (q8), 3 vozes PT
 //  - piper (vits-web):   qualidade menor, modelos por voz ~30-63 MB
 //
 // Nada aqui chama servidor nosso: o download vai direto do CDN para o aparelho
@@ -17,7 +17,7 @@ export type Progresso = (texto: string, pct: number) => void;
 let kokoroCache: any = null;
 let piperCache: Map<string, any> = new Map();
 
-/** Carrega o Kokoro. Primeira vez baixa ~330 MB — as outras usam cache do navegador. */
+/** Carrega o Kokoro. Primeira vez baixa ~90 MB — as outras usam cache do navegador. */
 async function carregarKokoro(avisar: Progresso) {
   if (kokoroCache) return kokoroCache;
   avisar("Carregando motor (primeira vez baixa o modelo)...", 5);

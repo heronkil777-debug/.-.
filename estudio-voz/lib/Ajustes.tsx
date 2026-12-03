@@ -44,7 +44,7 @@ export function Ajustes() {
           com 6 jeitos de falar.
         </p>
         <p className="fraco" style={{ marginBottom: 0 }}>
-          O modelo é baixado uma vez (~330 MB na primeira vez) e fica em cache. Depois disso,
+          O modelo é baixado uma vez (~90 MB na primeira vez) e fica em cache. Depois disso,
           gera sem internet.
         </p>
       </div>

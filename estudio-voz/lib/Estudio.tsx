@@ -142,7 +142,7 @@ export function Estudio() {
       const semRede = /fetch|network|load|onnx/i.test(bruto);
       setMensagem(
         semRede
-          ? "A primeira geração precisa baixar o motor de voz (~330 MB) e não consegui chegar no servidor. Confere a internet e tenta de novo — o download continua de onde parou."
+          ? "A primeira geração precisa baixar o motor de voz (~90 MB) e não consegui chegar no servidor. Confere a internet e tenta de novo — o download continua de onde parou."
           : bruto
             ? `Não consegui gerar: ${bruto}`
             : "Não consegui gerar o áudio agora. Tenta de novo.",
