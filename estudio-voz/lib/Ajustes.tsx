@@ -40,8 +40,8 @@ export function Ajustes() {
       <div className="cartao">
         <div className="fader-rotulo">motor de voz</div>
         <p style={{ marginTop: 6, fontSize: "0.86rem" }}>
-          Hoje rodando com as vozes grátis do próprio navegador — {vozesBase.length} vozes base
-          em português (4 brasileiras, 1 portuguesa), com timbres para variar.
+          Rodando com as vozes do próprio navegador — {vozesBase.length} em português, cada uma
+          com 6 jeitos de falar.
         </p>
         <p className="fraco" style={{ marginBottom: 0 }}>
           O modelo é baixado uma vez (~330 MB na primeira vez) e fica em cache. Depois disso,

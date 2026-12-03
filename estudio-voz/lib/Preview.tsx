@@ -327,11 +327,9 @@ export function Preview() {
       )}
 
       <div className="aviso espaco-p">
-        <b>Sobre a variedade:</b> em voz grátis, o português é pequeno — são 6 vozes base
-        (4 brasileiras, 1 portuguesa). Os {slots.length} slots usam <b>timbres</b> diferentes:
-        mesma pessoa, jeito diferente de falar (mais grave, mais lenta, mais clara). Dá para
-        ouvir a diferença, mas não é outra pessoa. Quando você colar uma chave paga, as vozes
-        de lá entram nessa mesma lista.
+        <b>Como usar:</b> marca a estrela na que você gostou, dá um nome e ela passa a
+        aparecer no Estúdio. Quando quiser outra combinação, use ⟳ para trocar a voz daquele
+        slot — as opções rodam até acabarem.
       </div>
     </div>
   );

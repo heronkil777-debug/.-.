@@ -207,6 +207,21 @@ export function Estudio() {
             <button
               type="button"
               className="btn btn-icone btn-fantasma"
+              onClick={async () => {
+                try {
+                  const r = await fetch("/textos/serie-criacao-queda-redencao.txt");
+                  setTexto(await r.text());
+                } catch {
+                  /* sem rede: nada acontece */
+                }
+              }}
+              title="Carrega a série CRIAÇÃO, QUEDA E REDENÇÃO para testar"
+            >
+              texto da série
+            </button>
+            <button
+              type="button"
+              className="btn btn-icone btn-fantasma"
               onClick={() => setTexto("")}
               disabled={!texto}
             >
