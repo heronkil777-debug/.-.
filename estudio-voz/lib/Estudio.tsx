@@ -24,6 +24,8 @@ export function Estudio() {
   const [duracao, setDuracao] = useState(0);
   const [urlWav, setUrlWav] = useState("");
   const [nomeAudio, setNomeAudio] = useState("");
+  // se ele digitou o nome à mão, o site para de sugerir por cima
+  const nomeManual = useRef(false);
   const [salvo, setSalvo] = useState(false);
   const sugestao = useRef({ titulo: "", numero: 0 });
 
@@ -53,13 +55,21 @@ export function Estudio() {
   useEffect(() => {
     if (!texto.trim()) return;
     const s = sugerirNome(texto);
-    const proximo = banco.proximoNumero();
-    if (s.titulo && s.titulo !== sugestao.current.titulo) {
+    if (!s.titulo) {
+      // sem título: nome genérico numerado, só se ainda não houver nome
+      const proximo = banco.proximoNumero();
+      if (!nomeManual.current) setNomeAudio(`${proximo} — Áudio`);
       sugestao.current = s;
-      const numero = s.numero || proximo;
-      setNomeAudio(`${String(numero).padStart(2, "0")} — ${s.titulo}`);
-    } else if (!s.titulo && !nomeAudio) {
-      setNomeAudio(`${String(proximo).padStart(2, "0")} — Áudio`);
+      return;
+    }
+    // título igual ao anterior (ex.: só mudou o corpo): não mexe no nome
+    if (s.titulo === sugestao.current.titulo && s.numero === sugestao.current.numero) return;
+    sugestao.current = s;
+    // título com número próprio ("1 — SEJA MINHA VISÃO") usa o número dele;
+    // título sem número (capa da série) não recebe número, pra não colidir
+    // com a faixa 1
+    if (!nomeManual.current) {
+      setNomeAudio(s.numero ? `${s.numero} — ${s.titulo}` : s.titulo);
     }
   }, [texto]);
 
@@ -383,7 +393,10 @@ export function Estudio() {
             <div className="fader-rotulo espaco">nome do áudio</div>
             <input
               value={nomeAudio}
-              onChange={(e) => setNomeAudio(e.target.value)}
+              onChange={(e) => {
+                nomeManual.current = true;
+                setNomeAudio(e.target.value);
+              }}
               placeholder="O site sugere pelo título — você pode trocar"
               style={{
                 width: "100%",
