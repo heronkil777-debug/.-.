@@ -35,7 +35,26 @@ Título em caixa alta é preservado — é escolha dele.
 "1 — SEJA MINHA VISÃO" (número do título, sem zero à esquerda). Capa da série
 (sem número no título) não ganha número. Editável, e o que ele digitar manda.
 
-## O que falta para o login
-O Estúdio hoje abre direto, sem senha — tudo fica no aparelho. O login com senha +
-código de recuperação em `.txt` entra junto com o banco na nuvem; o campo da chave
-de voz paga já está pronto e vazio.
+## Cofre e login (ligados)
+- Projeto Supabase próprio: `estudio-de-voz-marcelo` (`apulaldndlhtpcppxlkv`, us-east-1, free)
+- Tabelas: `dono`, `sessao`, `tentativa`, `config`, `voz`, `audio`, `exclusao`
+- Balde privado `audios` (50 MB por arquivo). Links assinados de 7 dias; ninguém abre sem sessão.
+- RLS ligado e `anon`/`authenticated` sem acesso: só o servidor do Next (service_role) lê.
+- **Senha** em bcrypt custo 11 (~200 ms por tentativa) + freio de 8 erros por 15 min por IP.
+- Sessão: token de 32 bytes no cookie httpOnly; o banco guarda só o SHA-256 dele.
+- **Código de recuperação**: 4 grupos de 4 (ex. `UTEP-JZEF-RPUS-UQHK`), bcrypt, **uso único**
+  (ao usar, nasce outro e o antigo morre). Baixa em `.txt` no primeiro acesso.
+- Sobe **MP3** para o cofre; **WAV** fica no aparelho (é de onde ele baixa).
+- A subida roda em segundo plano (`lib/sync.ts`): a tela nunca espera a rede.
+
+## Segurança — o que foi verificado
+14 casos de API testados contra um Supabase falso que replica as rotas REST:
+sem cookie 401 · senha errada 401 · senha certa 200 · criar senha 2ª vez 409 ·
+código errado 401 · código certo 200 · **mesmo código de novo 401** · senha antiga morre.
+Cofre: sobe 200 KB, lista com link assinado, lixeira, restaura, apaga de vez,
+arquivo sai do balde e deixa trilha em `exclusao`. No navegador: áudio local de 2 s
+virou MP3 de 2,06 s e subiu sozinho.
+
+## Ainda não feito
+- Campo da chave de voz paga está pronto na tela, mas o motor pago não está ligado.
+- O login protege o cofre; se ele abrir o site offline, vê a cópia do aparelho.
