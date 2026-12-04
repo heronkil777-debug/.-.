@@ -4,6 +4,7 @@ import { acervoDoMestre } from "@/lib/dados";
 import { derivados } from "@/lib/regras";
 import { Casca } from "@/lib/vista/Casca";
 import { CodigoDoMestre } from "@/lib/vista/CodigoDoMestre";
+import { PainelDaCena } from "@/lib/vista/PainelDaCena";
 
 export const dynamic = "force-dynamic";
 
@@ -131,6 +132,22 @@ export default async function PainelDoMestre() {
         </div>
 
         <div>
+          {/* vida/esforço/sanidade na mão, sem abrir a ficha de ninguém */}
+          <div className="cartao">
+            <div className="cartao-titulo">
+              <h2>Na hora do susto</h2>
+              <span className="fraco" style={{ fontSize: "0.78rem" }}>
+                vida · esforço · sanidade
+              </span>
+            </div>
+            <PainelDaCena
+              fichas={a.personagens.map((p) => {
+                const d = derivados(p);
+                return { ...p, derivados: { pvMax: d.pvMax, peMax: d.peMax, sanMax: d.sanMax } };
+              })}
+            />
+          </div>
+
           {/* últimos dados */}
           <div className="cartao">
             <div className="cartao-titulo">

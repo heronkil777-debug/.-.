@@ -802,6 +802,111 @@ tr:last-child td {
   font-variant-numeric: tabular-nums;
 }
 
+
+/* painel da cena: vida, esforço e sanidade no meio do jogo */
+
+.cena-ficha {
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--papel-alto);
+  padding: 0.55rem 0.6rem;
+}
+
+.cena-ficha + .cena-ficha {
+  margin-top: 0.45rem;
+}
+
+.cena-nome {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+
+.cena-nome b {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.cena-nome span {
+  font-size: 0.76rem;
+  color: var(--tinta-fraca);
+}
+
+.cena-recursos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.cena-recurso {
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pequeno);
+  padding: 0.35rem 0.4rem 0.4rem;
+  min-width: 0;
+}
+
+.cena-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.cena-rotulo {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--tinta-fraca);
+}
+
+.cena-valor b {
+  font-size: 1rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.cena-valor i {
+  font-style: normal;
+  font-size: 0.7rem;
+  color: var(--tinta-fraca);
+}
+
+.cena-recurso .barra {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--linha);
+  overflow: hidden;
+  margin: 0.2rem 0 0.35rem;
+}
+
+.cena-recurso .barra i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.cena-botoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.2rem;
+}
+
+.cena-botoes button {
+  padding: 0.2rem 0.15rem;
+  font-size: 0.75rem;
+  min-height: 30px;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .cena-botoes button {
+    min-height: 36px;
+    font-size: 0.8rem;
+  }
+}
+
 /* combate */
 
 .lutador {
