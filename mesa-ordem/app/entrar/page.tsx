@@ -62,10 +62,46 @@ export default function Entrar() {
   }
 
   if (!situacao) {
+    // enquanto a situação não chega, já mostro a caixa de código utilizável:
+    // no celular com internet ruim a tela "abrindo…" sozinha parecia site travado
     return (
       <div className="app">
-        <main className="conteudo">
-          <p className="fraco">abrindo…</p>
+        <main className="conteudo entrada">
+          <h1>Mesa</h1>
+          <div className="cartao">
+            <p className="fraco" style={{ marginBottom: "0.7rem" }}>
+              Entre com o código que o mestre te passou.
+            </p>
+            <form onSubmit={entrar}>
+              <div className="campo">
+                <label htmlFor="codigo-cedo">Código</label>
+                <input
+                  id="codigo-cedo"
+                  value={codigo}
+                  onChange={(e) => setCodigo(e.target.value.trim())}
+                  autoComplete="off"
+                  placeholder="ex.: ccxq4e4m"
+                  style={{ width: "100%" }}
+                />
+              </div>
+              <button
+                type="submit"
+                className="principal"
+                disabled={indo || !codigo}
+                style={{ width: "100%" }}
+              >
+                {indo ? "entrando…" : "entrar"}
+              </button>
+            </form>
+            {erro ? (
+              <div className="aviso erro" style={{ marginTop: "0.6rem" }}>
+                {erro}
+              </div>
+            ) : null}
+            <p className="fraco" style={{ fontSize: "0.78rem", marginTop: "0.6rem" }}>
+              Vai abrir a mesa? O mestre também pode criar a mesa por aqui.
+            </p>
+          </div>
         </main>
       </div>
     );
