@@ -27,6 +27,13 @@ export function Handouts({
 
   useEffect(() => setLista(handouts), [handouts]);
 
+  /* Se o mestre mudar "quem vê" de um handout, o jogador não pode continuar
+     com a imagem aberta na tela dele: fecha assim que a permissão cair. */
+  useEffect(() => {
+    if (mestre || !aberto) return;
+    if (!handouts.some((h) => h.id === aberto.id)) setAberto(null);
+  }, [handouts, aberto, mestre]);
+
   async function criar() {
     setErro("");
     try {
@@ -130,6 +137,14 @@ export function Handouts({
           <button className="principal" onClick={criar} disabled={!imagem}>
             guardar handout
           </button>
+        </div>
+      ) : null}
+
+      {lista.length === 0 ? (
+        <div className="vazio">
+          {mestre
+            ? "Nenhum handout ainda. Use “+ handout” para guardar uma pista, uma foto ou um documento."
+            : "O mestre ainda não liberou nenhum handout para você."}
         </div>
       ) : null}
 

@@ -5,6 +5,7 @@ import { derivados } from "@/lib/regras";
 import { Casca } from "@/lib/vista/Casca";
 import { NovaFicha } from "@/lib/vista/NovaFicha";
 import { CodigoDoJogador } from "@/lib/vista/CodigoDoJogador";
+import { ApagarFicha } from "@/lib/vista/ApagarFicha";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +61,10 @@ export default async function Fichas() {
                 <span className="etiqueta amarelo">Def {d.defesa}</span>
               </div>
 
-              <CodigoDoJogador codigo={p.codigo} nome={p.nome} />
+              <div className="entre linha" style={{ marginTop: "0.2rem", alignItems: "center" }}>
+                <CodigoDoJogador codigo={p.codigo} nome={p.nome} />
+                <ApagarFicha id={p.id} nome={p.nome} />
+              </div>
             </div>
           );
         })}

@@ -151,10 +151,28 @@ export async function PATCH(req: Request) {
     return Math.max(0, Math.min(maxDepois, valor + (diferenca > 0 ? diferenca : 0)));
   };
 
+  /* os três recursos sempre ficam dentro da faixa 0..máximo, venha o número de
+     onde vier (ficha, painel da cena, combate). Sem isso, um 999 ou um −50
+     entrava no banco e a barra da ficha ficava quebrada. */
+  const dentro = (valor: unknown, max: number) => {
+    const n = Number(valor);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.min(max, Math.trunc(n)));
+  };
+
   const patch: Record<string, unknown> = { ...dados, atualizado_em: new Date().toISOString() };
-  if (dados.pv_atual === undefined) patch.pv_atual = repor(atual.pv_atual, antes.pvMax, depois.pvMax);
-  if (dados.pe_atual === undefined) patch.pe_atual = repor(atual.pe_atual, antes.peMax, depois.peMax);
-  if (dados.san_atual === undefined) patch.san_atual = repor(atual.san_atual, antes.sanMax, depois.sanMax);
+  patch.pv_atual =
+    dados.pv_atual === undefined
+      ? repor(atual.pv_atual, antes.pvMax, depois.pvMax)
+      : dentro(dados.pv_atual, depois.pvMax);
+  patch.pe_atual =
+    dados.pe_atual === undefined
+      ? repor(atual.pe_atual, antes.peMax, depois.peMax)
+      : dentro(dados.pe_atual, depois.peMax);
+  patch.san_atual =
+    dados.san_atual === undefined
+      ? repor(atual.san_atual, antes.sanMax, depois.sanMax)
+      : dentro(dados.san_atual, depois.sanMax);
 
   const linhas = await alterar<Personagem[]>("personagem", `id=eq.${id}`, patch);
   return Response.json({ personagem: linhas?.[0] ?? null });

@@ -136,10 +136,6 @@ export function FichaCompleta({
     void gravarPericias(novas);
   }
 
-  /** Na própria ficha o grau é do jogador: ele mexe no treino e ainda assim rola. */
-  function podeEditarPericia(_nome: string) {
-    return !trava;
-  }
 
   async function rolarPericia(nome: string, grau: number, atributo: string) {
     try {
@@ -438,7 +434,7 @@ export function FichaCompleta({
                   </span>
                   <select
                     value={x.grau}
-                    disabled={!podeEditarPericia(x.nome)}
+                    disabled={trava}
                     aria-label={`grau em ${x.nome}`}
                     style={{ width: "auto", fontSize: "0.76rem", padding: "0.12rem 0.25rem" }}
                     onChange={(e) => mudarPericia(x.nome, parseInt(e.target.value, 10))}

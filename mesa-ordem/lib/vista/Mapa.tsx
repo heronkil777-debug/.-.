@@ -234,7 +234,7 @@ function Tela({ mapa, aoApagar }: { mapa: MapaTipo; aoApagar: () => void }) {
             <>
               <span className="etiqueta azul">{medida.metrosTotais.toFixed(1)} metros</span>
               <span className="etiqueta">{medida.quadrados.toFixed(1)} quadrados</span>
-              <span className="etiqueta amarelo">{Math.round(medida.quadrados / 1.5)} rodadas a pé</span>
+              <span className="etiqueta amarelo">{Math.max(1, Math.ceil(medida.metrosTotais / 9))} rodada(s) a pé</span>
             </>
           ) : (
             <span className="fraco" style={{ fontSize: "0.8rem" }}>
