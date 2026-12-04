@@ -93,6 +93,8 @@ export function limiteDePe(nex: number): number {
   return Math.max(1, Math.ceil(Math.max(5, Math.min(99, nex)) / 5));
 }
 
+export type Reacao = "nenhuma" | "bloqueio" | "esquiva" | "contra-ataque";
+
 export type Derivados = {
   pvMax: number;
   peMax: number;
@@ -323,6 +325,56 @@ export type TestePericia = {
   bonusTreino: number;
   grau: number;
 };
+
+/**
+ * Defesa em combate (Livro Básico, "Ações Especiais de Defesa").
+ *
+ * Antes do ataque ser rolado o alvo escolhe UMA reação de defesa — só uma por
+ * rodada. Bloquear (Fortitude) não impede o acerto: reduz o dano, depois de
+ * saber quanto doeu. Esquivar (Reflexos) soma na Defesa e pode fazer o golpe
+ * errar. Contra-atacar (Luta) só serve se o golpe errar.
+ *
+ * Esta função devolve os números que o ataque vai usar.
+ */
+export function defesaComReacao(
+  defesa: number,
+  reacao: Reacao,
+  bonusDaPericia: number,
+): { defesa: number; reducao: number } {
+  const bonus = Math.max(0, bonusDaPericia);
+  return {
+    defesa: reacao === "esquiva" ? defesa + bonus : defesa,
+    reducao: reacao === "bloqueio" ? bonus : 0,
+  };
+}
+
+export const REACOES: { chave: Reacao; nome: string; pericia: string; oQueFaz: string }[] = [
+  {
+    chave: "nenhuma",
+    nome: "Nenhuma",
+    pericia: "",
+    oQueFaz: "Defesa pura. Guarda a reação da rodada para outra coisa.",
+  },
+  {
+    chave: "bloqueio",
+    nome: "Bloquear",
+    pericia: "Fortitude",
+    oQueFaz:
+      "O golpe acerta normalmente, mas o dano cai pelo seu bônus de Fortitude — inclusive a zero.",
+  },
+  {
+    chave: "esquiva",
+    nome: "Esquivar",
+    pericia: "Reflexos",
+    oQueFaz: "A Defesa sobe pelo bônus de Reflexos contra este ataque: pode errar de vez.",
+  },
+  {
+    chave: "contra-ataque",
+    nome: "Contra-atacar",
+    pericia: "Luta",
+    oQueFaz: "Nada na Defesa. Se o ataque errar, você bate de volta na hora.",
+  },
+];
 
 export function prepararTeste(
   ficha: FichaBase,

@@ -16,6 +16,8 @@ import {
   TRILHAS,
   acharTrilha,
   trilhasDaClasse,
+  defesaComReacao,
+  REACOES,
 } from "./regras.ts";
 
 let falhas = 0;
@@ -206,6 +208,33 @@ igual("combatente tem 5 trilhas", trilhasDaClasse("combatente").length, 5);
 igual("ocultista tem 5 trilhas", trilhasDaClasse("ocultista").length, 5);
 igual("toda trilha tem resumo", TRILHAS.every((t) => t.resumo.length > 10), true);
 igual("achar trilha ignora caixa", acharTrilha("  ANIQUILADOR ")?.nome, "Aniquilador");
+
+/* ---------------------------------------------------------------
+   AÇÕES ESPECIAIS DE DEFESA
+   O bloqueio do livro não é teste: é redução de dano.
+   --------------------------------------------------------------- */
+const defesaBase = derivados({
+  classe: "combatente", nex: 15, agilidade: 2, forca: 3, intelecto: 1, presenca: 1, vigor: 2,
+}).defesa; // 10 + 2 de agilidade, sem proteção
+
+igual("defesa base do exemplo é 12", defesaBase, 12);
+
+const bloqueando = defesaComReacao(defesaBase, "bloqueio", 5);
+igual("bloqueio não muda a defesa", bloqueando.defesa, 12);
+igual("bloqueio reduz o dano pelo bônus de Fortitude", bloqueando.reducao, 5);
+igual("13 de dano bloqueando com +5 = 8", 13 - bloqueando.reducao, 8);
+igual("8 de dano bloqueando com +10 = 0 (nunca negativo)", Math.max(0, 8 - defesaComReacao(defesaBase, "bloqueio", 10).reducao), 0);
+
+const esquivando = defesaComReacao(defesaBase, "esquiva", 5);
+igual("esquiva soma o bônus na defesa", esquivando.defesa, 17);
+igual("esquiva não reduz dano", esquivando.reducao, 0);
+
+igual("contra-ataque não muda defesa", defesaComReacao(defesaBase, "contra-ataque", 5).defesa, 12);
+igual("contra-ataque não reduz dano", defesaComReacao(defesaBase, "contra-ataque", 5).reducao, 0);
+igual("sem reação não muda nada", defesaComReacao(defesaBase, "nenhuma", 5).defesa, 12);
+igual("bônus negativo não vira redução", defesaComReacao(defesaBase, "bloqueio", -3).reducao, 0);
+igual("toda reação tem nome e explicação", REACOES.every((r) => r.nome && r.oQueFaz), true);
+igual("três reações de defesa além de \"nenhuma\"", REACOES.length, 4);
 
 console.log("");
 console.log(falhas === 0 ? "TUDO CERTO" : `${falhas} FALHA(S)`);

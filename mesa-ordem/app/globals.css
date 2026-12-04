@@ -1499,3 +1499,27 @@ tr:last-child td {
 .tres-linha > span:first-child {
   flex: 0 0 auto;
 }
+
+/* resultado do ataque, logo abaixo do botão */
+.resultado-ataque {
+  border: 1px solid var(--linha);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.resultado-ataque.acertou {
+  border-left-color: var(--vermelho, #b3261e);
+}
+
+.resultado-ataque.errou {
+  border-left-color: var(--verde, #2e7d32);
+}
+
+.aviso-reacao {
+  border-left: 3px solid #b8860b;
+  background: rgba(184, 134, 11, 0.09);
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+}

@@ -168,6 +168,12 @@ create table if not exists combate_participante (
   personagem_id uuid references personagem(id) on delete set null,
   pv            integer not null default 0,
   pv_max        integer not null default 0,
+  -- defesa do participante: vem da ficha (10 + AGI + proteção) ou é digitada
+  -- para a ameaça; é contra ela que o ataque é rolado
+  defesa        integer not null default 10,
+  -- em que rodada este participante já gastou a reação de defesa (bloquear,
+  -- esquivar ou contra-atacar): o livro dá uma só por rodada
+  reacao_rodada integer not null default 0,
   iniciativa    integer not null default 0,
   condicoes     text not null default '',
   inimigo       boolean not null default false,

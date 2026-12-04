@@ -106,6 +106,8 @@ export type Participante = {
   personagem_id: string | null;
   pv: number;
   pv_max: number;
+  defesa: number;
+  reacao_rodada: number;
   iniciativa: number;
   condicoes: string;
   inimigo: boolean;

@@ -176,3 +176,38 @@ O grupo testou a 1.0 e devolveu seis coisas. O que foi feito:
     escrito "sem treino", e a rota do servidor recusa também (não adianta
     chamar por fora). Testado: Bruna sem treino em Medicina → 400 com a
     explicação; Luta, que ela treina, rola normal (17+5 = 22).
+
+  • BLOQUEIO, ESQUIVA E CONTRA-ATAQUE (11/12) — isto era o "não tem bloqueio
+    referido em nenhum lugar" da lista. O site não rolava ataque nem dano: o
+    mestre digitava PV na mão, então as Ações Especiais de Defesa do livro não
+    tinham onde existir. Agora a tela de Combate tem "Atacar":
+
+      quem ataca (ou o bônus digitado, para ameaça)
+      quem leva (mostrando a Defesa de cada um)
+      a reação do alvo: SEM REAÇÃO / BLOQUEAR / ESQUIVAR / CONTRA-ATACAR
+      o dano, em notação (2d6, 1d8+2)
+
+    O site rola o ataque contra a Defesa, rola o dano e aplica a reação:
+
+      bloquear  → o golpe acerta, mas o dano cai pelo bônus de Fortitude e
+                  pode chegar a zero (13 de dano com Fortitude +5 = 8).
+      esquivar  → a Defesa sobe pelo bônus de Reflexos e o golpe pode errar.
+      contra-  → nada na Defesa; se o golpe errar, a tela avisa que o alvo
+      atacar      pode bater de volta.
+      sem       → Defesa pura.
+
+    Três regras do livro junto: só quem tem a perícia TREINADA pode usar a
+    reação (a Bruna, sem Reflexos, recebe "não é treinada em Reflexos" em vez
+    de esquivar sem ganhar nada); é UMA reação de defesa por rodada (a lista
+    marca "reação usada" e o segundo ataque na mesma rodada avisa — avisa, não
+    trava, porque mesa com regra da casa precisa poder passar por cima); e a
+    rodada nova devolve a reação de todos.
+
+    O PV continua voltando para a ficha do jogador, e cada ataque entra no
+    histórico de dados ("Ameaça ataca Bruna: 18 contra Defesa 12 · Bloquear
+    (+5 de Fortitude) · acertou: 2d6 (5+2) = 7 · bloqueio absorveu 5 → 2").
+
+    Testado no banco falso e na tela: 2d6 = 6 com bloqueio +5 → 1 de dano;
+    Téo esquivando com Def 13 + 5 = 18 contra ataque 15 → errou;
+    Bruna sem Reflexos → recusado; segunda reação na mesma rodada → aviso;
+    rodada nova → liberada de novo.
