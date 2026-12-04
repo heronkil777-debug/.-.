@@ -3,6 +3,7 @@ import { acervoDoMestre } from "@/lib/dados";
 import { Casca } from "@/lib/vista/Casca";
 import { DadosLivres } from "@/lib/vista/DadosLivres";
 import { TestesDePericia } from "@/lib/vista/TestesDePericia";
+import { HistoricoDeDados } from "@/lib/vista/HistoricoDeDados";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,9 @@ export default async function DadosDoMestre() {
           escolherQuem
         />
         <DadosLivres rotuloInicial="Mestre" />
+      </div>
+      <div style={{ marginTop: "0.7rem" }}>
+        <HistoricoDeDados rolagens={acervo.rolagens} quantas={14} />
       </div>
     </Casca>
   );

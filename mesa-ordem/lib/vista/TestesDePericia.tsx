@@ -14,6 +14,8 @@ type Props = {
   personagemInicial?: string;
   /** mostra o seletor de quem rola (o mestre tem mais de uma ficha na mesa) */
   escolherQuem?: boolean;
+  /** DT que já vem escolhida (0 = sem DT). Quem decide a dificuldade é o mestre. */
+  dtPadrao?: number;
 };
 
 type Resultado = {
@@ -33,12 +35,18 @@ type Resultado = {
  * O grau não vem do navegador: o servidor lê a perícia gravada na ficha, para
  * ninguém somar bônus que não tem.
  */
-export function TestesDePericia({ personagens, pericias, personagemInicial, escolherQuem }: Props) {
+export function TestesDePericia({
+  personagens,
+  pericias,
+  personagemInicial,
+  escolherQuem,
+  dtPadrao = 15,
+}: Props) {
   const [quem, setQuem] = useState(
     personagemInicial ?? (personagens.length === 1 ? personagens[0].id : ""),
   );
   const [pericia, setPericia] = useState("Percepção");
-  const [dt, setDt] = useState(15);
+  const [dt, setDt] = useState(dtPadrao);
   const [indo, setIndo] = useState(false);
   const [erro, setErro] = useState("");
   const [ultimo, setUltimo] = useState<Resultado | null>(null);
@@ -188,6 +196,7 @@ export function TestesDePericia({ personagens, pericias, personagemInicial, esco
           <p className="fraco" style={{ fontSize: "0.8rem", marginTop: "0.6rem" }}>
             Escolhe a perícia e rola. O resultado vai para o histórico da mesa, então quem rolar pelo
             celular aparece aqui e no painel do mestre.
+            {dt === 0 ? " Quem decide a dificuldade é o mestre: role e mande o número." : ""}
           </p>
         )}
       </div>
