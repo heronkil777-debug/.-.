@@ -1,0 +1,65 @@
+MESA — ORDEM PARANORMAL
+Site de mesa para o Joaquim (mestre) e para os jogadores.
+
+O QUE É
+Um site só, com dois lados:
+  • o mestre entra com o código da mesa e vê painel, combate, fichas, NPCs,
+    ameaças, handouts, mapas e dados;
+  • cada jogador entra com o próprio código (link), cria a ficha dele e usa
+    a mesma ficha de sessão em sessão.
+
+COMO ABRIR NA SUA MÁQUINA
+1. Tenha o Node.js 20 ou mais novo instalado.
+2. Copie o arquivo .env.example para .env.local e preencha:
+       SUPABASE_URL=https://SEU-PROJETO.supabase.co
+       SUPABASE_SERVICE_ROLE_KEY=chave-service-role
+3. Dentro desta pasta rode:
+       npm install
+       npm run dev
+4. Abra http://localhost:3700
+
+BANCO (se for criar um projeto novo do zero)
+O banco é Supabase (Postgres). Rode o arquivo banco/esquema.sql inteiro no
+SQL Editor do Supabase antes de abrir o site. Ele cria as tabelas campanha,
+personagem, pericia, item, poder, npc, ameaca, handout, mapa, combate,
+combate_participante e rolagem, fecha tudo com RLS e cria o balde privado
+"mesa" para as imagens.
+
+Se estiver usando o projeto que já está pronto, não precisa rodar nada.
+
+O QUE O MESTRE FAZ
+  • mesa: vida do grupo e quem está na mesa
+  • combate: ordem de iniciativa puxando o PV de cada ficha
+  • fichas: abre, confere e corrige a ficha de qualquer jogador; cada ficha
+    tem o código e o link pronto para mandar no grupo
+  • NPCs e ameaças: nome, retrato e anotação livre, reaproveitáveis
+  • handouts: nome e imagem, com a opção de mostrar só para um jogador
+  • mapas: imagem pronta, grid por cima e régua de dois cliques
+  • dados: rolagem livre (3d6, 8d6, 1d20…) e o histórico da sessão
+
+O QUE O JOGADOR FAZ
+  • cria a própria ficha: classe, atributos, perícias treinadas
+  • PV, PE, Sanidade e Defesa saem calculados
+  • sobe o próprio NEX depois da sessão; o que destrava aparece na hora
+  • inventário separado de poderes e rituais
+  • testa perícia (1d20 por ponto do atributo, fica o maior) ou rola livre
+  • vê os handouts que o mestre liberou para ele
+
+O QUE NÃO RESETA
+Vida, esforço, sanidade, perícias, itens, NEX e anotações ficam gravados.
+Ao subir o NEX, o máximo aumenta e o valor atual sobe junto — nada zera.
+
+NO CELULAR
+Tudo foi pensado para o celular: as abas ficam todas à vista (sem menu
+escondido), os botões de vida/esforço/sanidade têm tamanho de dedo e o mapa
+mede distância com dois toques, com o resultado escrito embaixo do desenho.
+
+CORES
+O site não usa vermelho como enfeite: vermelho só aparece em erro ou perigo
+de verdade. Inimigo no combate é amarelo de atenção.
+
+OBSERVAÇÕES
+  • Não tem usuário nem senha: entra quem tem o código.
+  • O código do mestre nunca aparece para os jogadores.
+  • Cada jogador só abre a própria ficha; quem edita todas é o mestre.
+  • O handout secreto de um jogador nem chega no navegador dos outros.
