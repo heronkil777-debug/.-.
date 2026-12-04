@@ -34,10 +34,17 @@ export async function POST(req: Request) {
 
   if (corpo.tipo === "pericia") {
     if (!ficha) return Response.json({ erro: "Escolha a ficha." }, { status: 400 });
-    const grau = Math.max(0, Math.min(3, Number(corpo.grau ?? 0)));
+    const nomePericia = String(corpo.pericia ?? "");
+    // o grau é o que está gravado na ficha; o navegador não manda o bônus
+    const treinada = nomePericia
+      ? await buscarUm<{ grau: number }>(
+          `pericia?select=grau&personagem_id=eq.${ficha.id}&nome=eq.${encodeURIComponent(nomePericia)}&limit=1`,
+        )
+      : null;
+    const grau = Math.max(0, Math.min(3, Number(treinada?.grau ?? corpo.grau ?? 0)));
     const teste = prepararTeste(
       ficha as unknown as FichaBase,
-      String(corpo.pericia ?? ""),
+      nomePericia,
       grau,
       corpo.atributo as never,
     );

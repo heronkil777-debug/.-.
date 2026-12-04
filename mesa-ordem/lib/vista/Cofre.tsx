@@ -42,6 +42,7 @@ export function Cofre({
   const [erro, setErro] = useState("");
   const [editando, setEditando] = useState<Registro | null>(null);
   const [busca, setBusca] = useState("");
+  const [aviso, setAviso] = useState("");
 
   useEffect(() => setLista(registros), [registros]);
 
@@ -92,6 +93,26 @@ export function Cofre({
     }
   }
 
+  /** Manda a ameaça direto para a ordem do combate, com o PV da ficha dela. */
+  async function paraOLuta(a: Ameaca) {
+    setErro("");
+    setAviso("");
+    try {
+      await mandar("/api/combate", "POST", {
+        acao: "incluir",
+        participante: { nome: a.nome, pv: a.pv, pv_max: a.pv, inimigo: true, iniciativa: 0 },
+      });
+      setAviso(`${a.nome} entrou no combate com ${a.pv} PV. Faltou só rolar a iniciativa na aba Combate.`);
+    } catch (e) {
+      const msg = (e as Error).message;
+      setErro(
+        /em andamento/i.test(msg)
+          ? "Nenhum combate aberto. Comece o combate na aba Combate e depois puxe a ameaça de novo."
+          : msg,
+      );
+    }
+  }
+
   const filtrados = lista.filter((r) =>
     `${r.nome} ${"nota" in r ? r.nota : ""}`.toLowerCase().includes(busca.toLowerCase()),
   );
@@ -99,6 +120,7 @@ export function Cofre({
   return (
     <div>
       {erro ? <div className="aviso erro">{erro}</div> : null}
+      {aviso ? <div className="aviso bom">{aviso}</div> : null}
 
       <div className="entre linha" style={{ marginBottom: "0.7rem" }}>
         <input
@@ -132,7 +154,13 @@ export function Cofre({
 
       <div className="grade grade-3">
         {filtrados.map((r) => (
-          <Cartao key={r.id} registro={r} tipo={tipo} aoAbrir={() => setEditando(r)} />
+          <Cartao
+            key={r.id}
+            registro={r}
+            tipo={tipo}
+            aoAbrir={() => setEditando(r)}
+            aoLuta={tipo === "ameaca" ? () => void paraOLuta(r as Ameaca) : undefined}
+          />
         ))}
       </div>
 
@@ -141,7 +169,17 @@ export function Cofre({
   );
 }
 
-function Cartao({ registro, tipo, aoAbrir }: { registro: Registro; tipo: string; aoAbrir: () => void }) {
+function Cartao({
+  registro,
+  tipo,
+  aoAbrir,
+  aoLuta,
+}: {
+  registro: Registro;
+  tipo: string;
+  aoAbrir: () => void;
+  aoLuta?: () => void;
+}) {
   const link = useLink(registro.retrato ?? null);
   const ameaca = tipo === "ameaca" ? (registro as Ameaca) : null;
 
@@ -185,9 +223,16 @@ function Cartao({ registro, tipo, aoAbrir }: { registro: Registro; tipo: string;
         <p className="fraco" style={{ fontSize: "0.8rem", margin: "0.25rem 0 0", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
           {registro.nota || "sem anotação"}
         </p>
-        <button className="pequeno" style={{ marginTop: "0.35rem" }} onClick={aoAbrir}>
-          abrir
-        </button>
+        <div className="linha" style={{ marginTop: "0.35rem", gap: "0.35rem" }}>
+          <button className="pequeno" onClick={aoAbrir}>
+            abrir
+          </button>
+          {aoLuta ? (
+            <button className="pequeno" onClick={aoLuta} title="põe esta ameaça na ordem do combate">
+              pôr na luta
+            </button>
+          ) : null}
+        </div>
       </div>
     </div>
   );
