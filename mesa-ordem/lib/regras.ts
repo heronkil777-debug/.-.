@@ -348,6 +348,23 @@ export function defesaComReacao(
   };
 }
 
+/**
+ * Bloqueio de um agente, como a mesa do Joaquim descreve:
+ *   bloqueio = Fortitude (o treino) + natural + externos
+ * "Natural" é 0 para quase todo mundo — só habilidade ou item dá. Sem treino
+ * em Fortitude o bloqueio é 0, e aí bloquear não serve para nada.
+ */
+export function bloqueioDe(
+  grauFortitude: number,
+  natural = 0,
+  externos = 0,
+): { fortitude: number; natural: number; externos: number; total: number } {
+  const fortitude = bonusDeGrau(Math.max(0, Math.min(3, grauFortitude)));
+  const n = Number(natural) || 0;
+  const e = Number(externos) || 0;
+  return { fortitude, natural: n, externos: e, total: Math.max(0, fortitude + n + e) };
+}
+
 export const REACOES: { chave: Reacao; nome: string; pericia: string; oQueFaz: string }[] = [
   {
     chave: "nenhuma",

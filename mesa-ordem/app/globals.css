@@ -1523,3 +1523,36 @@ tr:last-child td {
   padding: 0.35rem 0.5rem;
   border-radius: 6px;
 }
+
+/* bloqueio da ficha: Fortitude + natural + externos, um por linha */
+.bloqueio-numero {
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--linha);
+  width: 100%;
+}
+
+.bloqueio-numero .total {
+  font-size: 1.3rem;
+  font-weight: 750;
+}
+
+.bloqueio-numero .fracao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  padding: 0.1rem 0;
+}
+
+.bloqueio-numero .fracao b {
+  font-variant-numeric: tabular-nums;
+}
+
+.bloqueio-numero .fracao input {
+  width: 3.6rem;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.78rem;
+  text-align: right;
+}

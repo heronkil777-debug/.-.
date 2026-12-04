@@ -211,3 +211,20 @@ O grupo testou a 1.0 e devolveu seis coisas. O que foi feito:
     Téo esquivando com Def 13 + 5 = 18 contra ataque 15 → errou;
     Bruna sem Reflexos → recusado; segunda reação na mesma rodada → aviso;
     rodada nova → liberada de novo.
+
+  • BLOQUEIO NA FICHA (11/12, complemento) — a mesa explicou o número: bloqueio
+    = Fortitude + natural + bônus externos, e "natural 0" quando não tem. A
+    ficha agora mostra a caixa:
+
+        BLOQUEIO           5
+        + Fortitude        5
+        natural            0
+        externos           0
+        [+ bônus externos] 0     ← você digita
+        [+ bloqueio natural] 0   ← você digita
+
+    E o combate usa esse total, não só o treino: o ataque agora é um teste
+    contra a Defesa E contra o teste de Fortitude de quem bloqueia (rola Vigor
+    d20, fica o maior, soma o bloqueio). Testado: mesma ameaça de 14, três
+    ataques — Fortitude 18+5=23 segurou, 14+5=19 segurou, 5+5=10 levou 1 de
+    dano. Sem treino em Fortitude o bloqueio é 0 e a caixa avisa isso.

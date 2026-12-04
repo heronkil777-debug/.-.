@@ -138,6 +138,18 @@ export function FichaCompleta({
 
   /* ---- perícias ---- */
   const grauMax = grauMaximo(p.nex);
+  /* bloqueio = Fortitude + natural + externos. "Natural" é 0 por padrão: é o
+     que alguma habilidade/item dá além do treino (o livro chama de bônus). */
+  const fortitude = (() => {
+    const linha = pericias.find((x) => x.nome === "Fortitude");
+    return linha ? GRAUS[Math.min(3, Math.max(0, linha.grau))].bonus : 0;
+  })();
+  const bloqueio = {
+    fortitude,
+    natural: Number(p.bloqueio_natural ?? 0) || 0,
+    externos: Number(p.bloqueio_bonus ?? 0) || 0,
+    total: fortitude + (Number(p.bloqueio_natural ?? 0) || 0) + (Number(p.bloqueio_bonus ?? 0) || 0),
+  };
   const listaPericias = useMemo(() => {
     const mapa = new Map(pericias.map((x) => [x.nome, x.grau]));
     return PERICIAS.map((info) => ({ ...info, grau: mapa.get(info.nome) ?? 0 }));
@@ -393,6 +405,52 @@ export function FichaCompleta({
               onChange={(e) => mudar("defesa_bonus", parseInt(e.target.value, 10) || 0)}
               aria-label="bônus de defesa"
             />
+
+            <div className="bloqueio-numero">
+              <div className="linha entre" style={{ alignItems: "baseline" }}>
+                <span className="minusculo">bloqueio</span>
+                <span className="total">{bloqueio.total}</span>
+              </div>
+              <div className="fracao">
+                <span>+ Fortitude</span>
+                <b>{bloqueio.fortitude}</b>
+              </div>
+              <div className="fracao">
+                <span>natural</span>
+                <b>{bloqueio.natural}</b>
+              </div>
+              <div className="fracao">
+                <span>externos</span>
+                <b>{bloqueio.externos}</b>
+              </div>
+              <div className="fracao">
+                <label htmlFor="bloq-ext">+ bônus externos</label>
+                <input
+                  id="bloq-ext"
+                  value={p.bloqueio_bonus ?? 0}
+                  disabled={trava}
+                  inputMode="numeric"
+                  aria-label="bônus externos de bloqueio"
+                  onChange={(e) => mudar("bloqueio_bonus", parseInt(e.target.value, 10) || 0)}
+                />
+              </div>
+              <div className="fracao">
+                <label htmlFor="bloq-nat">+ bloqueio natural</label>
+                <input
+                  id="bloq-nat"
+                  value={p.bloqueio_natural ?? 0}
+                  disabled={trava}
+                  inputMode="numeric"
+                  aria-label="bloqueio natural"
+                  onChange={(e) => mudar("bloqueio_natural", parseInt(e.target.value, 10) || 0)}
+                />
+              </div>
+              <p className="fraco" style={{ fontSize: "0.68rem", marginTop: "0.2rem" }}>
+                {bloqueio.fortitude > 0
+                  ? "quando você bloqueia, o dano cai por esse número"
+                  : "sem treino em Fortitude o bloqueio é 0: só defesa pura"}
+              </p>
+            </div>
           </div>
         </div>
       </div>

@@ -50,6 +50,10 @@ create table if not exists personagem (
   pe_bonus       integer not null default 0,
   san_bonus      integer not null default 0,
   defesa_bonus   integer not null default 0,
+  -- bloqueio = Fortitude (do treino) + natural + externos. Natural é 0 por
+  -- padrão: só habilidade/item dá; externos é o que a mesa combinar.
+  bloqueio_natural integer not null default 0,
+  bloqueio_bonus   integer not null default 0,
   origem         text not null default '',
   trilha         text not null default '',
   trilha_pv      integer not null default 0,   -- efeito da trilha no total

@@ -17,6 +17,7 @@ import {
   acharTrilha,
   trilhasDaClasse,
   defesaComReacao,
+  bloqueioDe,
   REACOES,
 } from "./regras.ts";
 
@@ -235,6 +236,15 @@ igual("sem reação não muda nada", defesaComReacao(defesaBase, "nenhuma", 5).d
 igual("bônus negativo não vira redução", defesaComReacao(defesaBase, "bloqueio", -3).reducao, 0);
 igual("toda reação tem nome e explicação", REACOES.every((r) => r.nome && r.oQueFaz), true);
 igual("três reações de defesa além de \"nenhuma\"", REACOES.length, 4);
+
+/* ---- BLOQUEIO = Fortitude + natural + externos ---- */
+igual("sem treino em Fortitude o bloqueio é 0", bloqueioDe(0).total, 0);
+igual("bloqueio com Fortitude treinada", bloqueioDe(1).total, 5);
+igual("bloqueio com Fortitude veterana", bloqueioDe(2).total, 10);
+igual("bloqueio soma o natural", bloqueioDe(1, 2).total, 7);
+igual("bloqueio soma os externos", bloqueioDe(1, 2, 3).total, 10);
+igual("o total bate com a descrição da mesa (fortitude 5 + natural 0 + externos 0)", bloqueioDe(1, 0, 0).total, 5);
+igual("bloqueio nunca fica negativo", bloqueioDe(0, -3, -9).total, 0);
 
 console.log("");
 console.log(falhas === 0 ? "TUDO CERTO" : `${falhas} FALHA(S)`);

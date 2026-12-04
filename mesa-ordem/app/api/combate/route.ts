@@ -5,6 +5,7 @@ import {
   rolar,
   rolarLivre,
   defesaComReacao,
+  bloqueioDe,
   REACOES,
   bonusDeGrau,
   type Reacao,
@@ -212,11 +213,26 @@ export async function POST(req: Request) {
     const infoReacao = REACOES.find((r) => r.chave === reacao);
     /* o bônus da perícia da reação vem da ficha do alvo; sem ficha, é o que veio */
     let bonusReacao = Number(corpo.bonusReacao ?? 0) || 0;
+    let totalBloqueio: number | null = null;
     if (alvo.personagem_id && infoReacao?.pericia) {
       const linha = await buscarUm<{ grau: number }>(
         `pericia?select=grau&personagem_id=eq.${alvo.personagem_id}&nome=eq.${encodeURIComponent(infoReacao.pericia)}&limit=1`,
       );
-      bonusReacao = bonusDeGrau(Math.max(0, Math.min(3, Number(linha?.grau ?? 0))));
+      const grau = Math.max(0, Math.min(3, Number(linha?.grau ?? 0)));
+      bonusReacao = bonusDeGrau(grau);
+      if (reacao === "bloqueio") {
+        /* bloqueio não é só o treino: é Fortitude + natural + externos */
+        const ficha = await buscarUm<Personagem>(
+          `personagem?select=*&id=eq.${alvo.personagem_id}`,
+        );
+        const b = bloqueioDe(
+          grau,
+          Number((ficha as unknown as Record<string, number>)?.bloqueio_natural ?? 0) || 0,
+          Number((ficha as unknown as Record<string, number>)?.bloqueio_bonus ?? 0) || 0,
+        );
+        bonusReacao = b.total;
+        totalBloqueio = b.total;
+      }
     }
     /* o livro só deixa bloquear/esquivar/contra-atacar quem tem a perícia
        treinada; sem isso a reação não soma nada e vira armadilha silenciosa */
@@ -243,7 +259,22 @@ export async function POST(req: Request) {
       aviso = `${alvo.nome} já gastou a reação de defesa nesta rodada (${atual.rodada}). O livro dá uma só.`;
     }
 
-    const acertou = bonusAtaque >= defesaEfetiva.defesa;
+    /* o ataque tem que passar da Defesa E do teste de Fortitude de quem
+       bloqueia — é o que a mesa do Joaquim descreve: "bônus de fortitude,
+       depois os bônus externos" */
+    let rolagemFortitude: { dados: number[]; escolhido: number; total: number } | null = null;
+    if (reacao === "bloqueio" && alvo.personagem_id) {
+      const ficha = await buscarUm<Personagem>(`personagem?select=*&id=eq.${alvo.personagem_id}`);
+      const vigor = Math.max(0, Number((ficha as unknown as Record<string, number>)?.vigor ?? 0));
+      const qtd = vigor > 0 ? vigor : 2;
+      const rolados = Array.from({ length: qtd }, () => rolar(20));
+      const escolhido = vigor > 0 ? Math.max(...rolados) : Math.min(...rolados);
+      rolagemFortitude = { dados: rolados, escolhido, total: escolhido + bonusReacao };
+    }
+
+    const passouDefesa = bonusAtaque >= defesaEfetiva.defesa;
+    const acertou =
+      passouDefesa && (!rolagemFortitude || bonusAtaque >= rolagemFortitude.total);
     /* o dano chega como notação ("2d6+3") ou já como número */
     const pedido = corpo.dano;
     const rolado = typeof pedido === "string" ? rolarLivre(pedido) : null;
@@ -279,8 +310,13 @@ export async function POST(req: Request) {
         `${infoReacao?.nome ?? reacao}${bonusReacao ? ` (+${bonusReacao} de ${infoReacao?.pericia})` : ""}`,
       );
     }
+    if (rolagemFortitude) {
+      partes.push(
+        `Fortitude do alvo: ${rolagemFortitude.dados.join("·")} → ${rolagemFortitude.escolhido} + ${bonusReacao} = ${rolagemFortitude.total}`,
+      );
+    }
     if (!acertou) {
-      partes.push("errou");
+      partes.push(passouDefesa ? "o bloqueio segurou" : "errou");
       if (reacao === "contra-ataque") partes.push("— o alvo pode contra-atacar");
     } else {
       partes.push(
@@ -310,6 +346,7 @@ export async function POST(req: Request) {
       reducao,
       defesa: defesaEfetiva.defesa,
       ataque: bonusAtaque,
+      rolagemFortitude,
       reacao,
       aviso,
       contraAtaque: !acertou && reacao === "contra-ataque",

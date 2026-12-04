@@ -20,6 +20,8 @@ export type Personagem = {
   pe_bonus: number;
   san_bonus: number;
   defesa_bonus: number;
+  bloqueio_natural: number;
+  bloqueio_bonus: number;
   origem: string;
   trilha: string;
   /** ajuste da trilha (vale o que a ficha mostra: o livro muda por faixa de NEX) */
