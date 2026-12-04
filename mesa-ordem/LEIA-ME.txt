@@ -63,3 +63,31 @@ OBSERVAÇÕES
   • O código do mestre nunca aparece para os jogadores.
   • Cada jogador só abre a própria ficha; quem edita todas é o mestre.
   • O handout secreto de um jogador nem chega no navegador dos outros.
+
+ONDE ESTÁ NO AR
+    https://mesa-taupe.vercel.app
+Esse é o endereço para mandar no grupo. Link com hash (dpl-...) ou com
+"git-arena-..." pede login da Vercel e não abre para os jogadores.
+
+--------------------------------------------------------------------
+NOTA DESTA VERSÃO (1.2)
+--------------------------------------------------------------------
+Um ajuste só, mas importante para quem abre no celular com internet ruim:
+  • Antes, ao abrir o endereço do site, aparecia a frase "abrindo…" e o site
+    só saía dessa tela depois que o JavaScript do navegador carregasse e a API
+    respondesse. Em 3G fraco isso demorava e parecia que o site estava fora
+    do ar.
+  • Agora a abertura é feita no servidor: mestre cai direto no painel,
+    jogador cai direto na ficha, e quem não tem código vê a caixa "CÓDIGO"
+    na hora, sem esperar JavaScript.
+  • Testado com JavaScript desligado no navegador: a tela de entrada
+    continua utilizável.
+
+Correções que vieram na 1.1 (continuam valendo):
+  • a primeira abertura da mesa grava os dois códigos (mestre e convite);
+  • "Vida do grupo" soma só os agentes; inimigo não vira "30 / 10";
+  • jogador não baixa mais a biblioteca de ameaças;
+  • combate sem vermelho: inimigo em amarelo de atenção;
+  • abas do mestre quebram em duas linhas a 390 px e PV/PE/SAN ficam 2x2;
+  • a régua do mapa saiu de cima do desenho e virou faixa embaixo;
+  • package-lock.json incluído (npm install reproduz as versões testadas).
