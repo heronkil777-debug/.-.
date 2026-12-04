@@ -1,0 +1,267 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { mandar } from "../http";
+import type { Ameaca, Combate as CombateTipo, Participante, Personagem } from "../tipos";
+
+type Props = {
+  combate: CombateTipo | null;
+  participantes: Participante[];
+  personagens: Personagem[];
+  ameacas: Ameaca[];
+  aoMudar: () => void;
+};
+
+export function Rastreador({ combate, participantes, personagens, ameacas, aoMudar }: Props) {
+  const [erro, setErro] = useState("");
+  const [novo, setNovo] = useState({ nome: "", pv: "10", iniciativa: "" });
+  const [puxando, setPuxando] = useState("");
+
+  const ordenados = useMemo(
+    () => [...participantes].sort((a, b) => b.iniciativa - a.iniciativa || a.nome.localeCompare(b.nome)),
+    [participantes],
+  );
+
+  async function agir(corpo: Record<string, unknown>) {
+    setErro("");
+    try {
+      await mandar("/api/combate", "POST", corpo);
+      aoMudar();
+    } catch (e) {
+      setErro((e as Error).message);
+    }
+  }
+
+  if (!combate) {
+    return (
+      <div className="cartao">
+        <h2 style={{ marginBottom: "0.4rem" }}>Nenhum combate agora</h2>
+        <p className="fraco" style={{ marginBottom: "0.8rem" }}>
+          Ao começar, eu puxo todo mundo da mesa na ordem de iniciativa com o PV direto da ficha.
+          Daí em diante é só tirar vida aqui dentro: o número volta para a ficha do jogador.
+        </p>
+        <button className="principal" onClick={() => agir({ acao: "comecar" })}>
+          começar combate
+        </button>
+        {erro ? <div className="aviso erro" style={{ marginTop: "0.6rem" }}>{erro}</div> : null}
+      </div>
+    );
+  }
+
+  const vivos = ordenados.filter((x) => x.pv > 0).length;
+
+  return (
+    <div>
+      {erro ? <div className="aviso erro">{erro}</div> : null}
+
+      <div className="cartao">
+        <div className="entre linha">
+          <div>
+            <div className="minusculo">rodada</div>
+            <div style={{ fontSize: "1.8rem", fontWeight: 750, lineHeight: 1.1 }}>{combate.rodada}</div>
+          </div>
+          <div className="linha">
+            <button onClick={() => agir({ acao: "rodada", passo: -1 })} disabled={combate.rodada <= 1}>
+              −1
+            </button>
+            <button className="principal" onClick={() => agir({ acao: "rodada", passo: 1 })}>
+              próxima rodada
+            </button>
+            <button className="perigo" onClick={() => agir({ acao: "encerrar" })}>
+              encerrar
+            </button>
+          </div>
+        </div>
+
+        <div className="linha" style={{ marginTop: "0.4rem", gap: "0.4rem" }}>
+          <span className="etiqueta">{ordenados.length} na ordem</span>
+          <span className="etiqueta verde">{vivos} de pé</span>
+          <span className="etiqueta verm">{ordenados.length - vivos} caídos</span>
+        </div>
+      </div>
+
+      <div className="lista" style={{ marginTop: "0.7rem" }}>
+        {ordenados.map((x, i) => {
+          const ficha = personagens.find((p) => p.id === x.personagem_id);
+          return (
+            <div
+              className={`lutador ${x.pv <= 0 ? "morto" : ""} ${x.inimigo ? "inimigo" : ""} ${i === 0 ? "vez" : ""}`}
+              key={x.id}
+            >
+              <div className="iniciativa">
+                <label style={{ fontSize: "0.6rem" }}>inic.</label>
+                <input
+                  value={x.iniciativa}
+                  inputMode="numeric"
+                  aria-label={`iniciativa de ${x.nome}`}
+                  onChange={(e) => void agir({ acao: "atualizar", id: x.id, iniciativa: Number(e.target.value.replace(/\D/g, "")) || 0 })}
+                />
+              </div>
+
+              <div className="quem" style={{ minWidth: 0 }}>
+                <div className="linha" style={{ gap: "0.35rem" }}>
+                  <b style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {x.nome}
+                  </b>
+                  {ficha ? <span className="etiqueta">jogador</span> : <span className="etiqueta verm">inimigo</span>}
+                  {x.pv <= 0 ? <span className="etiqueta verm">caído</span> : null}
+                </div>
+                <input
+                  className="condicoes"
+                  placeholder="condições (sangrando, atordoado…)"
+                  value={x.condicoes}
+                  onChange={(e) => void agir({ acao: "atualizar", id: x.id, condicoes: e.target.value })}
+                />
+              </div>
+
+              <div className="vida">
+                <button
+                  className="pequeno"
+                  title="tirar 1"
+                  onClick={() => void agir({ acao: "atualizar", id: x.id, pv: Math.max(0, x.pv - 1) })}
+                >
+                  −1
+                </button>
+                <button
+                  className="pequeno"
+                  title="tirar 5"
+                  onClick={() => void agir({ acao: "atualizar", id: x.id, pv: Math.max(0, x.pv - 5) })}
+                >
+                  −5
+                </button>
+                <input
+                  value={x.pv}
+                  inputMode="numeric"
+                  aria-label={`PV de ${x.nome}`}
+                  onChange={(e) => void agir({ acao: "atualizar", id: x.id, pv: Number(e.target.value.replace(/\D/g, "")) || 0 })}
+                />
+                <span className="de">/ {x.pv_max}</span>
+                <button
+                  className="pequeno"
+                  title="devolver 1"
+                  onClick={() => void agir({ acao: "atualizar", id: x.id, pv: Math.min(x.pv_max, x.pv + 1) })}
+                >
+                  +1
+                </button>
+                <button
+                  className="fantasma pequeno"
+                  title="tirar da ordem"
+                  onClick={() => void agir({ acao: "remover", id: x.id })}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          );
+        })}
+
+        {ordenados.length === 0 ? <div className="vazio">a ordem está vazia</div> : null}
+      </div>
+
+      {/* puxar da ficha ou da biblioteca */}
+      <div className="grade grade-2" style={{ marginTop: "0.7rem" }}>
+        <div className="cartao">
+          <div className="cartao-titulo">
+            <h2>Puxar da mesa</h2>
+          </div>
+          <div className="lista">
+            {personagens.map((p) => {
+              const ja = participantes.some((x) => x.personagem_id === p.id);
+              return (
+                <div className="item-lista" key={p.id}>
+                  <div className="nome">
+                    <b>{p.nome}</b>
+                    <span>{p.jogador || "sem jogador"}</span>
+                  </div>
+                  <button
+                    className="pequeno"
+                    disabled={ja}
+                    onClick={() =>
+                      void agir({
+                        acao: "incluir",
+                        participante: { personagem_id: p.id, nome: p.nome, iniciativa: 0 },
+                      })
+                    }
+                  >
+                    {ja ? "na ordem" : "pôr na ordem"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="cartao">
+          <div className="cartao-titulo">
+            <h2>Inimigo</h2>
+            <span className="fraco" style={{ fontSize: "0.78rem" }}>da biblioteca ou na mão</span>
+          </div>
+
+          <div className="campo">
+            <label htmlFor="ameaca">da biblioteca</label>
+            <select
+              id="ameaca"
+              value={puxando}
+              onChange={(e) => setPuxando(e.target.value)}
+            >
+              <option value="">escolher ameaça…</option>
+              {ameacas.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.nome} {a.vd ? `(VD ${a.vd})` : ""} · {a.pv} PV · Def {a.defesa}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            className="pequeno"
+            disabled={!puxando}
+            onClick={() => {
+              const a = ameacas.find((x) => x.id === puxando);
+              if (!a) return;
+              void agir({
+                acao: "incluir",
+                participante: { nome: a.nome, pv: a.pv, pv_max: a.pv, inimigo: true, iniciativa: 0 },
+              });
+              setPuxando("");
+            }}
+          >
+            pôr a ameaça na ordem
+          </button>
+
+          <div style={{ marginTop: "0.8rem", borderTop: "1px solid var(--linha)", paddingTop: "0.6rem" }}>
+            <div className="linha">
+              <input
+                placeholder="nome do inimigo"
+                value={novo.nome}
+                onChange={(e) => setNovo({ ...novo, nome: e.target.value })}
+                style={{ flex: 2 }}
+              />
+              <input
+                placeholder="PV"
+                inputMode="numeric"
+                value={novo.pv}
+                onChange={(e) => setNovo({ ...novo, pv: e.target.value.replace(/\D/g, "") })}
+                style={{ width: "4.5rem" }}
+              />
+            </div>
+            <button
+              className="pequeno"
+              style={{ marginTop: "0.4rem", width: "100%", justifyContent: "center" }}
+              disabled={!novo.nome.trim()}
+              onClick={() => {
+                const pv = parseInt(novo.pv, 10) || 10;
+                void agir({
+                  acao: "incluir",
+                  participante: { nome: novo.nome, pv, pv_max: pv, inimigo: true, iniciativa: 0 },
+                });
+                setNovo({ nome: "", pv: "10", iniciativa: "" });
+              }}
+            >
+              pôr inimigo na ordem
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

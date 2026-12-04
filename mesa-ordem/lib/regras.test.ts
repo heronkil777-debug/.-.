@@ -1,0 +1,160 @@
+/* Teste do motor de regras. Roda com: node --experimental-strip-types lib/regras.test.ts
+   (ou npx tsx). Não faz parte do site — é a prova de que as contas batem. */
+
+// @ts-nocheck
+import {
+  derivados,
+  ganhosDeNex,
+  limiteDePe,
+  dadosDoAtributo,
+  bonusDeGrau,
+  grauMaximo,
+  rolarLivre,
+  rolarTeste,
+  prepararTeste,
+  marcosNovos,
+} from "./regras.ts";
+
+let falhas = 0;
+function igual(nome: string, obtido: unknown, esperado: unknown) {
+  const ok = JSON.stringify(obtido) === JSON.stringify(esperado);
+  if (!ok) {
+    falhas++;
+    console.log(`FALHOU  ${nome}: veio ${JSON.stringify(obtido)}, devia ${JSON.stringify(esperado)}`);
+  } else {
+    console.log(`ok      ${nome}`);
+  }
+}
+
+/* ---- NEX ---- */
+igual("NEX 5% tem 0 ganhos", ganhosDeNex(5), 0);
+igual("NEX 35% tem 6 ganhos", ganhosDeNex(35), 6);
+igual("NEX 50% tem 9 ganhos", ganhosDeNex(50), 9);
+igual("NEX 99% tem 19 ganhos", ganhosDeNex(99), 19);
+igual("limite de PE em 5%", limiteDePe(5), 1);
+igual("limite de PE em 10%", limiteDePe(10), 2);
+igual("limite de PE em 30%", limiteDePe(30), 6);
+igual("limite de PE em 35%", limiteDePe(35), 7);
+igual("limite de PE em 99%", limiteDePe(99), 20);
+
+/* ---- PV / PE / SAN ---- */
+// Combatente, Vigor 2, NEX 5% → 22 PV
+igual(
+  "combatente VIG 2 NEX 5 → 22 PV",
+  derivados({ classe: "combatente", nex: 5, agilidade: 1, forca: 1, intelecto: 1, presenca: 1, vigor: 2 }).pvMax,
+  22,
+);
+// Combatente, Vigor 1, NEX 5% → 21 PV (tabela do livro)
+igual(
+  "combatente VIG 1 NEX 5 → 21 PV",
+  derivados({ classe: "combatente", nex: 5, agilidade: 1, forca: 1, intelecto: 1, presenca: 1, vigor: 1 }).pvMax,
+  21,
+);
+// Combatente, Vigor 1, NEX 50% → 66 PV (tabela)
+igual(
+  "combatente VIG 1 NEX 50 → 66 PV",
+  derivados({ classe: "combatente", nex: 50, agilidade: 1, forca: 1, intelecto: 1, presenca: 1, vigor: 1 }).pvMax,
+  66,
+);
+// Especialista, Vigor 1, NEX 20% → 29 PV
+igual(
+  "especialista VIG 1 NEX 20 → 29 PV",
+  derivados({ classe: "especialista", nex: 20, agilidade: 1, forca: 1, intelecto: 1, presenca: 1, vigor: 1 }).pvMax,
+  29,
+);
+// Ocultista, Vigor 1, NEX 50% → 40 PV
+igual(
+  "ocultista VIG 1 NEX 50 → 40 PV",
+  derivados({ classe: "ocultista", nex: 50, agilidade: 1, forca: 1, intelecto: 1, presenca: 1, vigor: 1 }).pvMax,
+  40,
+);
+// Combatente, Presença 1, NEX 5% → 3 PE
+igual(
+  "combatente PRE 1 NEX 5 → 3 PE",
+  derivados({ classe: "combatente", nex: 5, agilidade: 1, forca: 1, intelecto: 1, presenca: 1, vigor: 1 }).peMax,
+  3,
+);
+// Especialista, Vigor 1 + Presença 2, NEX 5% → 17 PV e 5 PE
+const esp = derivados({ classe: "especialista", nex: 5, agilidade: 1, forca: 1, intelecto: 1, presenca: 2, vigor: 1 });
+igual("especialista PRE 2 NEX 5 → 17 PV", esp.pvMax, 17);
+igual("especialista PRE 2 NEX 5 → 5 PE", esp.peMax, 5);
+igual("especialista NEX 5 → 16 SAN", esp.sanMax, 16);
+// Ocultista NEX 40% → 20 + 7×5 = 55 SAN
+igual(
+  "ocultista NEX 40 → 55 SAN",
+  derivados({ classe: "ocultista", nex: 40, agilidade: 1, forca: 1, intelecto: 1, presenca: 1, vigor: 1 }).sanMax,
+  55,
+);
+// Defesa = 10 + AGI
+igual(
+  "defesa = 10 + AGI",
+  derivados({ classe: "combatente", nex: 5, agilidade: 3, forca: 1, intelecto: 1, presenca: 1, vigor: 1 }).defesa,
+  13,
+);
+
+/* ---- dados ---- */
+igual("atributo 3 rola 3d20 melhor", dadosDoAtributo(3), { dados: 3, melhor: true });
+igual("atributo 1 rola 1d20", dadosDoAtributo(1), { dados: 1, melhor: true });
+igual("atributo 0 rola 2d20 pior", dadosDoAtributo(0), { dados: 2, melhor: false });
+igual("atributo -1 rola 3d20 pior", dadosDoAtributo(-1), { dados: 3, melhor: false });
+
+igual("treinado +5", bonusDeGrau(1), 5);
+igual("veterano +10", bonusDeGrau(2), 10);
+igual("expert +15", bonusDeGrau(3), 15);
+igual("grau máx em 30% = treinado", grauMaximo(30), 1);
+igual("grau máx em 35% = veterano", grauMaximo(35), 2);
+igual("grau máx em 70% = expert", grauMaximo(70), 3);
+
+/* ---- rolagem livre ---- */
+igual("3d6 devolve 3 dados", rolarLivre("3d6")?.dados.length, 3);
+igual("8d6 devolve 8 dados", rolarLivre("8d6")?.dados.length, 8);
+igual("2d6+3 soma o modificador", (() => {
+  const r = rolarLivre("2d6+3")!;
+  return r.total === r.dados[0] + r.dados[1] + 3;
+})(), true);
+igual("notação inválida devolve null", rolarLivre("banana"), null);
+igual("d20 fica na faixa", (() => {
+  const r = rolarLivre("1d20")!;
+  return r.total >= 1 && r.total <= 20;
+})(), true);
+
+/* ---- teste de perícia: 200 rolagens, o melhor tem que ser o maior ---- */
+{
+  const teste = prepararTeste(
+    { classe: "combatente", nex: 5, agilidade: 1, forca: 3, intelecto: 1, presenca: 1, vigor: 1 },
+    "Atletismo",
+    1,
+  );
+  igual("teste de Força 3 rola 3d20", teste.dados, 3);
+  let coerente = true;
+  for (let i = 0; i < 200; i++) {
+    const r = rolarTeste(teste);
+    if (r.escolhido !== Math.max(...r.resultados)) coerente = false;
+    if (r.total !== r.escolhido + 5) coerente = false;
+  }
+  igual("teste sempre pega o maior dado e soma +5", coerente, true);
+}
+
+{
+  const teste = prepararTeste(
+    { classe: "combatente", nex: 5, agilidade: 0, forca: 1, intelecto: 1, presenca: 1, vigor: 1 },
+    "Reflexos",
+    0,
+  );
+  let coerente = true;
+  for (let i = 0; i < 200; i++) {
+    const r = rolarTeste(teste);
+    if (r.escolhido !== Math.min(...r.resultados)) coerente = false;
+  }
+  igual("atributo 0 pega o pior dado", coerente, true);
+}
+
+/* ---- marcos por NEX ---- */
+igual("combatente 5→10 abre um marco", marcosNovos("combatente", 5, 10).length, 1);
+igual("combatente 5→10 é habilidade de trilha", marcosNovos("combatente", 5, 10)[0].rotulo, "Habilidade de Trilha");
+igual("ocultista 20→25 abre 2º círculo", marcosNovos("ocultista", 20, 25)[0].rotulo, "2º Círculo");
+igual("nexalto não abre nada em 5→5", marcosNovos("combatente", 5, 5).length, 0);
+
+console.log("");
+console.log(falhas === 0 ? "TUDO CERTO" : `${falhas} FALHA(S)`);
+process.exit(falhas === 0 ? 0 : 1);

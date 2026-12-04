@@ -13,3 +13,10 @@ estudio-voz/tsconfig.tsbuildinfo
 estudio-voz/.env
 estudio-voz/.env.*.local
 entregas/
+
+# mesa ordem
+mesa-ordem/node_modules
+mesa-ordem/.next
+mesa-ordem/.env
+mesa-ordem/.env.*.local
+mesa-ordem/next-env.d.ts
