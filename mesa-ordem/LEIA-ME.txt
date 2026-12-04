@@ -170,3 +170,9 @@ O grupo testou a 1.0 e devolveu seis coisas. O que foi feito:
     direto na ficha ou no painel de quem já tem sessão no celular; quem não
     tem vê a caixa de código. Não é link quebrado: é sessão antiga no
     navegador. "Sair" agora limpa de verdade (recarrega a página).
+
+  • PERÍCIA "SÓ TREINADO" AGORA BLOQUEIA (10/12). Era só uma etiqueta: um leigo
+    em Medicina apertava "rolar" e o site rolava. Agora o botão fica travado e
+    escrito "sem treino", e a rota do servidor recusa também (não adianta
+    chamar por fora). Testado: Bruna sem treino em Medicina → 400 com a
+    explicação; Luta, que ela treina, rola normal (17+5 = 22).

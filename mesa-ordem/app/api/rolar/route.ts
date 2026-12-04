@@ -1,6 +1,13 @@
 import { inserir, buscarUm, apagar } from "@/lib/servidor/supa";
 import { lerPapel, campanhaDaMesa } from "@/lib/acesso";
-import { prepararTeste, rolarLivre, rolarTeste, nomeDeGrau, type FichaBase } from "@/lib/regras";
+import {
+  PERICIAS,
+  prepararTeste,
+  rolarLivre,
+  rolarTeste,
+  nomeDeGrau,
+  type FichaBase,
+} from "@/lib/regras";
 import type { Personagem, Rolagem } from "@/lib/tipos";
 
 /** Roda os dados no servidor — assim todo mundo vê a mesma rolagem no histórico. */
@@ -42,6 +49,13 @@ export async function POST(req: Request) {
         )
       : null;
     const grau = Math.max(0, Math.min(3, Number(treinada?.grau ?? corpo.grau ?? 0)));
+    const info = PERICIAS.find((x) => x.nome === nomePericia);
+    if (info?.somenteTreinada && grau === 0) {
+      return Response.json(
+        { erro: `${nomePericia} só pode ser tentada por quem tem treino.` },
+        { status: 400 },
+      );
+    }
     const teste = prepararTeste(
       ficha as unknown as FichaBase,
       nomePericia,

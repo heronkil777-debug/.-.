@@ -477,10 +477,15 @@ export function FichaCompleta({
                   </select>
                   <button
                     className="pequeno"
+                    disabled={Boolean(x.somenteTreinada) && x.grau === 0}
                     onClick={() => void rolarPericia(x.nome, x.grau, x.atributo)}
-                    title={`rolar ${x.nome}`}
+                    title={
+                      x.somenteTreinada && x.grau === 0
+                        ? `${x.nome} só pode ser tentada por quem tem treino — o livro não permite tentar sem`
+                        : `rolar ${x.nome}`
+                    }
                   >
-                    rolar
+                    {x.somenteTreinada && x.grau === 0 ? "sem treino" : "rolar"}
                   </button>
                 </div>
               );
