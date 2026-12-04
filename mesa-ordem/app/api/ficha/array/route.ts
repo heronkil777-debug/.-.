@@ -30,7 +30,8 @@ export async function PUT(req: Request) {
   if (!linhas.length) return Response.json({ ok: true, linhas: [] });
 
   const prontas = linhas.map((l, i) => {
-    const base: Linha = { personagem_id: personagem, ordem: i };
+    // a tabela "pericia" é chaveada por (personagem_id, nome): não tem id nem ordem
+    const base: Linha = tabela === "pericia" ? { personagem_id: personagem } : { personagem_id: personagem, ordem: i };
     if (tabela === "pericia") {
       base.nome = String(l.nome ?? "").trim();
       base.grau = Math.max(0, Math.min(3, Number(l.grau ?? 0)));
@@ -62,6 +63,8 @@ export async function GET(req: Request) {
   if (!TABELAS.has(tabela) || !personagem) {
     return Response.json({ erro: "Pedido inválido." }, { status: 400 });
   }
-  const linhas = await buscar(`${tabela}?personagem_id=eq.${personagem}&order=ordem.asc`);
+  // pericia não tem coluna de ordem; fica na ordem do nome
+  const ordenacao = tabela === "pericia" ? "order=nome.asc" : "order=ordem.asc";
+  const linhas = await buscar(`${tabela}?personagem_id=eq.${personagem}&${ordenacao}`);
   return Response.json({ linhas });
 }

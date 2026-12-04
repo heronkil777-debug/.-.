@@ -32,12 +32,17 @@ export async function GET() {
   const [personagensTodas, periciasTodas, itensTodos, poderesTodos, npcs, ameacas, handoutsTodos, mapas, combates, rolagens] =
     await Promise.all([
       buscar<Acervo["personagens"]>(`personagem?campanha_id=eq.${cid}&order=criado_em.asc`),
-      buscar<Acervo["pericias"]>("pericia?select=*"),
+      buscar<Acervo["pericias"]>("pericia?select=*&order=nome.asc"),
       buscar<Acervo["itens"]>("item?select=*&order=ordem.asc"),
       buscar<Acervo["poderes"]>("poder?select=*&order=ordem.asc"),
       mestre ? buscar<Acervo["npcs"]>(`npc?campanha_id=eq.${cid}&order=criado_em.asc`) : Promise.resolve([]),
-      buscar<Acervo["ameacas"]>(`ameaca?campanha_id=eq.${cid}&order=nome.asc`),
-      buscar<Acervo["handouts"]>(`handout?campanha_id=eq.${cid}&order=criado_em.asc`),
+      mestre ? buscar<Acervo["ameacas"]>(`ameaca?campanha_id=eq.${cid}&order=nome.asc`) : Promise.resolve([]),
+      // o jogador não pode nem receber o handout secreto de outro: filtra no banco
+      buscar<Acervo["handouts"]>(
+        mestre
+          ? `handout?campanha_id=eq.${cid}&order=criado_em.asc`
+          : `handout?campanha_id=eq.${cid}&or=(para_personagem.is.null,para_personagem.eq.${idPersonagem})&order=criado_em.asc`,
+      ),
       mestre ? buscar<Acervo["mapas"]>(`mapa?campanha_id=eq.${cid}&order=criado_em.asc`) : Promise.resolve([]),
       buscar<Combate[]>(`combate?campanha_id=eq.${cid}&ativo=eq.true&order=criado_em.desc&limit=1`),
       buscar<Acervo["rolagens"]>(`rolagem?campanha_id=eq.${cid}&order=criado_em.desc&limit=30`),
@@ -64,7 +69,9 @@ export async function GET() {
     poderes: poderesTodos.filter((p) => meus.has(p.personagem_id)),
     npcs,
     ameacas,
-    handouts: handoutsTodos.filter((h) => mestre || !h.para_personagem || h.para_personagem === idPersonagem),
+    handouts: mestre
+      ? handoutsTodos
+      : handoutsTodos.filter((h) => !h.para_personagem || h.para_personagem === idPersonagem),
     mapas,
     combate,
     participantes,

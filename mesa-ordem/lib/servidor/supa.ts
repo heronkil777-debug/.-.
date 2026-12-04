@@ -28,12 +28,47 @@ async function ler<T>(res: Response): Promise<T> {
   return (texto ? JSON.parse(texto) : null) as T;
 }
 
+/**
+ * O app chama o atributo de "agilidade" (é o nome no livro). No banco a coluna
+ * se chama "agi". A tradução fica aqui, num lugar só, para as telas e as rotas
+ * continuarem falando a língua do livro.
+ */
+const COLUNAS: Record<string, string> = { agilidade: "agi" };
+
+export function paraBanco(campo: string): string {
+  return COLUNAS[campo] ?? campo;
+}
+
+export function doBanco<T>(linha: T): T {
+  if (!linha || typeof linha !== "object") return linha;
+  const l = linha as Record<string, unknown>;
+  if (!("agi" in l)) return linha;
+  if ("agilidade" in l) return linha;
+  return { ...(l as object), agilidade: l.agi } as T;
+}
+
+/** Traduz um objeto ou uma lista vinda do banco para os nomes do app. */
+function traduzir(valor: unknown): unknown {
+  if (Array.isArray(valor)) return valor.map((v) => traduzir(v));
+  return doBanco(valor);
+}
+
+/** Traduz o que vai ser gravado (só a coluna do atributo muda de nome). */
+function paraOBanco(dados: unknown): unknown {
+  if (Array.isArray(dados)) return dados.map((d) => paraOBanco(d));
+  if (!dados || typeof dados !== "object") return dados;
+  const d = dados as Record<string, unknown>;
+  if (!("agilidade" in d)) return dados;
+  const { agilidade, ...resto } = d;
+  return { ...resto, agi: agilidade };
+}
+
 export async function buscar<T>(caminho: string): Promise<T> {
   const res = await fetch(`${URL_BASE}/rest/v1/${caminho}`, {
     headers: cabecalhos(),
     cache: "no-store",
   });
-  return ler<T>(res);
+  return traduzir(await ler<T>(res)) as T;
 }
 
 /** Uma linha só; devolve null quando não existe. */
@@ -46,9 +81,9 @@ export async function inserir<T>(tabela: string, dados: unknown): Promise<T> {
   const res = await fetch(`${URL_BASE}/rest/v1/${tabela}`, {
     method: "POST",
     headers: cabecalhos({ Prefer: "return=representation" }),
-    body: JSON.stringify(dados),
+    body: JSON.stringify(paraOBanco(dados)),
   });
-  return ler<T>(res);
+  return traduzir(await ler<T>(res)) as T;
 }
 
 export async function alterar<T>(
@@ -59,9 +94,9 @@ export async function alterar<T>(
   const res = await fetch(`${URL_BASE}/rest/v1/${tabela}?${filtro}`, {
     method: "PATCH",
     headers: cabecalhos({ Prefer: "return=representation" }),
-    body: JSON.stringify(dados),
+    body: JSON.stringify(paraOBanco(dados)),
   });
-  return ler<T[]>(res);
+  return (await traduzir(await ler<T[]>(res))) as T[];
 }
 
 export async function apagar(tabela: string, filtro: string): Promise<void> {
