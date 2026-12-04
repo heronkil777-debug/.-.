@@ -1396,3 +1396,106 @@ tr:last-child td {
     justify-content: center;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   "O grupo": barras de vida, esforço e sanidade de cada agente
+   (o jogador vê o quadro da mesa; a ficha alheia continua fechada)
+--------------------------------------------------------------------------- */
+
+.equipe-linha {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.equipe-linha:last-child {
+  border-bottom: 0;
+}
+
+.equipe-linha.limite {
+  background: var(--sangue-fundo);
+  border-radius: var(--raio-pequeno);
+  padding-left: 0.45rem;
+  padding-right: 0.45rem;
+}
+
+.equipe-quem {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.equipe-quem b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.equipe-quem span {
+  font-size: 0.76rem;
+  color: var(--tinta-fraca);
+}
+
+.equipe-barras {
+  display: grid;
+  gap: 0.22rem;
+}
+
+.equipe-barra {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr 4.2rem;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.equipe-rotulo {
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: var(--tinta-fraca);
+}
+
+.equipe-num {
+  font-size: 0.74rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.equipe-aviso {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--vermelho);
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .equipe-linha {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "quem aviso"
+      "barras barras";
+  }
+  .equipe-quem { grid-area: quem; }
+  .equipe-aviso { grid-area: aviso; }
+  .equipe-barras { grid-area: barras; }
+}
+
+/* quadro "o que cada código faz" na entrada */
+.tres-codigos {
+  padding: 0.7rem 0.8rem;
+}
+
+.tres-linha {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-size: 0.84rem;
+  padding: 0.18rem 0;
+}
+
+.tres-linha > span:first-child {
+  flex: 0 0 auto;
+}

@@ -31,6 +31,9 @@ const CAMPOS = new Set([
   "defesa_bonus",
   "origem",
   "trilha",
+  "trilha_pv",
+  "trilha_pe",
+  "trilha_san",
   "nota",
   "retrato",
   "marcos",
@@ -47,12 +50,26 @@ const NUMERO = new Set([
   "pe_bonus",
   "san_bonus",
   "defesa_bonus",
+  "trilha_pv",
+  "trilha_pe",
+  "trilha_san",
 ]);
+
+/** Campos que são texto (o resto dos CAMPOS é número ou JSON). */
+const TEXTO = new Set(["nome", "jogador", "origem", "trilha", "nota", "retrato"]);
 
 function limpar(entrada: Record<string, unknown>): Record<string, unknown> {
   const saida: Record<string, unknown> = {};
   for (const [chave, valor] of Object.entries(entrada)) {
     if (!CAMPOS.has(chave)) continue;
+    if (!TEXTO.has(chave) && !NUMERO.has(chave)) {
+      saida[chave] = valor; // classe, marcos
+      continue;
+    }
+    if (TEXTO.has(chave)) {
+      saida[chave] = String(valor ?? "");
+      continue;
+    }
     if (NUMERO.has(chave)) {
       const n = typeof valor === "number" ? valor : parseInt(String(valor ?? ""), 10);
       if (!Number.isFinite(n)) continue;
@@ -141,9 +158,21 @@ export async function PATCH(req: Request) {
   const atual = await buscarUm<Personagem>(`personagem?select=*&id=eq.${id}`);
   if (!atual) return Response.json({ erro: "Ficha não existe." }, { status: 404 });
 
-  // mudou NEX ou atributo? o máximo cresce, e a vida/esforço/sanidade sobem junto
+  // o motor de regras fala trilhaPv; o pedido chega como trilha_pv (nome da coluna).
+  // A linha que veio do banco já traz os dois nomes; aqui só completa o que chegou agora.
+  const juntar = (base: Record<string, unknown>, novo: Record<string, unknown>) => {
+    const fora: Record<string, unknown> = { ...base, ...novo };
+    if (novo.trilha_pv !== undefined) fora.trilhaPv = novo.trilha_pv;
+    if (novo.trilha_pe !== undefined) fora.trilhaPe = novo.trilha_pe;
+    if (novo.trilha_san !== undefined) fora.trilhaSan = novo.trilha_san;
+    return fora;
+  };
+
+  // mudou NEX, atributo, trilha ou bônus? o máximo cresce, e a vida/esforço/sanidade sobem junto
   const antes = derivados(atual);
-  const depois = derivados({ ...atual, ...dados } as Personagem);
+  const depois = derivados(
+    juntar(atual as unknown as Record<string, unknown>, dados) as unknown as Personagem,
+  );
 
   const repor = (atualAgora: number | null, maxAntes: number, maxDepois: number) => {
     const valor = atualAgora ?? maxAntes;

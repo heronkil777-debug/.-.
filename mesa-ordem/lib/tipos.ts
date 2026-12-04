@@ -22,6 +22,10 @@ export type Personagem = {
   defesa_bonus: number;
   origem: string;
   trilha: string;
+  /** ajuste da trilha (vale o que a ficha mostra: o livro muda por faixa de NEX) */
+  trilha_pv: number;
+  trilha_pe: number;
+  trilha_san: number;
   nota: string;
   retrato: string | null;
   marcos: Record<string, string>;
@@ -144,6 +148,20 @@ export type Acervo = {
   mapas: Mapa[];
   combate: Combate | null;
   participantes: Participante[];
+  /** resumo dos agentes da mesa (o jogador vê o grupo sem ver a ficha alheia) */
+  equipe?: {
+    id: string;
+    nome: string;
+    jogador: string;
+    classe: string;
+    nex: number;
+    pv: number;
+    pvMax: number;
+    pe: number;
+    peMax: number;
+    san: number;
+    sanMax: number;
+  }[];
   /** qual mapa o mestre soltou para o grupo ver (null = nenhum) */
   mapaAtual?: string | null;
   /** o combate mais recente já encerrado (para o "retomar" do mestre) */

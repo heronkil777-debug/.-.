@@ -13,6 +13,9 @@ import {
   rolarTeste,
   prepararTeste,
   marcosNovos,
+  TRILHAS,
+  acharTrilha,
+  trilhasDaClasse,
 } from "./regras.ts";
 
 let falhas = 0;
@@ -154,6 +157,55 @@ igual("combatente 5→10 abre um marco", marcosNovos("combatente", 5, 10).length
 igual("combatente 5→10 é habilidade de trilha", marcosNovos("combatente", 5, 10)[0].rotulo, "Habilidade de Trilha");
 igual("ocultista 20→25 abre 2º círculo", marcosNovos("ocultista", 20, 25)[0].rotulo, "2º Círculo");
 igual("nexalto não abre nada em 5→5", marcosNovos("combatente", 5, 5).length, 0);
+
+/* ---- bônus e trilha somam no total ---- */
+const base = { classe: "combatente" as const, nex: 10, agilidade: 1, forca: 2, intelecto: 1, presenca: 1, vigor: 2 };
+const semNada = derivados(base);
+igual(
+  "bônus extra de PV entra no máximo",
+  derivados({ ...base, pvBonus: 5 }).pvMax,
+  semNada.pvMax + 5,
+);
+igual(
+  "efeito da trilha entra no máximo de PE",
+  derivados({ ...base, trilhaPe: 3 }).peMax,
+  semNada.peMax + 3,
+);
+igual(
+  "efeito da trilha entra no máximo de SAN",
+  derivados({ ...base, trilhaSan: 2 }).sanMax,
+  semNada.sanMax + 2,
+);
+igual("trilha negativa desconta", derivados({ ...base, trilhaPv: -1 }).pvMax, semNada.pvMax - 1);
+
+/* a ficha manda o nome do banco (pv_bonus): precisa somar também, senão o
+   campo "PV extra" existe na tela e não muda nada */
+igual(
+  "pv_bonus (nome do banco) soma no máximo",
+  derivados({ ...base, pv_bonus: 4 }).pvMax,
+  semNada.pvMax + 4,
+);
+igual(
+  "trilha_pv (nome do banco) soma no máximo",
+  derivados({ ...base, trilha_pv: 2 }).pvMax,
+  semNada.pvMax + 2,
+);
+igual(
+  "defesa_bonus (nome do banco) soma na defesa",
+  derivados({ ...base, defesa_bonus: 3 }).defesa,
+  semNada.defesa + 3,
+);
+igual(
+  "PV extra + trilha somam juntos",
+  derivados({ ...base, pv_bonus: 3, trilha_pv: 2 }).pvMax,
+  semNada.pvMax + 5,
+);
+
+/* ---- trilhas ---- */
+igual("combatente tem 5 trilhas", trilhasDaClasse("combatente").length, 5);
+igual("ocultista tem 5 trilhas", trilhasDaClasse("ocultista").length, 5);
+igual("toda trilha tem resumo", TRILHAS.every((t) => t.resumo.length > 10), true);
+igual("achar trilha ignora caixa", acharTrilha("  ANIQUILADOR ")?.nome, "Aniquilador");
 
 console.log("");
 console.log(falhas === 0 ? "TUDO CERTO" : `${falhas} FALHA(S)`);

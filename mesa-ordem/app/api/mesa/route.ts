@@ -2,6 +2,7 @@ import { buscar, buscarUm as buscarLinha, configurado } from "@/lib/servidor/sup
 import { lerPapel, campanhaDaMesa } from "@/lib/acesso";
 import { buscarUm } from "@/lib/servidor/supa";
 import type { Acervo, Combate, Participante } from "@/lib/tipos";
+import { derivados } from "@/lib/regras";
 
 /** Tudo que a mesa precisa, em uma chamada só. */
 export async function GET() {
@@ -82,8 +83,29 @@ export async function GET() {
     }
   }
 
+  /* resumo do grupo: o jogador enxerga quem mais está na mesa (vida, esforço,
+     sanidade), sem receber a ficha inteira de ninguém. Barra de PV do colega é
+     informação de mesa, não segredo. */
+  const equipe = personagensTodas.map((p) => {
+    const d = derivados(p);
+    return {
+      id: p.id,
+      nome: p.nome,
+      jogador: p.jogador,
+      classe: p.classe,
+      nex: p.nex,
+      pv: p.pv_atual ?? d.pvMax,
+      pvMax: d.pvMax,
+      pe: p.pe_atual ?? d.peMax,
+      peMax: d.peMax,
+      san: p.san_atual ?? d.sanMax,
+      sanMax: d.sanMax,
+    };
+  });
+
   const acervo: Acervo = {
     campanha,
+    equipe,
     mapaAtual: noAr?.mapa_atual ?? null,
     personagens: visiveis,
     pericias: periciasTodas.filter((p) => meus.has(p.personagem_id)),

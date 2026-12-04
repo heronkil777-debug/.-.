@@ -47,7 +47,13 @@ export default async function Fichas() {
                   </Link>
                   <div className="fraco" style={{ fontSize: "0.78rem" }}>
                     {p.jogador || "sem jogador"} · {p.classe} · NEX {p.nex}%
+                    {p.trilha ? ` · trilha: ${p.trilha}` : ""}
                   </div>
+                  {p.nex >= 10 && !p.trilha ? (
+                    <div className="etiqueta amarelo" style={{ marginTop: "0.25rem" }}>
+                      trilha em aberto ({p.nex}%)
+                    </div>
+                  ) : null}
                 </div>
                 <Link className="botao pequeno" href={`/m/fichas/${p.id}`}>
                   abrir

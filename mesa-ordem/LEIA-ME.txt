@@ -125,3 +125,48 @@ Notas anteriores (1.6): limite de PV/PE/SAN no servidor, botão de apagar
 ficha, rodada a pé do mapa (9 m), handout revogado fechando sozinho.
 Notas anteriores (1.5): painel "Na hora do susto" (PV/PE/SAN na mão do
 mestre). (1.4): histórico de dados nos dois lados. (1.3): DT do jogador.
+
+--------------------------------------------------------------------
+NOTA DESTA VERSÃO (1.9) — a lista que o grupo mandou
+--------------------------------------------------------------------
+O grupo testou a 1.0 e devolveu seis coisas. O que foi feito:
+
+  • TRILHA (antes era texto livre). No NEX 10% aparece um seletor com as
+    trilhas da classe, cada uma com uma linha do que faz. Abaixo do seletor
+    ficam três campos (PV, PE, SAN) com o efeito da trilha NO TOTAL — já vêm
+    preenchidos com uma sugestão e podem ser corrigidos por você, porque o
+    livro muda o efeito conforme a faixa de NEX. A ficha do mestre mostra
+    "trilha em aberto" para quem passou do NEX 10% e não escolheu.
+    ATENÇÃO: os resumos das 15 trilhas são aproximações minhas, não cópia do
+    livro. Confira o nome e o efeito antes de usar em mesa.
+
+  • BÔNUS EXTRA DE PV/PE/SAN. Existiam, mas escondidos dentro de um
+    "ajustes finos" fechado. Agora ficam à vista em Anotações, com o aviso de
+    que somam no total. E — isto era um furo de verdade — o campo "PV extra"
+    NUNCA somava: a ficha mandava pv_bonus e o motor lia pvBonus. Consertado
+    e coberto por teste (PV extra 3 + trilha 2 = +5 no limite).
+
+  • "TEM HABILIDADES QUE MUDAM PV E PE". É isso mesmo: o NEX muda os totais.
+    O que melhorou: quando o máximo sobe, a vida/esforço/sanidade sobem junto
+    pela diferença, então subir de NEX não deixa o agente com a barra
+    "furada". E cada marco do NEX tem agora uma linha para escrever a escolha
+    (qual poder, qual aumento) — antes só o rótulo aparecia.
+
+  • LINK DO MESTRE E DA FICHA. Os três códigos continuam entrando pelo mesmo
+    campo (é o que faz colar qualquer coisa funcionar), mas a tela de entrada
+    agora explica os três em um quadro: MESTRE-XXXX-XXXX (mesa inteira, não
+    vai no grupo), seis letras (uma ficha) e o link de convite (cria ficha).
+    E o link do jogador é /entrar?c=CODIGO: o link do mestre é o mesmo
+    endereço com o código dele, então "primeiro e segundo link iguais" era
+    isso — agora o papel está escrito na tela.
+
+  • ABA "GRUPO" (novo, e resolve uma coisa que o grupo pediu sem pedir: "no
+    bloco do mestre"). O jogador não tinha como ver a vida dos colegas. Agora
+    tem: barras de PV/PE/SAN de cada agente, atualizando a cada 8 segundos,
+    com aviso de caído / sanidade zerada. Só barra — perícia, item e história
+    de cada ficha continuam fechados.
+
+  • LINK ERRADO. O endereço que o grupo recebeu (mesa-taupe.vercel.app) abre
+    direto na ficha ou no painel de quem já tem sessão no celular; quem não
+    tem vê a caixa de código. Não é link quebrado: é sessão antiga no
+    navegador. "Sair" agora limpa de verdade (recarrega a página).

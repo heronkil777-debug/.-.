@@ -115,6 +115,17 @@ export type FichaBase = {
   peBonus?: number;
   sanBonus?: number;
   defesaBonus?: number;
+  trilhaPv?: number;
+  trilhaPe?: number;
+  trilhaSan?: number;
+  /** a ficha guarda no banco com este nome; aceitar os dois evita "bônus que não soma" */
+  pv_bonus?: number;
+  pe_bonus?: number;
+  san_bonus?: number;
+  defesa_bonus?: number;
+  trilha_pv?: number;
+  trilha_pe?: number;
+  trilha_san?: number;
 };
 
 export function derivados(f: FichaBase): Derivados {
@@ -123,12 +134,18 @@ export function derivados(f: FichaBase): Derivados {
   const vigor = Math.max(0, f.vigor);
   const presenca = Math.max(0, f.presenca);
 
+  /* o extra pode chegar como pvBonus (motor) ou pv_bonus (linha do banco) */
+  const extra = (a?: number, b?: number) => Number(a ?? b ?? 0) || 0;
+
   const pvMax =
-    m.pvInicial + vigor + ganhos * (m.pvPorNex + vigor) + (f.pvBonus ?? 0);
+    m.pvInicial + vigor + ganhos * (m.pvPorNex + vigor) +
+    extra(f.pvBonus, f.pv_bonus) + extra(f.trilhaPv, f.trilha_pv);
   const peMax =
-    m.peInicial + presenca + ganhos * (m.pePorNex + presenca) + (f.peBonus ?? 0);
-  const sanMax = m.sanInicial + ganhos * m.sanPorNex + (f.sanBonus ?? 0);
-  const defesa = 10 + Math.max(0, f.agilidade) + (f.defesaBonus ?? 0);
+    m.peInicial + presenca + ganhos * (m.pePorNex + presenca) +
+    extra(f.peBonus, f.pe_bonus) + extra(f.trilhaPe, f.trilha_pe);
+  const sanMax =
+    m.sanInicial + ganhos * m.sanPorNex + extra(f.sanBonus, f.san_bonus) + extra(f.trilhaSan, f.trilha_san);
+  const defesa = 10 + Math.max(0, f.agilidade) + extra(f.defesaBonus, f.defesa_bonus);
 
   return {
     pvMax: Math.max(1, pvMax),
@@ -418,3 +435,54 @@ export const AJUDA = {
     "PV, PE e Sanidade sobem junto — o site recalcula sozinho.",
   ],
 };
+
+/* ---------- trilhas ---------- */
+
+/**
+ * Trilhas do livro, por classe.
+ *
+ * O jogo pede a escolha no NEX 10%. A ficha guarda só o nome; o efeito da
+ * trilha entra como bônus de PV/PE/SAN (campo editável "ajustes finos"), porque
+ * o livro dá coisas diferentes em cada faixa e o mestre tem a última palavra.
+ */
+export type TrilhaInfo = {
+  nome: string;
+  classe: Classe;
+  /** uma linha do que ela faz, para escolher sem abrir o livro */
+  resumo: string;
+  /** sugestão de ajuste nos totais (o mestre pode mudar na ficha) */
+  bonus?: { pv?: number; pe?: number; san?: number };
+};
+
+export const TRILHAS: TrilhaInfo[] = [
+  /* combatente */
+  { nome: "Aniquilador", classe: "combatente", resumo: "Bate mais forte: dano extra e ataque que ignora parte da defesa.", bonus: { pv: 2 } },
+  { nome: "Combatente de Choque", classe: "combatente", resumo: "Feito para a linha de frente: aguenta pancada e empurra o inimigo." },
+  { nome: "Guerreiro Urbano", classe: "combatente", resumo: "Luta em corredor, escada e telhado sem perder o passo." },
+  { nome: "Operações Especiais", classe: "combatente", resumo: "Treinamento militar: precisão, tática e resistência física." },
+  { nome: "Tropa de Choque", classe: "combatente", resumo: "Escudo e porrete: protege quem está atrás e domina o espaço." },
+  /* especialista */
+  { nome: "Atirador de Elite", classe: "especialista", resumo: "Mira e respira: dano alto à distância, um tiro por vez." },
+  { nome: "Infiltrador", classe: "especialista", resumo: "Entra e sai sem ser visto; ataca de onde ninguém espera." },
+  { nome: "Médico de Campo", classe: "especialista", resumo: "Cura e estabiliza em combate. O grupo aguenta mais uma rodada." },
+  { nome: "Negociador", classe: "especialista", resumo: "Resolve com palavra: convence, blefa e compra tempo." },
+  { nome: "Técnico", classe: "especialista", resumo: "Máquinas, eletrônica e sabotagem: conserta e desliga o que precisa." },
+  /* ocultista */
+  { nome: "Conduíte", classe: "ocultista", resumo: "Canaliza o Outro Lado: mais energia para ritual, menos corpo." },
+  { nome: "Flagelador", classe: "ocultista", resumo: "Paga o preço com o próprio corpo: mais esforço, menos vida.", bonus: { pe: 2, pv: -1 } },
+  { nome: "Graduado", classe: "ocultista", resumo: "Estudo antes do ritual: mais rituais e mais sanidade para aguentar." },
+  { nome: "Intuitivo", classe: "ocultista", resumo: "Sente antes de entender: reage rápido ao paranormal." },
+  { nome: "Lâmina Paranormal", classe: "ocultista", resumo: "Mistura ritual e faca; entra no corpo a corpo sem medo.", bonus: { pv: 1 } },
+];
+
+export function trilhasDaClasse(classe: Classe): TrilhaInfo[] {
+  return TRILHAS.filter((t) => t.classe === classe);
+}
+
+export function acharTrilha(nome: string): TrilhaInfo | undefined {
+  const alvo = nome.trim().toLowerCase();
+  return TRILHAS.find((t) => t.nome.toLowerCase() === alvo);
+}
+
+/** A trilha só pode ser escolhida a partir do NEX 10%. */
+export const NEX_DA_TRILHA = 10;

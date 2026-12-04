@@ -39,12 +39,20 @@ export function paraBanco(campo: string): string {
   return COLUNAS[campo] ?? campo;
 }
 
+/**
+ * O contrário: o motor de regras fala camelCase (trilhaPv) e a linha do banco
+ * fala snake_case (trilha_pv). Em vez de espalhar conversão por seis telas de
+ * cálculo de PV, todo mundo passa por aqui.
+ */
 export function doBanco<T>(linha: T): T {
   if (!linha || typeof linha !== "object") return linha;
   const l = linha as Record<string, unknown>;
-  if (!("agi" in l)) return linha;
-  if ("agilidade" in l) return linha;
-  return { ...(l as object), agilidade: l.agi } as T;
+  const fora: Record<string, unknown> = { ...l };
+  if (!("agilidade" in fora) && "agi" in fora) fora.agilidade = l.agi;
+  if ("trilha_pv" in fora) fora.trilhaPv = Number(fora.trilha_pv ?? 0);
+  if ("trilha_pe" in fora) fora.trilhaPe = Number(fora.trilha_pe ?? 0);
+  if ("trilha_san" in fora) fora.trilhaSan = Number(fora.trilha_san ?? 0);
+  return fora as T;
 }
 
 /** Traduz um objeto ou uma lista vinda do banco para os nomes do app. */
@@ -57,10 +65,13 @@ function traduzir(valor: unknown): unknown {
 function paraOBanco(dados: unknown): unknown {
   if (Array.isArray(dados)) return dados.map((d) => paraOBanco(d));
   if (!dados || typeof dados !== "object") return dados;
-  const d = dados as Record<string, unknown>;
-  if (!("agilidade" in d)) return dados;
-  const { agilidade, ...resto } = d;
-  return { ...resto, agi: agilidade };
+  const { agilidade, trilhaPv, trilhaPe, trilhaSan, ...resto } = dados as Record<string, unknown>;
+  const fora: Record<string, unknown> = { ...resto };
+  if (agilidade !== undefined) fora.agi = agilidade;
+  if (trilhaPv !== undefined) fora.trilha_pv = trilhaPv;
+  if (trilhaPe !== undefined) fora.trilha_pe = trilhaPe;
+  if (trilhaSan !== undefined) fora.trilha_san = trilhaSan;
+  return fora;
 }
 
 export async function buscar<T>(caminho: string): Promise<T> {

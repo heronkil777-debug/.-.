@@ -16,6 +16,7 @@ const ABAS_MESTRE = [
 
 const ABAS_JOGADOR = [
   { href: "/f", nome: "Minha ficha" },
+  { href: "/f/grupo", nome: "Grupo" },
   { href: "/f/dados", nome: "Dados" },
   { href: "/f/handouts", nome: "Handouts" },
   { href: "/f/mapa", nome: "Mapa" },

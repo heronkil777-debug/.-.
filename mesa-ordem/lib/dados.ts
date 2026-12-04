@@ -1,4 +1,5 @@
 import { buscar, buscarUm } from "./servidor/supa";
+import { derivados } from "./regras";
 import type {
   Acervo,
   Ameaca,
@@ -13,6 +14,26 @@ import type {
   Poder,
   Rolagem,
 } from "./tipos";
+
+/** Resumo curto de cada agente: só o que aparece no painel do grupo. */
+function resumoDoGrupo(personagens: Personagem[]): NonNullable<Acervo["equipe"]> {
+  return personagens.map((p) => {
+    const d = derivados(p);
+    return {
+      id: p.id,
+      nome: p.nome,
+      jogador: p.jogador,
+      classe: p.classe,
+      nex: p.nex,
+      pv: p.pv_atual ?? d.pvMax,
+      pvMax: d.pvMax,
+      pe: p.pe_atual ?? d.peMax,
+      peMax: d.peMax,
+      san: p.san_atual ?? d.sanMax,
+      sanMax: d.sanMax,
+    };
+  });
+}
 
 /** Carrega tudo para o mestre, direto do banco (sem passar pela API). */
 export async function acervoDoMestre(campanhaId: string): Promise<Acervo> {
@@ -43,6 +64,7 @@ export async function acervoDoMestre(campanhaId: string): Promise<Acervo> {
 
   return {
     campanha: { ...(campanha ?? { id: campanhaId, nome: "Mesa" }), codigo_mestre: "" },
+    equipe: resumoDoGrupo(personagens),
     personagens,
     pericias: pericias.filter((p) => visiveis.has(p.personagem_id)),
     itens: itens.filter((i) => visiveis.has(i.personagem_id)),
@@ -60,7 +82,7 @@ export async function acervoDoMestre(campanhaId: string): Promise<Acervo> {
 
 /** Carrega a ficha de um jogador (só a dele, mais o que é público da mesa). */
 export async function acervoDoJogador(campanhaId: string, personagemId: string): Promise<Acervo> {
-  const [campanha, personagem, pericias, itens, poderes, handouts, mapasDoJogador, noAr, combates, rolagens] =
+  const [campanha, personagem, pericias, itens, poderes, handouts, mapasDoJogador, noAr, combates, rolagens, todosDaMesa] =
     await Promise.all([
       buscarUm<{ id: string; nome: string }>("campanha?select=id,nome&limit=1"),
       buscarUm<Personagem>(`personagem?select=*&id=eq.${personagemId}`),
@@ -73,6 +95,8 @@ export async function acervoDoJogador(campanhaId: string, personagemId: string):
       buscarUm<{ mapa_atual: string | null }>(`campanha?select=mapa_atual&id=eq.${campanhaId}`),
       buscar<Combate[]>(`combate?campanha_id=eq.${campanhaId}&ativo=eq.true&limit=1`),
       buscar<Rolagem[]>(`rolagem?campanha_id=eq.${campanhaId}&order=criado_em.desc&limit=40`),
+      // só para o resumo de vida/sanidade: a ficha alheia não vai junto
+      buscar<Personagem[]>(`personagem?campanha_id=eq.${campanhaId}&order=criado_em.asc`),
     ]);
 
   const combate = combates?.[0] ?? null;
@@ -82,6 +106,8 @@ export async function acervoDoJogador(campanhaId: string, personagemId: string):
 
   return {
     campanha: { ...(campanha ?? { id: campanhaId, nome: "Mesa" }), codigo_mestre: "" },
+    // o resumo de todos os agentes: barra de vida do colega é informação de mesa
+    equipe: resumoDoGrupo(todosDaMesa),
     personagens: personagem ? [personagem] : [],
     pericias,
     itens,

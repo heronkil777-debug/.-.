@@ -127,9 +127,34 @@ export default function Entrar() {
     <div className="app">
       <main className="conteudo entrada">
         <h1>Mesa</h1>
-        <p className="fraco" style={{ marginBottom: "1rem" }}>
+        <p className="fraco" style={{ marginBottom: "0.6rem" }}>
           Ficha, dados e combate de Ordem Paranormal. Sem usuário, sem senha: só o código.
         </p>
+
+        {/* três códigos chegam aqui pelo mesmo campo: dizer o que cada um abre
+            evita o mestre colar o próprio código no grupo do WhatsApp */}
+        <div className="cartao tres-codigos" style={{ marginBottom: "0.8rem" }}>
+          <div className="minusculo" style={{ marginBottom: "0.4rem" }}>
+            o que cada código faz
+          </div>
+          <div className="tres-linha">
+            <span className="mestre-chave-selo">mestre</span>
+            <span>
+              <b className="codigo-mestre-topo">MESTRE-XXXX-XXXX</b> — abre a mesa inteira e edita
+              qualquer ficha. <b>Este não vai no grupo.</b>
+            </span>
+          </div>
+          <div className="tres-linha">
+            <span className="etiqueta">ficha</span>
+            <span>
+              seis letras minúsculas (<b>ryucw7</b>) — abre só a ficha de um jogador.
+            </span>
+          </div>
+          <div className="tres-linha">
+            <span className="etiqueta">convite</span>
+            <span>o link <b>/entrar?c=…</b> que o mestre manda — cria a própria ficha.</span>
+          </div>
+        </div>
 
         {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
 

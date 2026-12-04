@@ -52,6 +52,9 @@ create table if not exists personagem (
   defesa_bonus   integer not null default 0,
   origem         text not null default '',
   trilha         text not null default '',
+  trilha_pv      integer not null default 0,   -- efeito da trilha no total
+  trilha_pe      integer not null default 0,
+  trilha_san     integer not null default 0,
   nota           text not null default '',
   retrato        text,
   marcos         jsonb not null default '{}'::jsonb,

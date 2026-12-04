@@ -8,7 +8,9 @@ import {
   ATRIBUTOS,
   CLASSES,
   GRAUS,
+  NEX_DA_TRILHA,
   NEX_VALORES,
+  acharTrilha,
   PERICIAS,
   derivados,
   dadosDoAtributo,
@@ -16,6 +18,7 @@ import {
   marcosAte,
   marcosNovos,
   nomeDeGrau,
+  trilhasDaClasse,
   type Classe,
   type FichaBase,
 } from "../regras";
@@ -75,6 +78,9 @@ export function FichaCompleta({
         "defesa_bonus",
         "origem",
         "trilha",
+        "trilha_pv",
+        "trilha_pe",
+        "trilha_san",
         "nota",
         "retrato",
         "marcos",
@@ -111,6 +117,23 @@ export function FichaCompleta({
     const max = recurso === "pv_atual" ? d.pvMax : recurso === "pe_atual" ? d.peMax : d.sanMax;
     const atual = (p[recurso] ?? max) as number;
     mudar(recurso, Math.max(0, Math.min(max, atual + delta)));
+  }
+
+  /* ---- trilha ---- */
+  /**
+   * Escolher a trilha já deixa o ajuste dela nos totais. O livro dá coisas
+   * diferentes por faixa de NEX, então isso é sugestão: o mestre corrige no
+   * campo de ajuste ao lado, e nada é escondido da ficha.
+   */
+  function aplicarTrilha(nome: string) {
+    const t = acharTrilha(nome);
+    setP((atual) => ({
+      ...atual,
+      trilha: nome,
+      trilha_pv: t?.bonus?.pv ?? 0,
+      trilha_pe: t?.bonus?.pe ?? 0,
+      trilha_san: t?.bonus?.san ?? 0,
+    }));
   }
 
   /* ---- perícias ---- */
@@ -649,16 +672,43 @@ export function FichaCompleta({
             <span className="fraco" style={{ fontSize: "0.78rem" }}>{classe.nome}</span>
           </div>
           <div className="lista">
-            {marcos.map((m) => (
-              <div className="item-lista" key={m.nex}>
-                <span className="etiqueta amarelo">{m.nex}%</span>
-                <div className="nome">
-                  <b>{m.rotulo}</b>
-                  {m.nota ? <span>{m.nota}</span> : null}
+            {marcos.map((m) => {
+              const escrito = (p.marcos ?? {})[String(m.nex)] ?? "";
+              const temRic = m.rotulo.includes("Poder de") || !m.nota;
+              return (
+                <div className="item-lista" key={m.nex} style={{ alignItems: "flex-start" }}>
+                  <span className="etiqueta amarelo">{m.nex}%</span>
+                  <div className="nome" style={{ flex: 1 }}>
+                    <b>{m.rotulo}</b>
+                    {m.nota ? <span>{m.nota}</span> : null}
+                    {temRic ? (
+                      <input
+                        value={escrito}
+                        disabled={trava}
+                        placeholder={
+                          m.rotulo.includes("Poder de")
+                            ? "qual poder você escolheu?"
+                            : "o que você escolheu ou ganhou aqui"
+                        }
+                        aria-label={`anotação do marco de ${m.nex}%`}
+                        onChange={(e) =>
+                          mudar("marcos", { ...(p.marcos ?? {}), [String(m.nex)]: e.target.value })
+                        }
+                        style={{ marginTop: "0.25rem", fontSize: "0.82rem" }}
+                      />
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
+
+          {p.nex < NEX_DA_TRILHA ? null : (
+            <p className="fraco" style={{ fontSize: "0.76rem", marginTop: "0.4rem" }}>
+              Marco em aberto é o que você escolhe: poder, aumento de atributo, grau. Escreva a
+              escolha na linha — fica na ficha e o mestre vê.
+            </p>
+          )}
           <p className="fraco" style={{ fontSize: "0.78rem", marginTop: "0.5rem" }}>
             Perícias que você treina nesta classe: {classe.pericias}. Em NEX 35% e 70% o grau sobe.
           </p>
@@ -675,14 +725,90 @@ export function FichaCompleta({
           </div>
           <div className="campo">
             <label htmlFor="trilha">Trilha</label>
-            <input
-              id="trilha"
-              value={p.trilha}
-              disabled={trava}
-              placeholder="escolhida no NEX 10%"
-              onChange={(e) => mudar("trilha", e.target.value)}
-            />
+            {p.nex < NEX_DA_TRILHA ? (
+              <>
+                <select id="trilha" value="" disabled aria-label="trilha (a partir do NEX 10%)">
+                  <option value="">escolhida no NEX {NEX_DA_TRILHA}%</option>
+                </select>
+                <span className="fraco" style={{ fontSize: "0.78rem" }}>
+                  A trilha abre no NEX {NEX_DA_TRILHA}%. Hoje você está em {p.nex}%.
+                </span>
+              </>
+            ) : (
+              <>
+                <select
+                  id="trilha"
+                  value={p.trilha}
+                  disabled={trava}
+                  onChange={(e) => aplicarTrilha(e.target.value)}
+                >
+                  <option value="">escolher a trilha…</option>
+                  {trilhasDaClasse(p.classe).map((t) => (
+                    <option key={t.nome} value={t.nome}>
+                      {t.nome}
+                    </option>
+                  ))}
+                  {p.trilha && !acharTrilha(p.trilha) ? (
+                    <option value={p.trilha}>{p.trilha} (escrita à mão)</option>
+                  ) : null}
+                </select>
+                {(() => {
+                  const t = acharTrilha(p.trilha);
+                  if (t) {
+                    return (
+                      <span className="fraco" style={{ fontSize: "0.78rem" }}>
+                        {t.resumo}
+                      </span>
+                    );
+                  }
+                  return (
+                    <span className="fraco" style={{ fontSize: "0.78rem" }}>
+                      A trilha muda PV, PE ou SAN conforme o livro: escolha e ajuste nos campos
+                      de efeito aqui logo abaixo.
+                    </span>
+                  );
+                })()}
+              </>
+            )}
           </div>
+          {p.trilha ? (
+            <div className="campo">
+              <label>Efeito da trilha no total (o livro muda por faixa de NEX)</label>
+              <div className="grade grade-3">
+                <div className="campo">
+                  <label htmlFor="trilha-pv">PV</label>
+                  <input
+                    id="trilha-pv"
+                    value={p.trilha_pv ?? 0}
+                    disabled={trava}
+                    inputMode="numeric"
+                    onChange={(e) => mudar("trilha_pv", parseInt(e.target.value, 10) || 0)}
+                  />
+                </div>
+                <div className="campo">
+                  <label htmlFor="trilha-pe">PE</label>
+                  <input
+                    id="trilha-pe"
+                    value={p.trilha_pe ?? 0}
+                    disabled={trava}
+                    inputMode="numeric"
+                    onChange={(e) => mudar("trilha_pe", parseInt(e.target.value, 10) || 0)}
+                  />
+                </div>
+                <div className="campo">
+                  <label htmlFor="trilha-san">SAN</label>
+                  <input
+                    id="trilha-san"
+                    value={p.trilha_san ?? 0}
+                    disabled={trava}
+                    inputMode="numeric"
+                    onChange={(e) => mudar("trilha_san", parseInt(e.target.value, 10) || 0)}
+                  />
+                </div>
+              </div>
+            </div>
+          ) : null}
+
           <div className="campo">
             <label htmlFor="nota">História e lembretes</label>
             <textarea
@@ -694,11 +820,11 @@ export function FichaCompleta({
             />
           </div>
 
-          <details>
-            <summary className="fraco" style={{ cursor: "pointer", fontSize: "0.82rem" }}>
-              ajustes finos (bônus de item, poder, ritual)
-            </summary>
-            <div className="grade grade-3" style={{ marginTop: "0.5rem" }}>
+          <div style={{ borderTop: "1px solid var(--linha)", paddingTop: "0.55rem", marginTop: "0.2rem" }}>
+            <div className="minusculo" style={{ marginBottom: "0.35rem" }}>
+              bônus extras de PV, PE e SAN (item, poder, ritual)
+            </div>
+            <div className="grade grade-3">
               <div className="campo">
                 <label>PV extra</label>
                 <input
@@ -727,7 +853,10 @@ export function FichaCompleta({
                 />
               </div>
             </div>
-          </details>
+            <p className="fraco" style={{ fontSize: "0.76rem", marginTop: "0.35rem" }}>
+              Soma direto no total da ficha: o limite de vida, esforço e sanidade muda na hora.
+            </p>
+          </div>
         </div>
       </div>
 
