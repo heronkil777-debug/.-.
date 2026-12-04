@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { mandar } from "../http";
 import type { Personagem } from "../tipos";
@@ -34,15 +34,33 @@ export function PainelDaCena({ fichas }: Props) {
   const [salvando, setSalvando] = useState<string>("");
   const [, iniciar] = useTransition();
 
+  // o valor mais novo de cada recurso, na hora: sem isso, dois toques rápidos
+  // em −5 partiam do mesmo número e um dos toques sumia (o mestre via −5 só)
+  const ultimo = useRef<Record<string, number>>({});
+
   // quando a página recarrega com dados novos, a tela acompanha
-  useEffect(() => setEstado(fichas), [fichas]);
+  useEffect(() => {
+    setEstado(fichas);
+    ultimo.current = {};
+  }, [fichas]);
+
+  const valorDe = (ficha: Props["fichas"][number], recurso: Recurso) => {
+    const cfg = RECURSO[recurso];
+    const max = cfg.max(ficha.derivados);
+    const guardado = ultimo.current[`${ficha.id}:${recurso}`];
+    const naTela = (
+      estado.find((x) => x.id === ficha.id) ?? ficha
+    )[cfg.campo] as number | null;
+    return Math.min(max, Math.max(0, guardado ?? naTela ?? max));
+  };
 
   async function ajustar(ficha: Props["fichas"][number], recurso: Recurso, delta: number) {
     const cfg = RECURSO[recurso];
     const max = cfg.max(ficha.derivados);
-    const atual = (ficha[cfg.campo] as number | null) ?? max;
+    const atual = valorDe(ficha, recurso);
     const novo = Math.max(0, Math.min(max, atual + delta));
     if (novo === atual) return;
+    ultimo.current[`${ficha.id}:${recurso}`] = novo;
 
     setErro("");
     setSalvando(`${ficha.id}:${recurso}`);
@@ -57,6 +75,7 @@ export function PainelDaCena({ fichas }: Props) {
       iniciar(() => router.refresh());
     } catch (e) {
       setErro(`${ficha.nome}: ${(e as Error).message}`);
+      delete ultimo.current[`${ficha.id}:${recurso}`];
       setEstado((atualLista) =>
         atualLista.map((x) => (x.id === ficha.id ? { ...x, [cfg.campo]: atual } : x)),
       );
@@ -69,17 +88,39 @@ export function PainelDaCena({ fichas }: Props) {
     return <div className="vazio">Nenhuma ficha na mesa ainda.</div>;
   }
 
+  /* quem está no limite: é isso que o mestre precisa ver de longe no meio da cena */
+  const emSusto = estado
+    .map((f) => {
+      const d = f.derivados;
+      const san = (f.san_atual as number | null) ?? d.sanMax;
+      const pv = (f.pv_atual as number | null) ?? d.pvMax;
+      return { id: f.id, nome: f.nome, san, pv, caido: pv <= 0 };
+    })
+    .filter((x) => x.san <= 0 || x.caido);
+
   return (
     <div>
       {erro ? <div className="aviso erro">{erro}</div> : null}
+
+      {emSusto.length ? (
+        <div className="aviso susto" role="alert">
+          <b>No limite:</b>{" "}
+          {emSusto
+            .map((x) => `${x.nome}${x.san <= 0 ? " — sanidade 0" : ""}${x.caido ? " — caído" : ""}`)
+            .join(" · ")}
+          <p style={{ fontSize: "0.82rem", marginTop: "0.2rem" }}>
+            A tela não trava nada: quem decide o que acontece é você.
+          </p>
+        </div>
+      ) : null}
 
       <div className="lista">
         {estado.map((ficha) => {
           const d = ficha.derivados;
           const recursos: { chave: Recurso; valor: number; max: number }[] = [
-            { chave: "pv", valor: (ficha.pv_atual as number | null) ?? d.pvMax, max: d.pvMax },
-            { chave: "pe", valor: (ficha.pe_atual as number | null) ?? d.peMax, max: d.peMax },
-            { chave: "san", valor: (ficha.san_atual as number | null) ?? d.sanMax, max: d.sanMax },
+            { chave: "pv", valor: valorDe(ficha, "pv"), max: d.pvMax },
+            { chave: "pe", valor: valorDe(ficha, "pe"), max: d.peMax },
+            { chave: "san", valor: valorDe(ficha, "san"), max: d.sanMax },
           ];
 
           return (
@@ -154,7 +195,8 @@ export function PainelDaCena({ fichas }: Props) {
 
       <p className="fraco" style={{ fontSize: "0.78rem", marginTop: "0.55rem" }}>
         Tudo aqui vai direto para a ficha do jogador — ele vê o número mudar na hora, sem você
-        abrir a ficha dele. Sanidade zerada não trava nada, é só aviso de cor.
+        abrir a ficha dele. Sanidade zerada acende o aviso vermelho no painel e na ficha dele,
+        mas não trava nada: é aviso, não sentença.
       </p>
     </div>
   );

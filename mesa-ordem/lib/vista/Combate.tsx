@@ -9,13 +9,16 @@ type Props = {
   participantes: Participante[];
   personagens: Personagem[];
   ameacas: Ameaca[];
+  /** o combate mais recente já encerrado — de onde sai o "retomar" */
+  ultimo: { combate: CombateTipo; participantes: Participante[] } | null;
   aoMudar: () => void;
 };
 
-export function Rastreador({ combate, participantes, personagens, ameacas, aoMudar }: Props) {
+export function Rastreador({ combate, participantes, personagens, ameacas, ultimo, aoMudar }: Props) {
   const [erro, setErro] = useState("");
   const [novo, setNovo] = useState({ nome: "", pv: "10", iniciativa: "" });
   const [puxando, setPuxando] = useState("");
+  const [confirmandoEncerrar, setConfirmandoEncerrar] = useState(false);
 
   const ordenados = useMemo(
     () => [...participantes].sort((a, b) => b.iniciativa - a.iniciativa || a.nome.localeCompare(b.nome)),
@@ -40,9 +43,35 @@ export function Rastreador({ combate, participantes, personagens, ameacas, aoMud
           Ao começar, eu puxo todo mundo da mesa na ordem de iniciativa com o PV direto da ficha.
           Daí em diante é só tirar vida aqui dentro: o número volta para a ficha do jogador.
         </p>
-        <button className="principal" onClick={() => agir({ acao: "comecar" })}>
-          começar combate
-        </button>
+
+        {ultimo ? (
+          <div className="voltar-combate">
+            <div>
+              <div className="minusculo">encerrado sem querer?</div>
+              <p style={{ fontSize: "0.86rem", marginBottom: "0.45rem" }}>
+                O último combate (rodada {ultimo.combate.rodada}, {ultimo.participantes.length} na
+                ordem) está guardado com a ordem, a vida e as condições do jeito que estavam.
+              </p>
+              <button
+                className="principal"
+                onClick={() => void agir({ acao: "retomar", id: ultimo.combate.id })}
+              >
+                retomar o último combate
+              </button>
+            </div>
+            <p className="fraco" style={{ fontSize: "0.78rem", marginTop: "0.45rem" }}>
+              Começar um combate novo abre a ordem do zero (todo mundo com o PV atual da ficha).
+            </p>
+            <button className="pequeno" style={{ marginTop: "0.4rem" }} onClick={() => void agir({ acao: "comecar" })}>
+              começar um combate novo
+            </button>
+          </div>
+        ) : (
+          <button className="principal" onClick={() => void agir({ acao: "comecar" })}>
+            começar combate
+          </button>
+        )}
+
         {erro ? <div className="aviso erro" style={{ marginTop: "0.6rem" }}>{erro}</div> : null}
       </div>
     );
@@ -67,7 +96,7 @@ export function Rastreador({ combate, participantes, personagens, ameacas, aoMud
             <button className="principal" onClick={() => agir({ acao: "rodada", passo: 1 })}>
               próxima rodada
             </button>
-            <button className="perigo" onClick={() => agir({ acao: "encerrar" })}>
+            <button className="perigo" onClick={() => setConfirmandoEncerrar(true)}>
               encerrar
             </button>
           </div>
@@ -78,6 +107,30 @@ export function Rastreador({ combate, participantes, personagens, ameacas, aoMud
           <span className="etiqueta verde">{vivos} de pé</span>
           <span className="etiqueta verm">{ordenados.length - vivos} caídos</span>
         </div>
+
+        {confirmandoEncerrar ? (
+          <div className="aviso erro" style={{ marginTop: "0.55rem" }}>
+            <p style={{ fontWeight: 650, marginBottom: "0.3rem" }}>Encerrar o combate?</p>
+            <p style={{ fontSize: "0.82rem", marginBottom: "0.5rem" }}>
+              A ordem, a rodada e as condições saem da tela. Dá para retomar depois, mas o certo é
+              só quando a luta acabou.
+            </p>
+            <div className="linha">
+              <button
+                className="perigo"
+                onClick={() => {
+                  setConfirmandoEncerrar(false);
+                  void agir({ acao: "encerrar" });
+                }}
+              >
+                encerrar mesmo assim
+              </button>
+              <button className="pequeno" onClick={() => setConfirmandoEncerrar(false)}>
+                continuar a luta
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="lista" style={{ marginTop: "0.7rem" }}>

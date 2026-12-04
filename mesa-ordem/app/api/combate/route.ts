@@ -56,6 +56,27 @@ export async function POST(req: Request) {
     return Response.json({ ok: true, combate });
   }
 
+  /* voltar para o combate que foi encerrado sem querer.
+     A ordem, a rodada, a vida e as condições estão gravadas no banco: é só
+     reacender a bandeira e apagar qualquer outro combate que tenha aberto no
+     lugar. Sem isso, um toque errado em "encerrar" custava a ordem toda. */
+  if (acao === "retomar") {
+    const id = String(corpo.id ?? "");
+    const alvo = id
+      ? await buscarUm<Combate>(`combate?select=*&id=eq.${id}&campanha_id=eq.${campanha.id}`)
+      : await buscarUm<Combate>(
+          `combate?select=*&campanha_id=eq.${campanha.id}&order=criado_em.desc&limit=1`,
+        );
+    if (!alvo) return Response.json({ erro: "Não achei combate para retomar." }, { status: 404 });
+    if (alvo.id !== atual?.id) {
+      // se havia outro combate ativo, ele sai de cena (não se mistura duas ordens)
+      if (atual) await alterar("combate", `id=eq.${atual.id}`, { ativo: false });
+      await alterar("combate", `id=eq.${alvo.id}`, { ativo: true });
+    }
+    const reaceso = await buscarUm<Combate>(`combate?select=*&id=eq.${alvo.id}`);
+    return Response.json({ ok: true, combate: reaceso ?? alvo });
+  }
+
   if (!atual) return Response.json({ erro: "Nenhum combate em andamento." }, { status: 400 });
 
   if (acao === "incluir") {

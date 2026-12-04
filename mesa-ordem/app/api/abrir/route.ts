@@ -17,11 +17,18 @@ export async function POST(req: Request) {
   const alfabeto = "abcdefghjkmnpqrstuvwxyz23456789";
   const sortear = (tam: number) =>
     Array.from({ length: tam }, () => alfabeto[Math.floor(Math.random() * alfabeto.length)]).join("");
+  const sortearMaiusculo = (tam: number) =>
+    Array.from({ length: tam }, () =>
+      "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)],
+    ).join("");
+  /* o código do mestre tem cara própria (MESTRE-XXXX-XXXX): de longe não se
+     confunde com as seis letras minúsculas do código de uma ficha */
+  const codigoDoMestre = () => `MESTRE-${sortearMaiusculo(4)}-${sortearMaiusculo(4)}`;
 
   // a campanha precisa dos dois códigos: o do mestre e o do convite dos jogadores
   const criada = await inserir<{ id: string; nome: string; codigo_mestre: string }[]>("campanha", {
     nome,
-    codigo_mestre: sortear(8),
+    codigo_mestre: codigoDoMestre(),
     codigo_convite: sortear(8),
   });
   if (!criada?.[0]) return Response.json({ erro: "Não consegui abrir a mesa." }, { status: 500 });

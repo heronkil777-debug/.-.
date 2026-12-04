@@ -7,10 +7,28 @@ import { useImagem, useLink } from "../tela";
 
 type Ponto = { x: number; y: number };
 
-/** Mapa pronto que o mestre desenhou: grid e régua por cima da imagem. */
-export function Mapas({ mapas }: { mapas: MapaTipo[] }) {
+/**
+ * Mapa pronto que o mestre desenhou: grid e régua por cima da imagem.
+ *
+ * `papel="jogador"` é o mesmo desenho em modo só leitura: o grupo vê o mapa que
+ * o mestre abriu (e o grid), mas não mede, não troca de mapa e não apaga nada.
+ */
+export function Mapas({
+  mapas,
+  papel = "mestre",
+  noAr = null,
+}: {
+  mapas: MapaTipo[];
+  papel?: "mestre" | "jogador";
+  /** qual mapa está na tela dos jogadores agora */
+  noAr?: string | null;
+}) {
   const [lista, setLista] = useState(mapas);
-  const [atual, setAtual] = useState<MapaTipo | null>(mapas[0] ?? null);
+  const [publicado, setPublicado] = useState<string | null>(noAr);
+  const [erroPublicar, setErroPublicar] = useState("");
+  const [atual, setAtual] = useState<MapaTipo | null>(
+    mapas.find((m) => m.id === noAr) ?? mapas[0] ?? null,
+  );
   const [erro, setErro] = useState("");
   const [novo, setNovo] = useState(false);
   const [nome, setNome] = useState("");
@@ -43,9 +61,24 @@ export function Mapas({ mapas }: { mapas: MapaTipo[] }) {
     }
   }
 
+  /** solta este mapa na tela do grupo (ou recolhe de volta, se já estiver no ar) */
+  async function publicar(m: MapaTipo) {
+    setErroPublicar("");
+    const soltar = publicado !== m.id;
+    try {
+      await mandar("/api/mapa-atual", "POST", { mapa_id: soltar ? m.id : null });
+      setPublicado(soltar ? m.id : null);
+    } catch (e) {
+      setErroPublicar((e as Error).message);
+    }
+  }
+
   async function apagar(m: MapaTipo) {
     try {
+      // se este era o mapa no ar, tira da tela do grupo antes de apagar
+      if (publicado === m.id) await mandar("/api/mapa-atual", "POST", { mapa_id: null });
       await mandar(`/api/cofre?tabela=mapa&id=${m.id}`, "DELETE");
+      setPublicado((p) => (p === m.id ? null : p));
       const resto = lista.filter((x) => x.id !== m.id);
       setLista(resto);
       setAtual(resto[0] ?? null);
@@ -57,6 +90,7 @@ export function Mapas({ mapas }: { mapas: MapaTipo[] }) {
   return (
     <div>
       {erro ? <div className="aviso erro">{erro}</div> : null}
+      {erroPublicar ? <div className="aviso erro">{erroPublicar}</div> : null}
 
       <div className="entre linha" style={{ marginBottom: "0.7rem" }}>
         <div className="linha" style={{ gap: "0.35rem" }}>
@@ -70,12 +104,18 @@ export function Mapas({ mapas }: { mapas: MapaTipo[] }) {
             </button>
           ))}
         </div>
-        <button className="principal" onClick={() => setNovo((v) => !v)}>
-          {novo ? "fechar" : "+ mapa"}
-        </button>
+        {papel === "mestre" ? (
+          <button className="principal" onClick={() => setNovo((v) => !v)}>
+            {novo ? "fechar" : "+ mapa"}
+          </button>
+        ) : (
+          <span className="fraco" style={{ fontSize: "0.8rem" }}>
+            o mapa que o mestre abriu
+          </span>
+        )}
       </div>
 
-      {novo ? (
+      {novo && papel === "mestre" ? (
         <div className="cartao" style={{ marginBottom: "0.7rem", borderColor: "var(--tinta)" }}>
           <div className="grade grade-3">
             <div className="campo">
@@ -121,23 +161,51 @@ export function Mapas({ mapas }: { mapas: MapaTipo[] }) {
         </div>
       ) : null}
 
+      {atual && papel === "mestre" ? (
+        <div className="publicar-mapa">
+          {publicado === atual.id ? (
+            <>
+              <span className="etiqueta verde">no ar para o grupo</span>
+              <span className="fraco" style={{ fontSize: "0.82rem" }}>
+                todo mundo com a aba <b>Mapa</b> aberta está vendo este desenho agora.
+              </span>
+              <button className="pequeno" onClick={() => void publicar(atual)}>
+                recolher da tela do grupo
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="etiqueta">só para você</span>
+              <span className="fraco" style={{ fontSize: "0.82rem" }}>
+                o grupo só vê o mapa que você soltar.
+              </span>
+              <button className="principal pequeno" onClick={() => void publicar(atual)}>
+                mostrar este mapa para o grupo
+              </button>
+            </>
+          )}
+        </div>
+      ) : null}
+
       {atual ? (
-        <Tela mapa={atual} aoApagar={() => void apagar(atual)} />
+        <Tela mapa={atual} papel={papel} aoApagar={() => void apagar(atual)} />
       ) : (
         <div className="vazio">
-          Nenhum mapa. Suba o desenho que você já fez: eu ponho grid por cima e uma régua para
-          medir a distância sem discussão.
+          {papel === "mestre"
+            ? "Nenhum mapa. Suba o desenho que você já fez: eu ponho grid por cima e uma régua para medir a distância sem discussão."
+            : "O mestre ainda não abriu nenhum mapa. Quando ele abrir, o desenho aparece aqui sozinho — é só olhar."}
         </div>
       )}
     </div>
   );
 }
 
-function Tela({ mapa, aoApagar }: { mapa: MapaTipo; aoApagar: () => void }) {
+function Tela({ mapa, aoApagar, papel }: { mapa: MapaTipo; aoApagar: () => void; papel: "mestre" | "jogador" }) {
   const link = useLink(mapa.imagem);
   const areaRef = useRef<HTMLDivElement>(null);
   const [pontos, setPontos] = useState<Ponto[]>([]);
   const [mostrarGrid, setMostrarGrid] = useState(true);
+  const soOlhar = papel !== "mestre";
 
   const colunas = Math.max(2, mapa.colunas);
   const linhas = Math.max(2, mapa.linhas);
@@ -177,22 +245,28 @@ function Tela({ mapa, aoApagar }: { mapa: MapaTipo; aoApagar: () => void }) {
           <button className="pequeno" onClick={() => setMostrarGrid((v) => !v)}>
             {mostrarGrid ? "esconder grid" : "mostrar grid"}
           </button>
-          <button className="pequeno" onClick={() => setPontos([])} disabled={!pontos.length}>
-            limpar régua
-          </button>
+          {soOlhar ? null : (
+            <button className="pequeno" onClick={() => setPontos([])} disabled={!pontos.length}>
+              limpar régua
+            </button>
+          )}
         </div>
-        <button className="perigo pequeno" onClick={aoApagar}>
-          apagar mapa
-        </button>
+        {soOlhar ? null : (
+          <button className="perigo pequeno" onClick={aoApagar}>
+            apagar mapa
+          </button>
+        )}
       </div>
 
       <p className="fraco" style={{ fontSize: "0.82rem", marginBottom: "0.5rem" }}>
-        Clique em dois pontos para medir. O grid tem {colunas}×{linhas} quadrados de {metros} m.
+        {soOlhar
+          ? `O grid tem ${colunas}×${linhas} quadrados de ${metros} m — cada quadrado vale ${metros} metro${metros === 1 ? "" : "s"} na mesa.`
+          : `Clique em dois pontos para medir. O grid tem ${colunas}×${linhas} quadrados de ${metros} m.`}
       </p>
 
       {link ? (
         <div className="mapa-caixa">
-        <div className="mapa-area" ref={areaRef} onClick={clicar}>
+        <div className="mapa-area" ref={areaRef} onClick={soOlhar ? undefined : clicar}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={link} alt={mapa.nome} draggable={false} />
 
@@ -207,7 +281,7 @@ function Tela({ mapa, aoApagar }: { mapa: MapaTipo; aoApagar: () => void }) {
             </div>
           ) : null}
 
-          {pontos.map((p, i) => (
+          {soOlhar ? null : pontos.map((p, i) => (
             <div
               key={i}
               className="medida ponto"
@@ -215,7 +289,7 @@ function Tela({ mapa, aoApagar }: { mapa: MapaTipo; aoApagar: () => void }) {
             />
           ))}
 
-          {medida ? (
+          {medida && !soOlhar ? (
             <div
               className="medida"
               style={{
@@ -230,7 +304,11 @@ function Tela({ mapa, aoApagar }: { mapa: MapaTipo; aoApagar: () => void }) {
         {/* a medida também aparece fora da imagem: no celular o rótulo em cima
             da linha ficava por cima do próprio mapa */}
         <div className="mapa-medida">
-          {medida ? (
+          {soOlhar ? (
+            <span className="fraco" style={{ fontSize: "0.8rem" }}>
+              só olhar — quem mede é o mestre
+            </span>
+          ) : medida ? (
             <>
               <span className="etiqueta azul">{medida.metrosTotais.toFixed(1)} metros</span>
               <span className="etiqueta">{medida.quadrados.toFixed(1)} quadrados</span>

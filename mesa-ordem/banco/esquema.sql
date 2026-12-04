@@ -19,8 +19,12 @@ create table if not exists campanha (
   nome           text not null default 'Mesa',
   codigo_mestre  text not null unique,
   codigo_convite text not null,
+  -- qual mapa está na tela dos jogadores (null = nenhum); preenchido depois
+  -- pela aba Mapas, por isso não é uma referência declarada aqui
+  mapa_atual     uuid,
   criado_em      timestamptz not null default now()
 );
+
 
 -- ---------------------------------------------------------------------------
 -- a ficha
@@ -133,6 +137,13 @@ create table if not exists mapa (
   nota        text not null default '',
   criado_em   timestamptz not null default now()
 );
+
+
+-- O mapa que o mestre solta para o grupo é uma referência a mapa(id): a coluna
+-- é criada agora, depois da tabela mapa existir.
+alter table campanha drop constraint if exists campanha_mapa_atual_fkey;
+alter table campanha
+  add constraint campanha_mapa_atual_fkey foreign key (mapa_atual) references mapa(id) on delete set null;
 
 -- ---------------------------------------------------------------------------
 -- combate e rolagens

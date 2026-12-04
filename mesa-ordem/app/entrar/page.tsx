@@ -80,7 +80,7 @@ export default function Entrar() {
                   value={codigo}
                   onChange={(e) => setCodigo(e.target.value.trim())}
                   autoComplete="off"
-                  placeholder="ex.: ccxq4e4m"
+                  placeholder="ex.: ccxq4e4m ou MESTRE-XXXX-XXXX"
                   style={{ width: "100%" }}
                 />
               </div>
@@ -141,7 +141,7 @@ export default function Entrar() {
                 id="codigo"
                 value={codigo}
                 onChange={(e) => setCodigo(e.target.value)}
-                placeholder="cole o link ou o código"
+                placeholder="cole o link, o código da ficha ou o código MESTRE-…"
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
@@ -152,7 +152,8 @@ export default function Entrar() {
               {indo ? "entrando…" : "entrar"}
             </button>
             <p className="fraco" style={{ marginTop: "0.6rem" }}>
-              O mestre tem o código da mesa. Cada jogador tem o seu.
+              Jogador: seis letras minúsculas (ou o link pronto). Mestre: o código grande em{" "}
+              <b>MESTRE-XXXX-XXXX</b>, que abre a mesa inteira.
             </p>
           </form>
         ) : (

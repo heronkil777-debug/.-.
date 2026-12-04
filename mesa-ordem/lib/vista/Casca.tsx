@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 const ABAS_MESTRE = [
   { href: "/m", nome: "Mesa" },
@@ -19,6 +18,7 @@ const ABAS_JOGADOR = [
   { href: "/f", nome: "Minha ficha" },
   { href: "/f/dados", nome: "Dados" },
   { href: "/f/handouts", nome: "Handouts" },
+  { href: "/f/mapa", nome: "Mapa" },
 ];
 
 /** Desenho da página inteira: topo com abas + conteúdo. */
@@ -34,13 +34,13 @@ export function Casca({
   children: React.ReactNode;
 }) {
   const caminho = usePathname();
-  const router = useRouter();
   const abas = papel === "mestre" ? ABAS_MESTRE : ABAS_JOGADOR;
 
   async function sair() {
     await fetch("/api/sair", { method: "POST" });
-    router.push("/entrar");
-    router.refresh();
+    // não é só trocar de tela: sem isso a próxima pessoa a pegar este celular
+    // continuaria vendo a ficha de quem saiu
+    window.location.href = "/entrar";
   }
 
   return (

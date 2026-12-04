@@ -1,4 +1,4 @@
-import { buscar, configurado } from "@/lib/servidor/supa";
+import { buscar, buscarUm as buscarLinha, configurado } from "@/lib/servidor/supa";
 import { lerPapel, campanhaDaMesa } from "@/lib/acesso";
 import { buscarUm } from "@/lib/servidor/supa";
 import type { Acervo, Combate, Participante } from "@/lib/tipos";
@@ -21,6 +21,11 @@ export async function GET() {
     : { ...simples, codigo_mestre: "" };
 
   const cid = campanha.id;
+
+  // qual mapa está no ar (o mestre escolhe; o jogador só olha esse)
+  const noAr = await buscarLinha<{ mapa_atual: string | null }>(
+    `campanha?select=mapa_atual&id=eq.${cid}`,
+  );
   const idPersonagem = papel.tipo === "jogador" ? papel.personagem : null;
   if (papel.tipo === "convidado") {
     return Response.json(
@@ -43,7 +48,8 @@ export async function GET() {
           ? `handout?campanha_id=eq.${cid}&order=criado_em.asc`
           : `handout?campanha_id=eq.${cid}&or=(para_personagem.is.null,para_personagem.eq.${idPersonagem})&order=criado_em.asc`,
       ),
-      mestre ? buscar<Acervo["mapas"]>(`mapa?campanha_id=eq.${cid}&order=criado_em.asc`) : Promise.resolve([]),
+      // o mapa é para todo mundo olhar: o jogador recebe as imagens em modo só leitura
+      buscar<Acervo["mapas"]>(`mapa?campanha_id=eq.${cid}&order=criado_em.asc`),
       buscar<Combate[]>(`combate?campanha_id=eq.${cid}&ativo=eq.true&order=criado_em.desc&limit=1`),
       buscar<Acervo["rolagens"]>(`rolagem?campanha_id=eq.${cid}&order=criado_em.desc&limit=30`),
     ]);
@@ -61,8 +67,24 @@ export async function GET() {
       )
     : [];
 
+  // o "retomar" do mestre: qual foi o combate encerrado mais recente e quem
+  // estava na ordem dele (sem isso, encerrar por engano custava a ordem toda)
+  let ultimo: Acervo["ultimo"] = null;
+  if (mestre) {
+    const encerrado = await buscarUm<Combate>(
+      `combate?campanha_id=eq.${cid}&ativo=eq.false&order=criado_em.desc&limit=1`,
+    );
+    if (encerrado) {
+      const dentro = await buscar<Participante[]>(
+        `combate_participante?combate_id=eq.${encerrado.id}&order=iniciativa.desc`,
+      );
+      ultimo = { combate: encerrado, participantes: dentro ?? [] };
+    }
+  }
+
   const acervo: Acervo = {
     campanha,
+    mapaAtual: noAr?.mapa_atual ?? null,
     personagens: visiveis,
     pericias: periciasTodas.filter((p) => meus.has(p.personagem_id)),
     itens: itensTodos.filter((i) => meus.has(i.personagem_id)),
@@ -72,9 +94,11 @@ export async function GET() {
     handouts: mestre
       ? handoutsTodos
       : handoutsTodos.filter((h) => !h.para_personagem || h.para_personagem === idPersonagem),
-    mapas,
+    // o jogador recebe só o mapa que o mestre soltou; o mestre recebe todos
+    mapas: mestre ? mapas : mapas.filter((m) => m.id === (noAr?.mapa_atual ?? "")),
     combate,
     participantes,
+    ultimo,
     rolagens,
   };
 

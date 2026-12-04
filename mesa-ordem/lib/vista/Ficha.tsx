@@ -257,6 +257,13 @@ export function FichaCompleta({
 
         {/* recursos */}
         <div className="pilha">
+          {((p.san_atual ?? d.sanMax) <= 0 || (p.pv_atual ?? d.pvMax) <= 0) ? (
+            <div className="aviso susto" role="alert">
+              {((p.pv_atual ?? d.pvMax) <= 0)
+                ? "Você está caído. Fale com o mestre — quem decide o que acontece é ele."
+                : "Sua sanidade chegou a zero. O Outro Lado está olhando de volta — chame o mestre."}
+            </div>
+          ) : null}
           <div className="recurso pv">
             <div className="rotulo">
               <span>Vida</span>
@@ -315,7 +322,7 @@ export function FichaCompleta({
             </div>
           </div>
 
-          <div className="recurso san">
+          <div className={`recurso san ${(p.san_atual ?? d.sanMax) <= 0 ? "zerado" : ""}`}>
             <div className="rotulo">
               <span>Sanidade</span>
               <span>limite {d.sanMax}</span>

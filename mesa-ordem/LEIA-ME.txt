@@ -60,7 +60,8 @@ de verdade. Inimigo no combate é amarelo de atenção.
 
 OBSERVAÇÕES
   • Não tem usuário nem senha: entra quem tem o código.
-  • O código do mestre nunca aparece para os jogadores.
+  • O código do mestre nunca aparece para os jogadores e tem cara própria:
+    MESTRE-XXXX-XXXX, em vermelho, atrás de uma confirmação antes de copiar.
   • Cada jogador só abre a própria ficha; quem edita todas é o mestre.
   • O handout secreto de um jogador nem chega no navegador dos outros.
 
@@ -91,3 +92,36 @@ Correções que vieram na 1.1 (continuam valendo):
   • abas do mestre quebram em duas linhas a 390 px e PV/PE/SAN ficam 2x2;
   • a régua do mapa saiu de cima do desenho e virou faixa embaixo;
   • package-lock.json incluído (npm install reproduz as versões testadas).
+
+--------------------------------------------------------------------
+NOTA DESTA VERSÃO (1.7)
+--------------------------------------------------------------------
+Três coisas que o mestre pediu depois de testar a mesa em auditoria:
+
+  • MAPA PARA O GRUPO. Antes o mapa existia só na tela do mestre. Agora o
+    jogador tem a aba "Mapa" (só leitura: vê o desenho e o grid, não mede,
+    não troca, não apaga). Na aba Mapas do mestre tem o botão "mostrar este
+    mapa para o grupo"; a tela do jogador busca sozinha a cada 8 segundos e
+    troca o desenho sem recarregar a página. Mapa que o mestre não soltou não
+    chega no navegador do jogador (spoiler de sessão seguinte continua
+    guardado).
+
+  • CÓDIGO DO MESTRE DIFERENTE DE TUDO. O código que abre a mesa inteira
+    agora é MESTRE-XXXX-XXXX (caixa alta, com hífen), em vermelho, num botão
+    marcado "MESTRE", e o copiar pede confirmação ("isso aqui é o SEU código
+    de mestre"). O código de ficha continua seis letras minúsculas. Ao entrar,
+    a caixa aceita o código em qualquer caixa e com ou sem hífen.
+    ATENÇÃO: a mesa que já existia foi migrada; o código antigo de oito
+    letras não vale mais.
+
+  • ENCERRAR COMBATE POR ENGANO. "encerrar" agora pede confirmação, e a tela
+    de combate vazio oferece "retomar o último combate" com a ordem, a rodada,
+    a vida e as condições do jeito que estavam.
+
+  • SANIDADE ZERO ACENDE AVISO: no painel do mestre ("No limite: fulano —
+    sanidade 0") e na ficha do jogador. É aviso, não trava.
+
+Notas anteriores (1.6): limite de PV/PE/SAN no servidor, botão de apagar
+ficha, rodada a pé do mapa (9 m), handout revogado fechando sozinho.
+Notas anteriores (1.5): painel "Na hora do susto" (PV/PE/SAN na mão do
+mestre). (1.4): histórico de dados nos dois lados. (1.3): DT do jogador.

@@ -1252,3 +1252,147 @@ tr:last-child td {
     border-color: #bbb;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Código do mestre: precisa ser reconhecível de longe.
+   Vermelho e caixa alta, contra o cartão neutro e as seis letras minúsculas do
+   código de ficha. O formato muda junto (MESTRE-XXXX-XXXX), então nem com o
+   celular de lado, cansado, dá para confundir os dois no grupo.
+--------------------------------------------------------------------------- */
+
+.mestre-chave {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.7rem;
+  border-radius: var(--raio-pequeno);
+  border: 1.5px solid var(--vermelho);
+  background: var(--sangue-fundo);
+  color: var(--vermelho);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.mestre-chave:hover {
+  background: #f1d7d1;
+}
+
+.mestre-chave-selo {
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  background: var(--vermelho);
+  color: #fff;
+  border-radius: 3px;
+  padding: 0.1rem 0.3rem;
+}
+
+.chave-cartao {
+  border: 2px solid var(--vermelho);
+}
+
+.chave-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.chave-selo {
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--vermelho);
+}
+
+/* o código em si: grande, caixa alta, espaçado */
+.codigo-mestre {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: clamp(1.15rem, 6vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  color: var(--vermelho);
+  background: var(--sangue-fundo);
+  border: 1.5px dashed var(--vermelho);
+  border-radius: var(--raio-pequeno);
+  padding: 0.6rem 0.4rem;
+  user-select: all;
+  word-break: break-all;
+}
+
+/* o mesmo código no topo da página do mestre, para não precisar abrir a gaveta */
+.codigo-mestre-topo {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--vermelho);
+  background: var(--sangue-fundo);
+  border: 1px solid var(--vermelho);
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Aviso de susto: sanidade no zero (ou agente caído).
+   Vermelho, mas sem piscar — no meio da cena o mestre precisa ler, não levar
+   susto de interface.
+--------------------------------------------------------------------------- */
+
+.aviso.susto {
+  background: var(--sangue-fundo);
+  border: 1.5px solid var(--vermelho);
+  color: var(--vermelho);
+  font-weight: 600;
+}
+
+.aviso.susto + .aviso.susto {
+  margin-top: 0.4rem;
+}
+
+.recurso.san.zerado .rotulo span:first-child::after {
+  content: " · zero";
+  font-weight: 800;
+}
+
+.recurso.san.zerado .barra i {
+  background: var(--vermelho);
+}
+
+/* "retomar o último combate" no rastreador */
+.voltar-combate {
+  border: 1px dashed var(--linha-forte);
+  border-radius: var(--raio-pequeno);
+  padding: 0.6rem 0.7rem;
+  background: var(--papel-fundo);
+}
+
+/* faixa "este mapa está no ar para o grupo?" (tela do mestre) */
+.publicar-mapa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--raio-pequeno);
+  border: 1px dashed var(--linha-forte);
+  background: var(--papel-fundo);
+}
+
+.publicar-mapa .pequeno,
+.publicar-mapa .principal {
+  margin-left: auto;
+}
+
+@media (max-width: 720px) {
+  .publicar-mapa .pequeno,
+  .publicar-mapa .principal {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+}

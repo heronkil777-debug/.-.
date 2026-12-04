@@ -144,6 +144,10 @@ export type Acervo = {
   mapas: Mapa[];
   combate: Combate | null;
   participantes: Participante[];
+  /** qual mapa o mestre soltou para o grupo ver (null = nenhum) */
+  mapaAtual?: string | null;
+  /** o combate mais recente já encerrado (para o "retomar" do mestre) */
+  ultimo?: { combate: Combate; participantes: Participante[] } | null;
   rolagens: Rolagem[];
 };
 

@@ -11,7 +11,7 @@ export default async function MapasDoMestre() {
 
   return (
     <Casca papel="mestre" titulo="Mapas">
-      <Mapas mapas={a.mapas} />
+      <Mapas mapas={a.mapas} noAr={a.mapaAtual ?? null} />
     </Casca>
   );
 }

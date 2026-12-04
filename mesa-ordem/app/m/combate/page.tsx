@@ -38,6 +38,7 @@ export default function PaginaCombate() {
         participantes={acervo.participantes}
         personagens={acervo.personagens}
         ameacas={acervo.ameacas}
+        ultimo={acervo.ultimo ?? null}
         aoMudar={() => void carregar()}
       />
     </Casca>

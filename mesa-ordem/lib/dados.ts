@@ -16,7 +16,7 @@ import type {
 
 /** Carrega tudo para o mestre, direto do banco (sem passar pela API). */
 export async function acervoDoMestre(campanhaId: string): Promise<Acervo> {
-  const [campanha, personagens, pericias, itens, poderes, npcs, ameacas, handouts, mapas, combates, rolagens] =
+  const [campanha, personagens, pericias, itens, poderes, npcs, ameacas, handouts, mapas, combates, rolagens, noAr] =
     await Promise.all([
       buscarUm<{ id: string; nome: string }>("campanha?select=id,nome&limit=1"),
       buscar<Personagem[]>(`personagem?campanha_id=eq.${campanhaId}&order=criado_em.asc`),
@@ -29,6 +29,7 @@ export async function acervoDoMestre(campanhaId: string): Promise<Acervo> {
       buscar<Mapa[]>(`mapa?campanha_id=eq.${campanhaId}&order=criado_em.asc`),
       buscar<Combate[]>(`combate?campanha_id=eq.${campanhaId}&ativo=eq.true&order=criado_em.desc&limit=1`),
       buscar<Rolagem[]>(`rolagem?campanha_id=eq.${campanhaId}&order=criado_em.desc&limit=40`),
+      buscarUm<{ mapa_atual: string | null }>(`campanha?select=mapa_atual&id=eq.${campanhaId}`),
     ]);
 
   const combate = combates?.[0] ?? null;
@@ -50,6 +51,7 @@ export async function acervoDoMestre(campanhaId: string): Promise<Acervo> {
     ameacas,
     handouts,
     mapas,
+    mapaAtual: noAr?.mapa_atual ?? null,
     combate,
     participantes,
     rolagens,
@@ -58,7 +60,7 @@ export async function acervoDoMestre(campanhaId: string): Promise<Acervo> {
 
 /** Carrega a ficha de um jogador (só a dele, mais o que é público da mesa). */
 export async function acervoDoJogador(campanhaId: string, personagemId: string): Promise<Acervo> {
-  const [campanha, personagem, pericias, itens, poderes, handouts, combates, rolagens] =
+  const [campanha, personagem, pericias, itens, poderes, handouts, mapasDoJogador, noAr, combates, rolagens] =
     await Promise.all([
       buscarUm<{ id: string; nome: string }>("campanha?select=id,nome&limit=1"),
       buscarUm<Personagem>(`personagem?select=*&id=eq.${personagemId}`),
@@ -67,6 +69,8 @@ export async function acervoDoJogador(campanhaId: string, personagemId: string):
       buscar<Poder[]>(`poder?personagem_id=eq.${personagemId}&order=ordem.asc`),
       // a biblioteca de ameaças é do mestre: nem sai do banco quando quem pede é jogador
       buscar<Handout[]>(`handout?campanha_id=eq.${campanhaId}&order=criado_em.asc`),
+      buscar<Mapa[]>(`mapa?campanha_id=eq.${campanhaId}&order=criado_em.asc`),
+      buscarUm<{ mapa_atual: string | null }>(`campanha?select=mapa_atual&id=eq.${campanhaId}`),
       buscar<Combate[]>(`combate?campanha_id=eq.${campanhaId}&ativo=eq.true&limit=1`),
       buscar<Rolagem[]>(`rolagem?campanha_id=eq.${campanhaId}&order=criado_em.desc&limit=40`),
     ]);
@@ -85,7 +89,9 @@ export async function acervoDoJogador(campanhaId: string, personagemId: string):
     npcs: [],
     ameacas: [],
     handouts: handouts.filter((h) => !h.para_personagem || h.para_personagem === personagemId),
-    mapas: [],
+    // o mapa é para o grupo olhar: vem só o que o mestre soltou
+    mapas: mapasDoJogador.filter((m) => m.id === (noAr?.mapa_atual ?? "")),
+    mapaAtual: noAr?.mapa_atual ?? null,
     combate,
     participantes,
     rolagens,
