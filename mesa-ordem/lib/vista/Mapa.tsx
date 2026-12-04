@@ -191,6 +191,7 @@ function Tela({ mapa, aoApagar }: { mapa: MapaTipo; aoApagar: () => void }) {
       </p>
 
       {link ? (
+        <div className="mapa-caixa">
         <div className="mapa-area" ref={areaRef} onClick={clicar}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={link} alt={mapa.nome} draggable={false} />
@@ -223,21 +224,29 @@ function Tela({ mapa, aoApagar }: { mapa: MapaTipo; aoApagar: () => void }) {
                 width: `${medida.comprimento}%`,
                 transform: `rotate(${medida.angulo}deg)`,
               }}
-              data-texto={`${medida.metrosTotais.toFixed(1)} m · ${medida.quadrados.toFixed(1)} quadrados`}
             />
           ) : null}
+        </div>
+        {/* a medida também aparece fora da imagem: no celular o rótulo em cima
+            da linha ficava por cima do próprio mapa */}
+        <div className="mapa-medida">
+          {medida ? (
+            <>
+              <span className="etiqueta azul">{medida.metrosTotais.toFixed(1)} metros</span>
+              <span className="etiqueta">{medida.quadrados.toFixed(1)} quadrados</span>
+              <span className="etiqueta amarelo">{Math.round(medida.quadrados / 1.5)} rodadas a pé</span>
+            </>
+          ) : (
+            <span className="fraco" style={{ fontSize: "0.8rem" }}>
+              dois toques no mapa para medir
+            </span>
+          )}
+        </div>
         </div>
       ) : (
         <div className="vazio">imagem do mapa não carregou</div>
       )}
 
-      {medida ? (
-        <div className="linha" style={{ marginTop: "1.8rem", gap: "0.4rem" }}>
-          <span className="etiqueta azul">{medida.metrosTotais.toFixed(1)} metros</span>
-          <span className="etiqueta">{medida.quadrados.toFixed(1)} quadrados</span>
-          <span className="etiqueta amarelo">{Math.round(medida.quadrados / 1.5)} rodadas a pé</span>
-        </div>
-      ) : null}
     </div>
   );
 }

@@ -15,12 +15,14 @@ export async function POST(req: Request) {
 
   const nome = (corpo.nome ?? "Mesa do Joaquim").slice(0, 80);
   const alfabeto = "abcdefghjkmnpqrstuvwxyz23456789";
-  let codigo = "";
-  for (let i = 0; i < 8; i++) codigo += alfabeto[Math.floor(Math.random() * alfabeto.length)];
+  const sortear = (tam: number) =>
+    Array.from({ length: tam }, () => alfabeto[Math.floor(Math.random() * alfabeto.length)]).join("");
 
+  // a campanha precisa dos dois códigos: o do mestre e o do convite dos jogadores
   const criada = await inserir<{ id: string; nome: string; codigo_mestre: string }[]>("campanha", {
     nome,
-    codigo_mestre: codigo,
+    codigo_mestre: sortear(8),
+    codigo_convite: sortear(8),
   });
   if (!criada?.[0]) return Response.json({ erro: "Não consegui abrir a mesa." }, { status: 500 });
 

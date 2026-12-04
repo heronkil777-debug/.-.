@@ -623,9 +623,9 @@ tr:last-child td {
 }
 
 .dado-face.um {
-  background: var(--vermelho);
+  background: var(--tinta-fraca);
   color: #fff;
-  border-color: var(--vermelho);
+  border-color: var(--tinta-fraca);
 }
 
 /* avisos */
@@ -820,9 +820,10 @@ tr:last-child td {
   box-shadow: inset 3px 0 0 var(--tinta);
 }
 
+/* inimigo não é erro: usa o amarelo de atenção, não o vermelho de perigo */
 .lutador.inimigo {
-  background: var(--sangue-fundo);
-  border-color: #e6cdc6;
+  background: var(--amarelo-fundo);
+  border-color: #e6d9b4;
 }
 
 .lutador.morto {
@@ -962,19 +963,18 @@ tr:last-child td {
   pointer-events: none;
 }
 
-.medida::after {
-  content: attr(data-texto);
-  position: absolute;
-  top: -1.45rem;
-  left: 0;
-  font-size: 0.72rem;
-  font-weight: 700;
-  background: var(--tinta);
-  color: var(--papel);
-  padding: 0.05rem 0.3rem;
-  border-radius: 3px;
-  white-space: nowrap;
-  line-height: 1.3;
+.mapa-caixa {
+  position: relative;
+}
+
+/* a régua fica presa no rodapé do mapa, fora da imagem, sem cobrir o desenho */
+.mapa-medida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  min-height: 1.7rem;
 }
 
 .medida.ponto {
@@ -1068,6 +1068,17 @@ tr:last-child td {
   .recurso .valor input {
     font-size: 1.45rem;
   }
+  /* no celular os quatro botões ficam 2x2, com área de toque de dedo */
+  .recurso .botoes {
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .recurso .botoes button {
+    flex: 1 1 calc(50% - 0.3rem);
+    min-height: 36px;
+    font-size: 0.8rem;
+    padding: 0.25rem 0.2rem;
+  }
   .teste-linha {
     grid-template-columns: 1fr auto auto;
     font-size: 0.84rem;
@@ -1099,27 +1110,19 @@ tr:last-child td {
     border-top: 1px solid var(--linha);
     padding-top: 0.3rem;
   }
-  /* as abas rolam na horizontal: se ficar mais coisa pra direita, o
-     esmaecido no canto avisa em vez de cortar no seco */
+  /* nada de aba escondida no celular: as abas quebram em duas linhas e
+     todas as telas ficam à vista, sem rolagem lateral */
   .topo {
     position: sticky;
   }
-  .topo-linha {
-    position: relative;
-  }
-  .topo-linha::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 1.6rem;
-    height: 2.1rem;
-    background: linear-gradient(to right, rgba(251, 250, 246, 0), var(--papel-alto));
-    pointer-events: none;
+  .abas {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 0.1rem 0.25rem;
   }
   .abas a {
-    padding: 0.35rem 0.55rem;
-    font-size: 0.83rem;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.82rem;
   }
   .lutador {
     grid-template-columns: auto 1fr;

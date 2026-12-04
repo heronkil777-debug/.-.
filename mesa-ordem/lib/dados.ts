@@ -58,14 +58,14 @@ export async function acervoDoMestre(campanhaId: string): Promise<Acervo> {
 
 /** Carrega a ficha de um jogador (só a dele, mais o que é público da mesa). */
 export async function acervoDoJogador(campanhaId: string, personagemId: string): Promise<Acervo> {
-  const [campanha, personagem, pericias, itens, poderes, ameacas, handouts, combates, rolagens] =
+  const [campanha, personagem, pericias, itens, poderes, handouts, combates, rolagens] =
     await Promise.all([
       buscarUm<{ id: string; nome: string }>("campanha?select=id,nome&limit=1"),
       buscarUm<Personagem>(`personagem?select=*&id=eq.${personagemId}`),
       buscar<Pericia[]>(`pericia?personagem_id=eq.${personagemId}`),
       buscar<Item[]>(`item?personagem_id=eq.${personagemId}&order=ordem.asc`),
       buscar<Poder[]>(`poder?personagem_id=eq.${personagemId}&order=ordem.asc`),
-      buscar<Ameaca[]>(`ameaca?campanha_id=eq.${campanhaId}&order=nome.asc`),
+      // a biblioteca de ameaças é do mestre: nem sai do banco quando quem pede é jogador
       buscar<Handout[]>(`handout?campanha_id=eq.${campanhaId}&order=criado_em.asc`),
       buscar<Combate[]>(`combate?campanha_id=eq.${campanhaId}&ativo=eq.true&limit=1`),
       buscar<Rolagem[]>(`rolagem?campanha_id=eq.${campanhaId}&order=criado_em.desc&limit=40`),
@@ -83,7 +83,7 @@ export async function acervoDoJogador(campanhaId: string, personagemId: string):
     itens,
     poderes,
     npcs: [],
-    ameacas,
+    ameacas: [],
     handouts: handouts.filter((h) => !h.para_personagem || h.para_personagem === personagemId),
     mapas: [],
     combate,

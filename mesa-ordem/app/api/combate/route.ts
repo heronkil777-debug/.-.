@@ -70,7 +70,8 @@ export async function POST(req: Request) {
       nome: String(p.nome ?? ficha?.nome ?? "Sem nome"),
       personagem_id: personagemId,
       pv: Number(p.pv ?? ficha?.pv_atual ?? d?.pvMax ?? 10),
-      pv_max: Number(p.pv_max ?? d?.pvMax ?? 10),
+      // se veio um PV de inimigo sem máximo, o máximo é o próprio PV (senão a barra nasce quebrada)
+      pv_max: Number(p.pv_max ?? d?.pvMax ?? p.pv ?? 10),
       iniciativa: Number(p.iniciativa ?? 0),
       condicoes: String(p.condicoes ?? ""),
       inimigo: Boolean(p.inimigo ?? !ficha),

@@ -16,8 +16,12 @@ export default async function PainelDoMestre() {
     ? a.participantes
     : a.personagens.map((p) => ({ nome: p.nome, pv: p.pv_atual, pv_max: derivados(p).pvMax, personagem_id: p.id }));
 
-  const totalPv = naOrdem.reduce((soma, x) => soma + (x.pv ?? 0), 0);
-  const totalMax = naOrdem.reduce((soma, x) => soma + (x.pv_max ?? 1), 0);
+  // a vida do grupo é só dos agentes; inimigo na ordem não entra na conta
+  const doGrupo = (naOrdem as { pv?: number | null; pv_max?: number | null; inimigo?: boolean }[]).filter(
+    (x) => !x.inimigo,
+  );
+  const totalPv = doGrupo.reduce((soma, x) => soma + (x.pv ?? 0), 0);
+  const totalMax = doGrupo.reduce((soma, x) => soma + (x.pv_max ?? 1), 0);
 
   return (
     <Casca papel="mestre" titulo="Mesa" acoes={<CodigoDoMestre />}>
