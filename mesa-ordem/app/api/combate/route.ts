@@ -130,6 +130,19 @@ export async function POST(req: Request) {
     }
     if (p.pv !== undefined) p.pv = Math.max(0, Number(p.pv));
     if (p.pv_max !== undefined) p.pv_max = Math.max(1, Number(p.pv_max));
+
+    /* o PV daqui volta para a ficha do jogador, então obedece ao limite da
+       ficha: campo do rastreador aceitava 999 e a vida da ficha ia junto */
+    const antes = await buscarUm<Participante>(`combate_participante?select=*&id=eq.${id}`);
+    if (antes?.personagem_id) {
+      const ficha = await buscarUm<Personagem>(`personagem?select=*&id=eq.${antes.personagem_id}`);
+      if (ficha) {
+        const d = derivados(ficha);
+        if (p.pv !== undefined) p.pv = Math.min(d.pvMax, Number(p.pv));
+        if (p.pv_max !== undefined) p.pv_max = Math.min(d.pvMax, Math.max(1, Number(p.pv_max)));
+      }
+    }
+
     const linhas = await alterar<Participante[]>("combate_participante", `id=eq.${id}`, p);
     const participante = linhas?.[0] ?? null;
 
