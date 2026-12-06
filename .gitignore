@@ -20,3 +20,10 @@ mesa-ordem/.next
 mesa-ordem/.env
 mesa-ordem/.env.*.local
 mesa-ordem/next-env.d.ts
+
+# site do mateus
+mateus-art/node_modules
+mateus-art/.next
+mateus-art/.env
+mateus-art/.env.local
+mateus-art/*.tsbuildinfo

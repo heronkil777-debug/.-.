@@ -1,0 +1,89 @@
+====================================================================
+SITE DO MATEUS — como ligar o banco e o painel (leva ~10 minutos)
+====================================================================
+
+O site funciona em dois estados:
+
+  (A) SEM BANCO  — abre completo, com todo o catálogo e os três pacotes,
+      mas o painel não salva nada e não dá para subir imagem.
+  (B) COM BANCO  — o painel salva de verdade, você troca texto, preço,
+      imagem, QR do Pix, e o site público muda na hora.
+
+Para o Mateus usar o painel (que é o que ele pediu), precisa do (B).
+
+--------------------------------------------------------------------
+1. CRIAR O PROJETO NO SUPABASE  (grátis)
+--------------------------------------------------------------------
+  a) entre em https://supabase.com e crie um projeto novo
+  b) espere ficar "Healthy" (1 a 2 minutos)
+
+--------------------------------------------------------------------
+2. CRIAR AS TABELAS
+--------------------------------------------------------------------
+  a) no projeto, abra  SQL Editor → New query
+  b) cole TODO o conteúdo de  banco/esquema.sql  e clique em RUN
+     (isso cria as 7 tabelas e já semeia o catálogo, os pacotes,
+      o perfil e as condições de pagamento)
+
+--------------------------------------------------------------------
+3. CRIAR O BALDE DE IMAGENS  (obrigatório para as artes)
+--------------------------------------------------------------------
+  a) Storage → New bucket
+  b) nome EXATO:  arte
+  c) marque "Public bucket"  ← as imagens do site precisam ser públicas
+  d) Save
+
+  Se o balde tiver outro nome, mude a constante BALDE em
+  lib/servidor/supa.ts.
+
+--------------------------------------------------------------------
+4. PEGAR AS CHAVES
+--------------------------------------------------------------------
+  Project Settings → API:
+    • Project URL                      → SUPABASE_URL
+    • service_role key  (revelar)      → SUPABASE_SERVICE_ROLE_KEY
+
+  ATENÇÃO: a service_role é secreta. Ela só pode ficar no servidor
+  (variável de ambiente). Nunca cole essa chave em arquivo que vai
+  para o GitHub e nunca a use no navegador.
+
+--------------------------------------------------------------------
+5. VARIÁVEIS DE AMBIENTE
+--------------------------------------------------------------------
+  No computador, crie o arquivo  .env.local  na raiz do projeto:
+
+      SUPABASE_URL=https://SEU-PROJETO.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY=cole-a-chave-aqui
+      ADMIN_SENHA=uma-senha-sua-boa
+
+  No Vercel: Project → Settings → Environment Variables → adicione
+  as três e faça um novo deploy (Redeploy).
+
+  A senha do painel não existe em lugar nenhum do código: o site
+  guarda no cookie uma assinatura feita com essa senha. Trocar a
+  senha derruba todos os acessos antigos automaticamente.
+
+--------------------------------------------------------------------
+6. ENTRAR NO PAINEL
+--------------------------------------------------------------------
+  Abra  /painel  e digite a ADMIN_SENHA.
+
+  O que dá para fazer lá:
+    Perfil        → nome, foto, logo, bio, frase de estilo, Discord, TikTok
+    Serviços      → nome, descrição, preço, imagem, categoria, ordem
+    Pacotes       → valor, resumo, itens e QUAIS SERVIÇOS JÁ ESTÃO INCLUSOS
+    Portfólio     → subir/trocar/remover artes, título, descrição, categoria
+    Pagamento     → titular, chave Pix, QR (imagem), instruções, condições
+
+  "Salvar e publicar" grava no banco e o site público já mostra.
+
+--------------------------------------------------------------------
+7. O QUE NÃO ESTÁ PRONTO (para você saber o que pedir depois)
+--------------------------------------------------------------------
+  • Criar/renomear CATEGORIAS tem rota pronta (/api/painel/salvar com
+    parte "categorias"), mas ainda não tem a telinha no painel.
+  • Os pedidos ficam gravados em site_pedido, mas não há tela para
+    listá-los (só a mensagem que o cliente copia).
+  • Não tem upload de várias imagens de uma vez (uma por vez).
+
+  Tudo isso está escrito no LEIA-ME.txt da raiz também.

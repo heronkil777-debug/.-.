@@ -1,0 +1,173 @@
+====================================================================
+SITE DE COMISSÕES DO MATEUS — versão 1.0
+Ilustrador de mangá/anime · catálogo interativo + montagem + painel
+====================================================================
+
+O QUE É
+-------
+Um site de comissões de arte, feito para o Mateus: vitrine com apresentação,
+catálogo com preços, três pacotes, uma montagem de pedido que calcula o valor
+na hora e gera a mensagem pronta para ele receber no Discord/TikTok, uma área
+de Pix com as condições, o portfólio em galeria e um painel só dele onde muda
+tudo sem mexer em código.
+
+Feito em Next.js 16 + React 19 + TypeScript. Banco e imagens no Supabase.
+Nenhuma biblioteca de UI: o CSS é próprio, o que deixa o site leve (sem 300 kb
+de framework para mostrar cartões).
+
+
+RODANDO NA MÁQUINA
+------------------
+  cd mateus-art
+  npm install            (se ainda não houver node_modules)
+  npm run dev            → http://localhost:3900
+  npm run build && npm start   (versão de produção, mesma porta)
+
+  Para o painel salvar de verdade e para subir imagem, precisa do Supabase:
+  siga  banco/LEIA-ME-BANCO.txt  (10 minutos, uma vez só).
+
+
+PÁGINAS
+-------
+  /            apresentação: foto, nome, bio, frase de estilo, redes
+  /comissoes   catálogo por categoria, com o efeito de foco nos cartões
+  /pacotes     os três pacotes, com o que cada um inclui e a divisão 50/50
+  /montar      a montagem: escolhe, calcula, gera a mensagem
+  /portfolio   galeria com filtro, ampliação e navegação por teclado/toque
+  /pagamento   Pix (chave, QR, titular), entrada/entrega e as 6 condições
+  /contato     Discord e TikTok
+  /painel      área do Mateus (senha)
+
+TABELA DE PREÇOS QUE ESTÁ NO AR
+-------------------------------
+  Ilustrações        Ícone/rosto 25 · Busto 40 · Meio corpo 60 ·
+                     Corpo inteiro 90 · Detalhada 130 · Com cenário 180
+  Estilos            Esboço 20 · Lineart 35 · Preto e branco 50 ·
+                     Colorido simples 70 · Colorido completo 100 ·
+                     Pintura detalhada 140
+  Design             Básico 60 · Completo 100 · Roupa 45 ·
+                     Expressões 35 · Folha 120 · Original 150
+  Adicionais         Personagem extra 35 · Cenário simples 25 ·
+                     Cenário detalhado 60 · Detalhes complexos 20 ·
+                     Acessórios 15 · Alterações após aprovação 15
+  Pacotes            Básico 60 · Premium 120 · Completo 200
+
+  Tudo isso é semente: a partir do primeiro "Salvar" no painel, o banco manda.
+
+
+A CONTA DO PEDIDO (a parte que não pode errar)
+----------------------------------------------
+Regra que o Mateus pediu: se o cliente escolhe um pacote, o que o pacote
+inclui NÃO pode ser cobrado de novo.
+
+  pacote escolhido + extras que o pacote não cobre = total
+  os serviços cobertos aparecem como "incluído no pacote" (R$ 0)
+
+  Exemplo verificado: Pacote premium (120) + Personagem extra (35) +
+  "Corpo inteiro" marcado (que o premium já cobre) = R$ 155, e "Corpo
+  inteiro" aparece com R$ 0.
+
+  A entrada é sempre metade do total (50% no início, 50% na entrega),
+  arredondada ao centavo, e entrada + restante fecha o total.
+
+  Isso é testado sem navegador:  lib/pedido.test.ts  (36 asserções).
+      node --experimental-strip-types lib/pedido.test.ts
+
+
+A MENSAGEM PRONTA
+-----------------
+O botão "gerar pedido" monta o texto no formato que o Mateus escreveu:
+
+  Olá! Gostaria de solicitar uma comissão de arte.
+
+  Pacote escolhido: Pacote premium.
+
+  Adicionais: Personagem extra.
+  Já incluídos no pacote: Corpo inteiro.
+
+  Valor total: R$ 155.
+
+  Gostaria de conversar sobre os detalhes da encomenda e enviar minhas
+  referências.
+
+O texto fica numa área editável (o cliente pode ajustar antes de mandar), com
+"copiar mensagem", "enviar pelo Discord" e "enviar pelo TikTok".
+
+IMPORTANTE, e é honesto: Discord e TikTok não aceitam que um site escreva a
+mensagem direto no chat. Os botões levam ao perfil certo e a mensagem fica
+copiada para o cliente colar. O botão de copiar tem três planos (API moderna,
+comando antigo, seleção manual) e nunca falha calado.
+
+
+O PAINEL
+--------
+  Senha única, guardada em ADMIN_SENHA (nunca no código).
+  O cookie é uma assinatura HMAC do horário: sem a senha, ninguém forja.
+  Trocar a senha derruba os acessos antigos sozinho.
+
+  Perfil      nome, título, bio, frase de estilo, foto, logo, Discord, TikTok
+  Serviços    nome, descrição, preço, categoria, imagem, subir/descer, apagar
+  Pacotes     nome, preço, resumo, itens e os "serviços já incluídos"
+  Portfólio   subir/trocar/remover artes, título, descrição, categoria, ordem
+  Pagamento   titular, chave Pix, tipo, QR (imagem), instruções, condições
+
+  "Salvar e publicar" grava no banco e o site público já mostra na próxima
+  abertura de página (as páginas são dinâmicas: sem cache velho).
+
+
+O EFEITO DOS CARTÕES (o do vídeo de referência)
+-----------------------------------------------
+  Mouse: o cartão sob o cursor cresce (1,045×), os vizinhos encolhem (0,965×)
+  e ficam um pouco apagados; ao trocar de cartão, o destaque vai junto.
+  Toque: o cartão tocado vira o foco, tocar de novo desfaz, tocar fora desfaz.
+  Isso foi medido no navegador, não é "deve funcionar": foco 1.045, vizinhos
+  0.965 e opacidade 0.72.
+
+  Decisão de projeto: o efeito é de LEITURA. Quem escolhe é o botão
+  "adicionar" — assim um toque sem querer no celular não põe um serviço de
+  R$ 180 no pedido. Se o Mateus preferir que o toque já selecione, é trocar
+  uma função.
+
+
+O QUE FOI TESTADO DE VERDADE (e como)
+-------------------------------------
+  Conta do pedido .... 36 asserções automáticas (lib/pedido.test.ts)
+  Navegador .......... Chrome sem janela, desktop 1280 px e celular 390×844,
+                       com eventos de toque reais
+  Painel ............. login com senha errada (401), senha certa (200),
+                       salvar perfil, mudar preço de serviço e conferir que
+                       o site público passou a mostrar R$ 30
+  Imagens ............ upload real para o storage, link servido pela ponte
+                       /img/...
+  Galeria ............ abrir, Esc para fechar, roda do mouse troca de arte,
+                       rolagem do fundo travada enquanto aberta
+  Celular ............ menu sanfona, montagem em coluna, resumo no topo,
+                       alvo de toque de 87 px, arte ampliada em tela cheia
+
+  Build de produção (npm run build) sem erro e sem aviso de tipo.
+
+
+O QUE AINDA NÃO ESTÁ PRONTO (sem enfeite)
+-----------------------------------------
+  1. Não tem tela para criar/renomear CATEGORIAS no painel. A rota existe e
+     funciona (/api/painel/salvar com parte "categorias"), falta a telinha.
+  2. Os pedidos ficam gravados (tabela site_pedido), mas não há tela para o
+     Mateus LISTAR os pedidos recebidos.
+  3. Upload de uma imagem por vez (sem arrastar várias).
+  4. O QR do Pix é imagem: ele precisa gerar no app do banco e subir. Não há
+     gerador de QR dentro do site.
+  5. "Salvar" recarrega a página para mostrar o que veio do banco. Funciona,
+     mas um dia isso vira atualização sem recarregar.
+  6. Sem domínio próprio: publica no endereço *.vercel.app.
+  7. Sem e-mail de notificação quando chega pedido.
+  8. A conta do pedido é do site, não uma cobrança: nada é pago dentro do
+     site. O combinado continua sendo na conversa, como o Mateus pediu.
+
+
+IMAGENS DE EXEMPLO
+------------------
+  public/amostra/avatar.jpg e public/amostra/arte.jpg são ILUSTRAÇÕES DE
+  EXEMPLO (geradas), não trabalhos do Mateus. Elas existem para o site não
+  abrir vazio. Quando ele subir as artes de verdade pelo painel, dá para
+  apagar as duas e o site continua inteiro. Já estão avisadas aqui de
+  propósito: colocar arte de exemplo como se fosse dele seria mentira.
