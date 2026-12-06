@@ -1,7 +1,7 @@
 /* Acesso ao Supabase pelo servidor. As chaves nunca chegam ao navegador. */
 
 const URL_BASE = (process.env.SUPABASE_URL ?? "").replace(/\/+$/, "");
-export const BALDE = "arte";
+export const BALDE = process.env.SUPABASE_BUCKET ?? "arte";
 
 const CHAVE =
   process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY ?? "";
