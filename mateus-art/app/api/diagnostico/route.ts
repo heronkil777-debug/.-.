@@ -1,8 +1,20 @@
 import { lerConteudo } from "@/lib/dados";
+import { estaLogado } from "@/lib/sessao";
 import { buscar, configurado } from "@/lib/servidor/supa";
 
-/** Diagnóstico do banco: diz, sem expor chave, se o site está lendo o Supabase. */
+/**
+ * Diagnóstico do banco: diz, sem expor chave, se o site está lendo o Supabase.
+ * É uma ferramenta de manutenção, não uma página pública: exige a mesma sessão
+ * do painel. Sem login devolve 401 e NADA de conteúdo.
+ */
 export async function GET() {
+  if (!(await estaLogado())) {
+    return Response.json(
+      { erro: "Entre no painel para ver o diagnóstico." },
+      { status: 401, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const base = { configurado, projeto: (process.env.SUPABASE_URL ?? "").replace(/^https:\/\/([^.]+)\..*$/, "$1") };
   if (!configurado) return Response.json({ ...base, ok: false, erro: "faltam variáveis" });
 
@@ -41,5 +53,8 @@ export async function GET() {
     conteudo = { ok: false, erro: (e as Error).message.slice(0, 400) };
   }
 
-  return Response.json({ ...base, consultas, conteudo });
+  return Response.json(
+    { ...base, consultas, conteudo },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

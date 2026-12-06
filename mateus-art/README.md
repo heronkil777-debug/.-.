@@ -9,7 +9,8 @@ gerador de mensagem, portfólio e painel do artista.
 
 - Site: https://site-mateus-arte.vercel.app
 - Painel: https://site-mateus-arte.vercel.app/painel (senha em `ADMIN_SENHA`)
-- Conferir se o site está lendo o banco: https://site-mateus-arte.vercel.app/api/diagnostico
+- Diagnóstico do banco: https://site-mateus-arte.vercel.app/api/diagnostico — **exige sessão do painel**
+  (abra pelo atalho dentro do painel; sem login responde 401)
 
 Projeto Vercel `site-mateus-arte` (root `mateus-art`), banco no projeto Supabase
 `xefgngdhjciuzfzqeomz` (tabelas `site_*`, balde público `arte`).
@@ -41,7 +42,13 @@ SQL das tabelas + conteúdo inicial: `banco/esquema.sql`.
 ```bash
 node --experimental-strip-types lib/pedido.test.ts   # 36 asserções da conta
 npm run typecheck
+npm run test:rotas                                    # rotas protegidas (precisa do build no ar)
 ```
+
+`test:rotas` sobe nada por conta própria: rode `npm run build`, depois
+`next start -p 3940` com a `ADMIN_SENHA` certa, e então
+`ADMIN_SENHA='...' npm run test:rotas`. Ele confere, entre outras coisas, que
+`/api/diagnostico` sem login devolve **401** e não vaza nada do banco.
 
 ## Estrutura
 

@@ -151,13 +151,23 @@ ONDE O SITE ESTÁ PUBLICADO
 --------------------------
   Site .... https://site-mateus-arte.vercel.app
   Painel .. https://site-mateus-arte.vercel.app/painel
-            (senha de entrada: mateus2026 — troque quando quiser, é a
-             variável ADMIN_SENHA na Vercel)
+            A senha NÃO fica escrita neste arquivo de propósito (ele ia para
+            o repositório). Ela é a variável ADMIN_SENHA na Vercel, em
+            Settings -> Environment Variables. Para trocar: edite ali, salve
+            e faça um deploy novo (as variáveis entram no build).
+            A senha tem 20 caracteres, com maiúsculas, minúsculas, números e
+            símbolos — não é nome + ano.
 
   O banco é o Supabase do projeto "dudu" (xefgngdhjciuzfzqeomz), nas tabelas
-  site_* e no balde público "arte". Para conferir de fora se o site está
-  lendo o banco, abra /api/diagnostico no endereço acima: ele responde
-  ok:true com a contagem de serviços, perfil e galeria.
+  site_* e no balde público "arte".
+
+  DIAGNÓSTICO: /api/diagnostico diz se o site está lendo o banco (serviços,
+  perfil, categorias, pacotes, pagamento, galeria) e qual foi o erro quando
+  não está. Ele NÃO é público: pede a mesma sessão do painel.
+    1. entre em /painel com a senha;
+    2. no mesmo navegador, abra /api/diagnostico (tem um atalho "diagnóstico"
+       no canto do painel);
+    3. sem login, a rota responde 401 e não devolve nada do banco.
 
   Foto de perfil e as duas artes do portfólio que estão no ar HOJE saíram de
   public/amostra/ (ilustrações de exemplo). Quando o Mateus subir as artes

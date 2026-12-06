@@ -87,6 +87,9 @@ export function Painel({
           <h1 style={{ fontSize: "clamp(1.5rem, 4vw, 2rem)" }}>Tudo que o site mostra</h1>
         </div>
         <div className="linha" style={{ gap: "0.4rem" }}>
+          <Link className="botao fantasma pequeno" href="/api/diagnostico" target="_blank">
+            diagnóstico
+          </Link>
           <Link className="botao claro pequeno" href="/" target="_blank">
             ver o site
           </Link>

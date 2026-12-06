@@ -39,7 +39,7 @@ type LinhaServico = {
   ordem: number;
 };
 
-const semente = (): Conteudo => ({
+export const semente = (): Conteudo => ({
   perfil: PERFIL_INICIAL,
   categorias: CATEGORIAS_INICIAIS,
   servicos: SERVICOS_INICIAIS.map((s, i) => ({
