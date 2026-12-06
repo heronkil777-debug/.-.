@@ -13,6 +13,7 @@ import {
   type Galeria,
   type Pacote,
   type Pagamento,
+  type Pedido,
   type Perfil,
   type Servico,
 } from "./conteudo";
@@ -145,5 +146,31 @@ export async function lerConteudo(): Promise<Conteudo> {
   } catch {
     // banco fora do ar não pode derrubar a vitrine: mostra a semente
     return semente();
+  }
+}
+
+/** Os pedidos recebidos, para a aba "Pedidos" do painel. Nunca quebra a página:
+    se o banco não responder, o painel abre sem a lista. */
+export async function lerPedidos(limite = 40): Promise<Pedido[]> {
+  if (!configurado) return [];
+  try {
+    const linhas = await buscar<{
+      id: string;
+      pacote: string | null;
+      escolhidos: unknown;
+      total: number;
+      mensagem: string;
+      criado_em: string;
+    }>(`site_pedido?select=*&order=criado_em.desc&limit=${limite}`);
+    return linhas.map((l) => ({
+      id: String(l.id),
+      pacote: String(l.pacote ?? ""),
+      escolhidos: Array.isArray(l.escolhidos) ? (l.escolhidos as string[]) : [],
+      total: numero(l.total),
+      mensagem: String(l.mensagem ?? ""),
+      criadoEm: String(l.criado_em ?? ""),
+    }));
+  } catch {
+    return [];
   }
 }

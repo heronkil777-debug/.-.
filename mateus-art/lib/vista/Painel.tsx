@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Categoria, Galeria, Pacote, Pagamento, Perfil, Servico } from "../conteudo";
+import type { Categoria, Galeria, Pacote, Pagamento, Pedido, Perfil, Servico } from "../conteudo";
+import { dinheiro } from "../pedido";
 import { CampoImagem } from "./CampoImagem";
 import {
   IconeCheck,
@@ -13,7 +14,7 @@ import {
   IconeSetaCima,
 } from "./Icones";
 
-type Aba = "perfil" | "servicos" | "pacotes" | "galeria" | "pagamento";
+type Aba = "perfil" | "servicos" | "categorias" | "pacotes" | "galeria" | "pagamento" | "pedidos";
 type Aviso = { tipo: "erro" | "bom"; texto: string } | null;
 
 const novoId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -25,6 +26,7 @@ export function Painel({
   pacotesIniciais,
   galeriaInicial,
   pagamentoInicial,
+  pedidosIniciais,
   bancoLigado,
 }: {
   perfilInicial: Perfil;
@@ -33,6 +35,7 @@ export function Painel({
   pacotesIniciais: Pacote[];
   galeriaInicial: Galeria[];
   pagamentoInicial: Pagamento;
+  pedidosIniciais: Pedido[];
   bancoLigado: boolean;
 }) {
   const [aba, setAba] = useState<Aba>("perfil");
@@ -45,6 +48,7 @@ export function Painel({
   const [pacotes, setPacotes] = useState<Pacote[]>(pacotesIniciais);
   const [galeria, setGaleria] = useState<Galeria[]>(galeriaInicial);
   const [pagamento, setPagamento] = useState<Pagamento>(pagamentoInicial);
+  const [listaCategorias, setListaCategorias] = useState<Categoria[]>(categoriasIniciais);
 
   async function salvar(parte: Aba, dados: unknown) {
     setSalvando(true);
@@ -104,9 +108,11 @@ export function Painel({
           [
             ["perfil", "Perfil"],
             ["servicos", "Serviços e preços"],
+            ["categorias", "Categorias"],
             ["pacotes", "Pacotes"],
             ["galeria", "Portfólio"],
             ["pagamento", "Pagamento"],
+            ["pedidos", pedidosIniciais.length ? `Pedidos (${pedidosIniciais.length})` : "Pedidos"],
           ] as [Aba, string][]
         ).map(([chave, nome]) => (
           <button
@@ -442,8 +448,142 @@ export function Painel({
           <Barra salvar={() => salvar("pagamento", pagamento)} salvando={salvando} />
         </div>
       ) : null}
+
+      {/* ---------------- categorias ---------------- */}
+      {aba === "categorias" ? (
+        <div className="cartao painel-bloco">
+          <p className="fraco" style={{ fontSize: "0.86rem", marginBottom: "0.7rem" }}>
+            As categorias são as seções do catálogo (Ilustrações, Estilos de arte…). O nome e a
+            descrição aparecem no filtro da página de comissões. Se você apagar uma categoria, os
+            serviços dela continuam salvos — basta escolher outra categoria para eles.
+          </p>
+
+          <div className="painel-pilha">
+            {listaCategorias.map((c, i) => (
+              <div className="cartao" key={c.id} style={{ padding: "0.7rem" }}>
+                <div className="painel-campos">
+                  <div className="campo">
+                    <label>nome da categoria {i + 1}</label>
+                    <input
+                      value={c.nome}
+                      aria-label={`nome da categoria ${i + 1}`}
+                      onChange={(e) => setListaCategorias(listaCategorias.map((x, k) => (k === i ? { ...x, nome: e.target.value } : x)))}
+                    />
+                  </div>
+                  <div className="campo">
+                    <label>descrição curta</label>
+                    <input
+                      value={c.descricao}
+                      placeholder="do ícone ao cenário completo"
+                      aria-label={`descrição da categoria ${i + 1}`}
+                      onChange={(e) => setListaCategorias(listaCategorias.map((x, k) => (k === i ? { ...x, descricao: e.target.value } : x)))}
+                    />
+                  </div>
+                </div>
+                <div className="linha" style={{ gap: "0.4rem", marginTop: "0.5rem" }}>
+                  <span className="fraco" style={{ fontSize: "0.76rem", marginRight: "auto" }}>
+                    {servicos.filter((s) => s.categoria === c.id).length} serviço(s) nesta categoria
+                  </span>
+                  <button className="botao fantasma pequeno" aria-label="subir" onClick={() => setListaCategorias(mover(listaCategorias, i, i - 1))}>
+                    <IconeSetaCima tamanho={14} />
+                  </button>
+                  <button className="botao fantasma pequeno" aria-label="descer" onClick={() => setListaCategorias(mover(listaCategorias, i, i + 1))}>
+                    <IconeSetaBaixo tamanho={14} />
+                  </button>
+                  <button className="botao fantasma pequeno" aria-label="apagar" onClick={() => setListaCategorias(listaCategorias.filter((_, k) => k !== i))}>
+                    <IconeLixeira tamanho={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            className="botao claro pequeno"
+            style={{ marginTop: "0.6rem" }}
+            onClick={() =>
+              setListaCategorias([
+                ...listaCategorias,
+                { id: novoId("cat"), nome: "nova categoria", descricao: "", ordem: listaCategorias.length },
+              ])
+            }
+          >
+            <IconeMais tamanho={14} /> adicionar categoria
+          </button>
+
+          <Barra salvar={() => salvar("categorias", listaCategorias)} salvando={salvando} />
+        </div>
+      ) : null}
+
+      {/* ---------------- pedidos ---------------- */}
+      {aba === "pedidos" ? <PedidosRecebidos pedidos={pedidosIniciais} /> : null}
     </div>
   );
+}
+
+function PedidosRecebidos({ pedidos }: { pedidos: Pedido[] }) {
+  const [copiado, setCopiado] = useState("");
+  if (!pedidos.length) {
+    return (
+      <div className="cartao painel-bloco">
+        <h2 style={{ fontSize: "1.1rem", marginBottom: "0.4rem" }}>Nenhum pedido ainda</h2>
+        <p className="fraco" style={{ fontSize: "0.88rem" }}>
+          Quando alguém terminar a montagem e clicar em <b>gerar pedido</b>, o resumo aparece aqui —
+          junto com o total e a lista do que foi escolhido. O cliente continua falando com você no
+          Discord ou no TikTok; isto é só o registro, para você não perder pedido de vista.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="painel-pilha">
+      <div className="aviso" style={{ fontSize: "0.84rem" }}>
+        {pedidos.length} pedido(s) recebidos pelo site. Os mais novos aparecem primeiro.
+      </div>
+
+      {pedidos.map((p) => (
+        <div className="cartao" key={p.id} style={{ padding: "0.8rem" }}>
+          <div className="linha" style={{ gap: "0.5rem", alignItems: "baseline" }}>
+            <b style={{ marginRight: "auto" }}>{p.pacote || "montagem peça por peça"}</b>
+            <span className="etiqueta acento">{dinheiro(p.total)}</span>
+            <span className="fraco" style={{ fontSize: "0.76rem" }}>{dataCurta(p.criadoEm)}</span>
+          </div>
+
+          {p.escolhidos.length ? (
+            <div className="linha" style={{ gap: "0.3rem", flexWrap: "wrap", margin: "0.5rem 0" }}>
+              {p.escolhidos.map((e) => (
+                <span className="etiqueta" key={e}>{e}</span>
+              ))}
+            </div>
+          ) : null}
+
+          <pre className="pedido-texto">{p.mensagem}</pre>
+
+          <button
+            className="botao claro pequeno"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(p.mensagem);
+                setCopiado(p.id);
+              } catch {
+                setCopiado("erro");
+              }
+            }}
+          >
+            <IconeCheck tamanho={14} /> {copiado === p.id ? "copiado" : "copiar mensagem"}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function dataCurta(iso: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 function Campo({

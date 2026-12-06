@@ -1158,6 +1158,22 @@ textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
 .painel-bloco { padding: 1rem 1.05rem; display: grid; gap: 0.85rem; }
 .painel-pilha { display: grid; gap: 0.8rem; }
 
+/* mensagem crua do pedido, como o cliente recebeu */
+.pedido-texto {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  background: var(--papel-2, #f4f1ea);
+  border: 1px solid var(--linha, #e2ddd2);
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  margin: 0.2rem 0 0.6rem;
+  max-height: 15rem;
+  overflow: auto;
+}
+
 .painel-grade { display: grid; grid-template-columns: 180px 130px; gap: 0.8rem; }
 
 .painel-campos {

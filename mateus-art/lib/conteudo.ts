@@ -12,6 +12,15 @@ export type Servico = {
   ordem: number;
 };
 
+export type Pedido = {
+  id: string;
+  pacote: string;
+  escolhidos: string[];
+  total: number;
+  mensagem: string;
+  criadoEm: string;
+};
+
 export type Categoria = {
   id: string;
   nome: string;

@@ -54,7 +54,8 @@ app/
   portfolio/            galeria
   pagamento/            Pix e condições
   contato/              Discord e TikTok
-  painel/               área do artista (senha)
+  painel/               área do artista (senha): perfil, serviços, categorias,
+                        pacotes, portfólio, pagamento e pedidos recebidos
   api/painel/           entrar, sair, salvar, imagem
   api/pedido/           registro do pedido
   img/[...caminho]/     ponte para as imagens do balde

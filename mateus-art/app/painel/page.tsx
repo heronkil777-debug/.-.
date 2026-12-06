@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { lerConteudo } from "@/lib/dados";
+import { lerConteudo, lerPedidos } from "@/lib/dados";
 import { configurado } from "@/lib/servidor/supa";
 import { estaLogado } from "@/lib/sessao";
 import { Entrar } from "@/lib/vista/Entrar";
@@ -10,6 +10,8 @@ export const dynamic = "force-dynamic";
 export default async function PainelPagina() {
   const logado = await estaLogado();
   const { perfil, categorias, servicos, pacotes, galeria, pagamento } = await lerConteudo();
+  /* só busca a lista de pedidos quando o painel está destrancado */
+  const pedidos = logado ? await lerPedidos() : [];
 
   /* sem senha configurada o painel explica o que falta em vez de pedir senha */
   const temSenha = Boolean(process.env.ADMIN_SENHA);
@@ -43,6 +45,7 @@ export default async function PainelPagina() {
               pacotesIniciais={pacotes}
               galeriaInicial={galeria}
               pagamentoInicial={pagamento}
+              pedidosIniciais={pedidos}
               bancoLigado={configurado}
             />
           )}

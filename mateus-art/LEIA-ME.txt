@@ -167,18 +167,14 @@ ONDE O SITE ESTÁ PUBLICADO
 
 O QUE AINDA NÃO ESTÁ PRONTO (sem enfeite)
 -----------------------------------------
-  1. Não tem tela para criar/renomear CATEGORIAS no painel. A rota existe e
-     funciona (/api/painel/salvar com parte "categorias"), falta a telinha.
-  2. Os pedidos ficam gravados (tabela site_pedido), mas não há tela para o
-     Mateus LISTAR os pedidos recebidos.
-  3. Upload de uma imagem por vez (sem arrastar várias).
-  4. O QR do Pix é imagem: ele precisa gerar no app do banco e subir. Não há
+  1. Upload de uma imagem por vez (sem arrastar várias).
+  2. O QR do Pix é imagem: ele precisa gerar no app do banco e subir. Não há
      gerador de QR dentro do site.
-  5. "Salvar" recarrega a página para mostrar o que veio do banco. Funciona,
+  3. "Salvar" recarrega a página para mostrar o que veio do banco. Funciona,
      mas um dia isso vira atualização sem recarregar.
-  6. Sem domínio próprio: publica no endereço *.vercel.app.
-  7. Sem e-mail de notificação quando chega pedido.
-  8. A conta do pedido é do site, não uma cobrança: nada é pago dentro do
+  4. Sem domínio próprio: publica no endereço *.vercel.app.
+  5. Sem e-mail de notificação quando chega pedido.
+  6. A conta do pedido é do site, não uma cobrança: nada é pago dentro do
      site. O combinado continua sendo na conversa, como o Mateus pediu.
 
 
