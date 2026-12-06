@@ -5,6 +5,15 @@ gerador de mensagem, portfólio e painel do artista.
 
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Supabase (REST + Storage) · CSS próprio
 
+## No ar
+
+- Site: https://site-mateus-arte.vercel.app
+- Painel: https://site-mateus-arte.vercel.app/painel (senha em `ADMIN_SENHA`)
+- Conferir se o site está lendo o banco: https://site-mateus-arte.vercel.app/api/diagnostico
+
+Projeto Vercel `site-mateus-arte` (root `mateus-art`), banco no projeto Supabase
+`xefgngdhjciuzfzqeomz` (tabelas `site_*`, balde público `arte`).
+
 ## Rodar
 
 ```bash

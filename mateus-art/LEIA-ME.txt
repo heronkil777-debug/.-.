@@ -147,6 +147,24 @@ O QUE FOI TESTADO DE VERDADE (e como)
   Build de produção (npm run build) sem erro e sem aviso de tipo.
 
 
+ONDE O SITE ESTÁ PUBLICADO
+--------------------------
+  Site .... https://site-mateus-arte.vercel.app
+  Painel .. https://site-mateus-arte.vercel.app/painel
+            (senha de entrada: mateus2026 — troque quando quiser, é a
+             variável ADMIN_SENHA na Vercel)
+
+  O banco é o Supabase do projeto "dudu" (xefgngdhjciuzfzqeomz), nas tabelas
+  site_* e no balde público "arte". Para conferir de fora se o site está
+  lendo o banco, abra /api/diagnostico no endereço acima: ele responde
+  ok:true com a contagem de serviços, perfil e galeria.
+
+  Foto de perfil e as duas artes do portfólio que estão no ar HOJE saíram de
+  public/amostra/ (ilustrações de exemplo). Quando o Mateus subir as artes
+  dele pelo painel, o caminho do banco passa a apontar para o balde "arte" e
+  as de exemplo podem ser apagadas.
+
+
 O QUE AINDA NÃO ESTÁ PRONTO (sem enfeite)
 -----------------------------------------
   1. Não tem tela para criar/renomear CATEGORIAS no painel. A rota existe e
