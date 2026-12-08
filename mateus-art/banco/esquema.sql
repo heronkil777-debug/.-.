@@ -117,8 +117,8 @@ values (
   'Ilustrador de mangá e anime',
   'Ilustrador digital há alguns anos, apaixonado por mangá e anime. Faço desde ícone de perfil até ilustração com cenário, sempre conversando com o cliente para chegar no resultado que ele imaginou.',
   'Estilo mangá/anime com traço limpo, sombras em camadas e cores saturadas na medida.',
-  'https://discord.com/users/null01115',
-  'null01115',
+  'https://discord.com/users/mateusart44',
+  '@mateusart44',
   'https://www.tiktok.com/@mateusart44',
   '@mateusart44'
 ) on conflict (id) do nothing;
