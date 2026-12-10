@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { perfil } = await lerConteudo();
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" data-visual="b">
       <body>
         <div className="pagina-colagem">
           <div className="folha">
