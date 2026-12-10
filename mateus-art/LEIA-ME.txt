@@ -195,3 +195,27 @@ IMAGENS DE EXEMPLO
   abrir vazio. Quando ele subir as artes de verdade pelo painel, dá para
   apagar as duas e o site continua inteiro. Já estão avisadas aqui de
   propósito: colocar arte de exemplo como se fosse dele seria mentira.
+
+====================================================================
+DUAS VERSÕES DO VISUAL (novo)
+====================================================================
+O site tem dois visuais completos, com o mesmo conteúdo e o mesmo painel:
+
+  A · papel   — papel/tinta, serifada Playfair nos títulos (a primeira versão)
+  B · colagem — papel creme, moldura pontilhada, renda, corações, margaridas,
+                script no nome, Archivo Black nos títulos e Courier Prime
+                nas legendas (inspirada na referência que o Mateus mandou)
+
+Como trocar (qualquer pessoa, inclusive pelo celular):
+  site/visual/a   -> passa a mostrar o visual A
+  site/visual/b   -> passa a mostrar o visual B
+
+Também tem um atalho no rodapé de toda página: "ver visual: A · papel | B · colagem".
+Quem está logado no painel vê ainda um seletor flutuante no canto da tela.
+
+O visual B é hoje o padrão (é o que está em avaliação). A escolha fica guardada
+no navegador de cada pessoa, então dá para cada um ver o que preferir sem
+atrapalhar o outro.
+
+Quando o Mateus decidir qual fica, é só trocar a constante VISUAL_PADRAO em
+lib/servidor/visual.ts e tirar o atalho do rodapé (lib/vista/Rodape.tsx).
