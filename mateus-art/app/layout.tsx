@@ -5,7 +5,6 @@ import { lerConteudo } from "@/lib/dados";
 import { Topo } from "@/lib/vista/Topo";
 import { Rodape } from "@/lib/vista/Rodape";
 import { SeletorVisual } from "@/lib/vista/SeletorVisual";
-import { Coracao, Estrela, Margarida, Brilho, Laco } from "@/lib/vista/Adornos";
 import { estaLogado } from "@/lib/sessao";
 import { podeVerVisual, visualDaSessao } from "@/lib/servidor/visual";
 
@@ -29,31 +28,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Enfeites da colagem. Ficam atrás de tudo e não pegam clique. */
-function Enfeites() {
-  return (
-    <div className="enfeites" aria-hidden="true">
-      {/* renda na lateral esquerda (só no computador) */}
-      <div className="renda" />
-
-      <Coracao className="enfeite e-c1" tamanho={15} />
-      <Coracao className="enfeite e-c2" tamanho={11} />
-      <Coracao className="enfeite e-c3" tamanho={18} />
-      <Coracao className="enfeite e-c4" tamanho={10} />
-
-      <Margarida className="enfeite e-m1" tamanho={34} />
-      <Margarida className="enfeite e-m2" tamanho={26} />
-      <Margarida className="enfeite e-m3" tamanho={30} />
-
-      <Estrela className="enfeite e-s1" tamanho={13} />
-      <Estrela className="enfeite e-s2" tamanho={10} />
-      <Brilho className="enfeite e-b1" tamanho={22} />
-      <Brilho className="enfeite e-b2" tamanho={16} />
-      <Laco className="enfeite e-l1" tamanho={54} />
-    </div>
-  );
-}
-
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { perfil } = await lerConteudo();
   const visual = await visualDaSessao();
@@ -68,7 +42,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="pt-BR" data-visual={visual}>
       <body>
         <div className="pagina-colagem">
-          <Enfeites />
           <div className="folha">
             <Topo perfil={perfil} />
             <main>{children}</main>
