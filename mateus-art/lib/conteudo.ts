@@ -52,6 +52,8 @@ export type Perfil = {
   email: string;
   foto: string;
   logo: string;
+  /** cor principal do site: "claro" ou "escuro". Escolhido no painel. */
+  tema: "claro" | "escuro";
 };
 
 export type Pagamento = {
@@ -84,6 +86,7 @@ export const PERFIL_INICIAL: Perfil = {
   email: "",
   foto: "",
   logo: "",
+  tema: "claro",
 };
 
 export const CATEGORIAS_INICIAIS: Categoria[] = [

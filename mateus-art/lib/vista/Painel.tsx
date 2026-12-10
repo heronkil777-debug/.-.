@@ -14,7 +14,7 @@ import {
   IconeSetaCima,
 } from "./Icones";
 
-type Aba = "perfil" | "servicos" | "categorias" | "pacotes" | "galeria" | "pagamento" | "pedidos";
+type Aba = "perfil" | "aparencia" | "servicos" | "categorias" | "pacotes" | "galeria" | "pagamento" | "pedidos";
 type Aviso = { tipo: "erro" | "bom"; texto: string } | null;
 
 const novoId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -110,6 +110,7 @@ export function Painel({
         {(
           [
             ["perfil", "Perfil"],
+            ["aparencia", "Aparência"],
             ["servicos", "Serviços e preços"],
             ["categorias", "Categorias"],
             ["pacotes", "Pacotes"],
@@ -162,6 +163,46 @@ export function Painel({
             <Campo rotulo="seu nome no Discord" valor={perfil.discordNome} aoMudar={(v) => setPerfil({ ...perfil, discordNome: v })} />
             <Campo rotulo="link do TikTok" valor={perfil.tiktok} aoMudar={(v) => setPerfil({ ...perfil, tiktok: v })} />
             <Campo rotulo="seu @ no TikTok" valor={perfil.tiktokNome} aoMudar={(v) => setPerfil({ ...perfil, tiktokNome: v })} />
+          </div>
+
+          <Barra salvar={() => salvar("perfil", perfil)} salvando={salvando} />
+        </div>
+      ) : null}
+
+      {/* ---------------- aparência ---------------- */}
+      {aba === "aparencia" ? (
+        <div className="cartao painel-bloco">
+          <h2 style={{ fontSize: "1.25rem", marginBottom: "0.3rem" }}>Cor do site</h2>
+          <p className="fraco" style={{ fontSize: "0.88rem", marginBottom: "0.9rem" }}>
+            Escolha a cor principal do site inteiro. O texto se ajusta sozinho para continuar
+            legível. Vale para todas as páginas e para todo visitante assim que salvar.
+          </p>
+
+          <div className="temas" role="radiogroup" aria-label="Cor do site">
+            {(
+              [
+                ["claro", "Claro", "Papel, como está hoje"],
+                ["escuro", "Escuro", "Fundo escuro, texto claro"],
+              ] as const
+            ).map(([valor, nome, desc]) => (
+              <button
+                key={valor}
+                type="button"
+                role="radio"
+                aria-checked={perfil.tema === valor}
+                className={`tema-opcao ${valor} ${perfil.tema === valor ? "ativa" : ""}`}
+                onClick={() => setPerfil({ ...perfil, tema: valor })}
+              >
+                <span className="tema-amostra" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <b>{nome}</b>
+                <small>{desc}</small>
+                {perfil.tema === valor ? <span className="tema-marca">escolhido</span> : null}
+              </button>
+            ))}
           </div>
 
           <Barra salvar={() => salvar("perfil", perfil)} salvando={salvando} />

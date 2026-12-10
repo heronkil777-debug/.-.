@@ -195,3 +195,20 @@ IMAGENS DE EXEMPLO
   abrir vazio. Quando ele subir as artes de verdade pelo painel, dá para
   apagar as duas e o site continua inteiro. Já estão avisadas aqui de
   propósito: colocar arte de exemplo como se fosse dele seria mentira.
+
+====================================================================
+COR DO SITE (claro / escuro)
+====================================================================
+O painel tem a aba "Aparência" (logo depois de Perfil). Lá o Mateus
+escolhe Claro ou Escuro e clica em "salvar e publicar".
+
+  Claro  -> como o site está hoje (papel)
+  Escuro -> fundo escuro com texto claro; o laranja dos botões fica
+            um tom mais claro para continuar legível
+
+A escolha fica no banco (coluna site_perfil.tema), então vale para todo
+visitante em todas as páginas. As cores do tema escuro estão em
+app/tema.css — é o único arquivo que precisa mexer pra ajustar tom.
+
+Banco que já existia: rode uma vez
+  alter table site_perfil add column if not exists tema text not null default 'claro';

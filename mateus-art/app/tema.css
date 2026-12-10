@@ -1,0 +1,151 @@
+/* ============================================================
+   TEMA DO SITE — claro (papel) e escuro
+   Escolhido no painel pelo Mateus e aplicado em <html data-tema="...">.
+   Trocar o tema é trocar estas variáveis; o resto do CSS não sabe disso.
+   ============================================================ */
+
+/* ---------- escuro ---------- */
+
+html[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --tinta: #ece7df;          /* texto principal (claro no fundo escuro) */
+  --tinta-suave: #a9a29a;    /* texto secundário */
+  --papel: #17151a;          /* fundo */
+  --papel-2: #1f1c22;        /* faixas e blocos */
+  --papel-3: #26222a;        /* cartões */
+  --linha: #38333d;          /* divisórias */
+  --acento: #f08a4b;         /* ferrugem mais claro: 6.3:1 em cima do cartão */
+  --acento-fraco: #3a2a20;
+  --verde: #6ec79b;
+  --vermelho: #f09a8f;
+
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --sombra-forte: 0 2px 4px rgba(0, 0, 0, 0.45), 0 18px 44px rgba(0, 0, 0, 0.5);
+}
+
+/* a textura de papel do fundo era tinta escura em fundo claro; inverte */
+html[data-tema="escuro"] body::before {
+  background-image: radial-gradient(rgba(236, 231, 223, 0.05) 1px, transparent 1px);
+}
+
+/* topo translúcido: acompanha o fundo escuro em vez do papel */
+html[data-tema="escuro"] .topo {
+  background: rgba(23, 21, 26, 0.86);
+}
+
+/* o "claro" do seletor de tema não pode virar papel branco no escuro */
+html[data-tema="escuro"] .botao.claro {
+  --fundo: var(--papel-3);
+  --texto: var(--tinta);
+  border-color: var(--linha);
+}
+
+html[data-tema="escuro"] ::selection { background: var(--acento); color: #1a1712; }
+
+/* foto vazia: o listrado fino precisa de contraste no escuro */
+html[data-tema="escuro"] .foto-vazia {
+  background: repeating-linear-gradient(45deg, transparent 0 10px, rgba(236, 231, 223, 0.05) 10px 20px);
+}
+
+/* imagens de arte continuam iguais; só as bordas dos cartões escurecem */
+html[data-tema="escuro"] .arte-card,
+html[data-tema="escuro"] .mini-arte {
+  border-color: var(--linha);
+}
+
+/* a visualização ampliada já é escura: mantém, só garante o texto */
+html[data-tema="escuro"] .luz { background: rgba(10, 9, 12, 0.95); }
+
+/* campos: sem o branco do navegador */
+html[data-tema="escuro"] input,
+html[data-tema="escuro"] textarea,
+html[data-tema="escuro"] select {
+  background: #221f26;
+  color: var(--tinta);
+  border-color: var(--linha);
+}
+
+html[data-tema="escuro"] input::placeholder,
+html[data-tema="escuro"] textarea::placeholder { color: #7d766f; }
+
+/* etiquetas e avisos que usavam fundo clarinho */
+html[data-tema="escuro"] .etiqueta { background: var(--papel-2); color: var(--tinta-suave); }
+html[data-tema="escuro"] .aviso { background: var(--papel-2); border-color: var(--linha); }
+html[data-tema="escuro"] .aba {
+  background: var(--papel-3);
+  border-color: var(--linha);
+  color: var(--tinta-suave);
+}
+html[data-tema="escuro"] .aba.ativa { background: var(--tinta); color: var(--papel); }
+html[data-tema="escuro"] .aba:hover { color: var(--tinta); }
+
+/* sombra do selo do topo e do botão de menu */
+html[data-tema="escuro"] .marca .selo { background: var(--tinta); color: var(--papel); }
+
+/* ---------- escolha no painel ---------- */
+
+.temas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  gap: 0.8rem;
+}
+
+.tema-opcao {
+  appearance: none;
+  cursor: pointer;
+  text-align: left;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem;
+  border-radius: 12px;
+  border: 1px solid var(--linha);
+  background: var(--papel-3);
+  color: var(--tinta);
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.tema-opcao:hover { transform: translateY(-1px); box-shadow: var(--sombra); }
+
+.tema-opcao.ativa {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px var(--acento-fraco);
+}
+
+.tema-opcao b { font-size: 0.92rem; }
+.tema-opcao small { font-size: 0.76rem; color: var(--tinta-suave); }
+
+/* amostra: tarja de cor com três barrinhas simulando texto */
+.tema-amostra {
+  display: grid;
+  gap: 4px;
+  padding: 0.5rem;
+  border-radius: 8px;
+  margin-bottom: 0.35rem;
+  border: 1px solid var(--linha);
+}
+
+.tema-amostra i { display: block; height: 5px; border-radius: 3px; }
+.tema-amostra i:nth-child(1) { width: 62%; }
+.tema-amostra i:nth-child(2) { width: 88%; opacity: 0.75; }
+.tema-amostra i:nth-child(3) { width: 44%; opacity: 0.75; }
+
+.tema-opcao.claro .tema-amostra { background: #f6f2ec; }
+.tema-opcao.claro .tema-amostra i { background: #14110f; }
+
+.tema-opcao.escuro .tema-amostra { background: #17151a; }
+.tema-opcao.escuro .tema-amostra i { background: #ece7df; }
+
+.tema-marca {
+  justify-self: start;
+  margin-top: 0.25rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acento);
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .temas { grid-template-columns: 1fr; }
+}

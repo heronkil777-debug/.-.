@@ -104,6 +104,7 @@ export async function lerConteudo(): Promise<Conteudo> {
         email: String(p.email ?? ""),
         foto: urlDaImagem(String(p.foto ?? "")),
         logo: urlDaImagem(String(p.logo ?? "")),
+        tema: p.tema === "escuro" ? "escuro" : "claro",
       },
       categorias: categorias.map((c, i) => ({
         id: String(c.id ?? `cat-${i}`),

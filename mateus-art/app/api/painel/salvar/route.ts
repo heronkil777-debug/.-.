@@ -46,6 +46,7 @@ export async function POST(req: Request) {
         email: texto(p.email),
         foto: texto(p.foto),
         logo: texto(p.logo),
+        tema: p.tema === "escuro" ? "escuro" : "claro",
       };
       const existe = await alterar("site_perfil", "id=eq.1", linha);
       if (!existe || (Array.isArray(existe) && existe.length === 0)) {

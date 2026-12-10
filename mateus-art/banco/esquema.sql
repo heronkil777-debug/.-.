@@ -19,6 +19,7 @@ create table if not exists site_perfil (
   email        text not null default '',
   foto         text not null default '',   -- "artes/x.jpg" (balde) ou link
   logo         text not null default '',
+  tema         text not null default 'claro',  -- 'claro' ou 'escuro'
   constraint site_perfil_uma_linha check (id = 1)
 );
 
