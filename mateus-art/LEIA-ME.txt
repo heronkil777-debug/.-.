@@ -195,20 +195,3 @@ IMAGENS DE EXEMPLO
   abrir vazio. Quando ele subir as artes de verdade pelo painel, dá para
   apagar as duas e o site continua inteiro. Já estão avisadas aqui de
   propósito: colocar arte de exemplo como se fosse dele seria mentira.
-
-====================================================================
-VISUAL (aprovado em nov/2026)
-====================================================================
-O site usa a mistura de letras aprovada pelo Mateus:
-
-  nome artístico  -> Dancing Script (script elegante)
-  títulos de página -> Playfair Display itálico
-  títulos de seção  -> Archivo Black (caixa alta, peso forte)
-  etiquetas e botões -> Courier Prime (máquina de escrever)
-  preços, textos, campos e painel -> Inter
-
-Tudo em papel creme, dentro de uma folha clara com moldura fina.
-As fontes são Google Fonts (SIL OFL) e ficam em public/fontes — o site
-não busca nada no Google, então carrega rápido e funciona offline.
-
-Para mudar qualquer cor ou letra, é um arquivo só: app/colagem.css.

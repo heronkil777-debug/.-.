@@ -27,15 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { perfil } = await lerConteudo();
   return (
-    <html lang="pt-BR" data-visual="b">
+    <html lang="pt-BR">
       <body>
-        <div className="pagina-colagem">
-          <div className="folha">
-            <Topo perfil={perfil} />
-            <main>{children}</main>
-            <Rodape perfil={perfil} />
-          </div>
-        </div>
+        <Topo perfil={perfil} />
+        <main>{children}</main>
+        <Rodape perfil={perfil} />
       </body>
     </html>
   );
