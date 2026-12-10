@@ -30,9 +30,14 @@ export async function podeVerVisual(chave?: string | null): Promise<boolean> {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** Visual guardado neste navegador. Sem cookie = A (o que já estava no ar). */
+/** Visual guardado neste navegador.
+
+    Sem cookie = B (a colagem), que é a versão em avaliação. Quem quiser ver a
+    anterior usa o atalho /visual/a, e aí o cookie guarda a escolha. */
+export const VISUAL_PADRAO: Visual = "b";
+
 export async function visualDaSessao(): Promise<Visual> {
   const jarro = await cookies();
   const v = jarro.get(COOKIE_VISUAL)?.value;
-  return ehVisual(v) ? v : "a";
+  return ehVisual(v) ? v : VISUAL_PADRAO;
 }
