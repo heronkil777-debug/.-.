@@ -197,25 +197,18 @@ IMAGENS DE EXEMPLO
   propósito: colocar arte de exemplo como se fosse dele seria mentira.
 
 ====================================================================
-DUAS VERSÕES DO VISUAL (novo)
+VISUAL (aprovado em nov/2026)
 ====================================================================
-O site tem dois visuais completos, com o mesmo conteúdo e o mesmo painel:
+O site usa a mistura de letras aprovada pelo Mateus:
 
-  A · papel   — papel/tinta, serifada Playfair nos títulos (a primeira versão)
-  B · colagem — papel creme, moldura pontilhada, renda, corações, margaridas,
-                script no nome, Archivo Black nos títulos e Courier Prime
-                nas legendas (inspirada na referência que o Mateus mandou)
+  nome artístico  -> Dancing Script (script elegante)
+  títulos de página -> Playfair Display itálico
+  títulos de seção  -> Archivo Black (caixa alta, peso forte)
+  etiquetas e botões -> Courier Prime (máquina de escrever)
+  preços, textos, campos e painel -> Inter
 
-Como trocar (qualquer pessoa, inclusive pelo celular):
-  site/visual/a   -> passa a mostrar o visual A
-  site/visual/b   -> passa a mostrar o visual B
+Tudo em papel creme, dentro de uma folha clara com moldura fina.
+As fontes são Google Fonts (SIL OFL) e ficam em public/fontes — o site
+não busca nada no Google, então carrega rápido e funciona offline.
 
-Também tem um atalho no rodapé de toda página: "ver visual: A · papel | B · colagem".
-Quem está logado no painel vê ainda um seletor flutuante no canto da tela.
-
-O visual B é hoje o padrão (é o que está em avaliação). A escolha fica guardada
-no navegador de cada pessoa, então dá para cada um ver o que preferir sem
-atrapalhar o outro.
-
-Quando o Mateus decidir qual fica, é só trocar a constante VISUAL_PADRAO em
-lib/servidor/visual.ts e tirar o atalho do rodapé (lib/vista/Rodape.tsx).
+Para mudar qualquer cor ou letra, é um arquivo só: app/colagem.css.

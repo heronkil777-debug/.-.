@@ -32,18 +32,8 @@ export function Rodape({ perfil }: { perfil: Perfil }) {
           </Link>
         </div>
       </div>
-      <div className="faixa linha entre" style={{ marginTop: "1rem", gap: "0.6rem", flexWrap: "wrap" }}>
-        <div className="fraco" style={{ fontSize: "0.76rem" }}>
-          Os valores do site são uma sugestão inicial e podem mudar conforme a complexidade do pedido.
-        </div>
-        {/* atalho para o Mateus comparar as duas versões sem precisar da senha */}
-        <div className="linha" style={{ gap: "0.35rem", flexWrap: "wrap" }}>
-          <span className="fraco" style={{ fontSize: "0.7rem", letterSpacing: "0.06em", textTransform: "uppercase" }}>
-            ver visual:
-          </span>
-          <Link className="botao fantasma pequeno" href="/visual/a">A · papel</Link>
-          <Link className="botao fantasma pequeno" href="/visual/b">B · colagem</Link>
-        </div>
+      <div className="faixa fraco" style={{ fontSize: "0.76rem", marginTop: "1rem" }}>
+        Os valores do site são uma sugestão inicial e podem mudar conforme a complexidade do pedido.
       </div>
     </footer>
   );
