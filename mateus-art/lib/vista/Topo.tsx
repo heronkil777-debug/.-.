@@ -37,7 +37,7 @@ export function Topo({ perfil }: { perfil: Perfil }) {
               inicial
             )}
           </span>
-          <span>{perfil.nome || "Mateus"}</span>
+          <span className="marca-nome">{perfil.nome || "Mateus"}</span>
         </Link>
 
         <nav className={`menu ${aberto ? "aberto" : ""}`} aria-label="Páginas">

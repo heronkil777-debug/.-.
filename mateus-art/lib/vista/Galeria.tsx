@@ -4,9 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import type { Galeria } from "../conteudo";
 import { IconeFechar, IconeSetaVoltar, IconeSeta } from "./Icones";
 
-/** Galeria com filtro por categoria e visualização ampliada (com teclado). */
+/** Quantas artes entram de cada vez. A galeria cresce de 18 em 18. */
+const LOTE = 18;
+
+/** Galeria com filtro por categoria, carregamento em partes e visualização ampliada. */
 export function GaleriaDeArtes({ artes }: { artes: Galeria[] }) {
   const [filtro, setFiltro] = useState("todas");
+  const [quantas, setQuantas] = useState(LOTE);
   const [aberta, setAberta] = useState<number | null>(null);
 
   const categorias = useMemo(() => {
@@ -17,7 +21,16 @@ export function GaleriaDeArtes({ artes }: { artes: Galeria[] }) {
     return vistas;
   }, [artes]);
 
-  const visiveis = filtro === "todas" ? artes : artes.filter((a) => a.categoria === filtro);
+  const doFiltro = filtro === "todas" ? artes : artes.filter((a) => a.categoria === filtro);
+  /** o que já está na tela; o resto entra pelo botão "ver mais" */
+  const visiveis = doFiltro.slice(0, quantas);
+  const restam = Math.max(0, doFiltro.length - visiveis.length);
+
+  /* trocar de filtro recomeça a contagem (senão a aba nova abre já com tudo) */
+  useEffect(() => {
+    setQuantas(LOTE);
+    setAberta(null);
+  }, [filtro]);
 
   /* teclado: esc fecha, setas passam */
   useEffect(() => {
@@ -75,24 +88,34 @@ export function GaleriaDeArtes({ artes }: { artes: Galeria[] }) {
   return (
     <>
       {categorias.length > 1 ? (
-        <div className="abas">
+        <div className="abas galeria-abas" role="tablist" aria-label="Filtrar por categoria">
           <button
+            role="tab"
+            aria-selected={filtro === "todas"}
             className={`aba ${filtro === "todas" ? "ativa" : ""}`}
             onClick={() => setFiltro("todas")}
           >
-            Todas
+            Todas <span className="aba-conta">{artes.length}</span>
           </button>
           {categorias.map((c) => (
             <button
               key={c}
+              role="tab"
+              aria-selected={filtro === c}
               className={`aba ${filtro === c ? "ativa" : ""}`}
               onClick={() => setFiltro(c)}
             >
-              {c}
+              {c} <span className="aba-conta">{artes.filter((a) => a.categoria === c).length}</span>
             </button>
           ))}
         </div>
       ) : null}
+
+      <p className="galeria-conta fraco" aria-live="polite">
+        {doFiltro.length} {doFiltro.length === 1 ? "arte" : "artes"}
+        {filtro !== "todas" ? ` em ${filtro}` : ""}
+        {restam ? ` · mostrando ${visiveis.length}` : ""}
+      </p>
 
       <div className="galeria">
         {visiveis.map((a, i) => (
@@ -111,6 +134,17 @@ export function GaleriaDeArtes({ artes }: { artes: Galeria[] }) {
           </button>
         ))}
       </div>
+
+      {restam ? (
+        <div className="galeria-mais">
+          <button className="botao claro" onClick={() => setQuantas((q) => q + LOTE)}>
+            ver mais {Math.min(restam, LOTE)} de {doFiltro.length}
+          </button>
+          <span className="fraco" style={{ fontSize: "0.78rem" }}>
+            {restam} ainda fora da tela
+          </span>
+        </div>
+      ) : null}
 
       {atual ? (
         <div

@@ -197,4 +197,15 @@ export const PAGAMENTO_INICIAL: Pagamento = {
 };
 
 /** Nenhuma arte de exemplo: a galeria começa vazia e o Mateus preenche no painel. */
-export const GALERIA_INICIAL: Omit<Galeria, "id">[] = [];
+/* As peças abaixo são ILUSTRAÇÕES DE EXEMPLO (geradas), não trabalhos do
+   Mateus. Existem para a galeria não abrir vazia; ele troca pelo painel
+   quando subir as artes de verdade. */
+export const GALERIA_INICIAL: Omit<Galeria, "id">[] = [
+  { imagem: "/amostra/arte.jpg", titulo: "Guardião da cidade", descricao: "Corpo inteiro, colorido completo, fundo urbano.", categoria: "Original", ordem: 0 },
+  { imagem: "/amostra/avatar.jpg", titulo: "Retrato de mesa", descricao: "Busto com sombra suave, para uso em ficha e perfil.", categoria: "Fanart", ordem: 1 },
+  { imagem: "/amostra/exemplo-design.jpg", titulo: "Estudo de design", descricao: "Folha de personagem com paleta e detalhes de roupa.", categoria: "Design de personagem", ordem: 2 },
+  { imagem: "/amostra/exemplo-fanart.jpg", titulo: "Noturno urbano", descricao: "Meio corpo com fundo de cidade iluminada.", categoria: "Fanart", ordem: 3 },
+  { imagem: "/amostra/exemplo-icone.jpg", titulo: "Ícone de perfil", descricao: "Rosto em close, pensado para foto de perfil.", categoria: "Ícone", ordem: 4 },
+  { imagem: "/amostra/exemplo-cenario.jpg", titulo: "Escadaria ao entardecer", descricao: "Personagem em cenário trabalhado, com profundidade.", categoria: "Cenário", ordem: 5 },
+  { imagem: "/amostra/exemplo-duo.jpg", titulo: "Dupla de campanha", descricao: "Dois personagens na mesma arte, poses complementares.", categoria: "Original", ordem: 6 },
+];
