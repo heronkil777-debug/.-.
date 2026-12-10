@@ -366,6 +366,9 @@ button, input, select, textarea {
 }
 
 .etiqueta.acento { background: var(--acento-fraco); color: var(--acento); }
+
+/* etiqueta dentro de cartão flex não estica (senão vira tarja e encosta no título) */
+.pacote > .etiqueta { align-self: flex-start; }
 .etiqueta.verde { background: rgba(31, 111, 74, 0.12); color: var(--verde); }
 
 .fraco { color: var(--tinta-suave); }
@@ -600,7 +603,7 @@ textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
   box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.12);
 }
 
-.pacote h3 { font-size: 1.15rem; }
+.pacote h3 { font-size: 1.15rem; margin-top: 0.15rem; }
 .pacote-preco { font-family: var(--sans); font-size: 1.7rem; font-weight: 600; }
 .pacote ul { margin: 0.2rem 0 0.7rem; padding: 0; list-style: none; display: grid; gap: 0.28rem; }
 
