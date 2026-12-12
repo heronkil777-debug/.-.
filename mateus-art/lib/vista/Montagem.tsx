@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { calcularPedido, dinheiro, mensagemDoPedido } from "../pedido";
 import type { Categoria, Pacote, Pagamento, Perfil, Servico } from "../conteudo";
 import { IconeCheck, IconeCopiar, IconeDiscord, IconeFechar, IconeTikTok } from "./Icones";
@@ -66,6 +66,20 @@ export function Montagem({
     () => new Set((pacote?.inclui ?? []).map((n) => n.trim().toLowerCase())),
     [pacote],
   );
+
+  /* a lista do pedido só ganha sombra e dica quando não cabe inteira */
+  const [rolavel, setRolavel] = useState(false);
+  const listaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const medir = () => {
+      const el = listaRef.current?.querySelector(".resumo-linhas");
+      setRolavel(el ? el.scrollHeight > el.clientHeight + 2 : false);
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [resumo, pacote]);
 
   function alternar(id: string) {
     setEscolhidos((atual) => (atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]));
@@ -247,6 +261,68 @@ export function Montagem({
             })}
           </div>
         )}
+
+        {/* ---------------- mensagem gerada ---------------- */}
+        {mensagem ? (
+          <div className="mensagem-area cartao" id="pedido">
+            <div className="linha entre" style={{ marginBottom: "0.5rem" }}>
+              <div>
+                <div className="minusculo">mensagem pronta</div>
+                <p className="fraco" style={{ fontSize: "0.82rem" }}>
+                  Pode editar antes de enviar. Depois copia e manda no Discord ou no TikTok.
+                </p>
+              </div>
+            </div>
+
+            <textarea
+              id="mensagem-pedido"
+              value={mensagem}
+              rows={11}
+              aria-label="mensagem do pedido"
+              onChange={(e) => {
+                setMensagem(e.target.value);
+                setMensagemEditada(true);
+              }}
+            />
+
+            {recado ? (
+              <div className="aviso" style={{ marginTop: "0.5rem", fontSize: "0.82rem" }}>{recado}</div>
+            ) : null}
+
+            <div className="linha" style={{ gap: "0.5rem", marginTop: "0.6rem" }}>
+              <button className={`botao ${copiado ? "claro" : ""}`} onClick={copiar}>
+                {copiado ? (
+                  <>
+                    <IconeCheck tamanho={15} /> copiado
+                  </>
+                ) : (
+                  <>
+                    <IconeCopiar tamanho={15} /> copiar mensagem
+                  </>
+                )}
+              </button>
+
+              {perfil.discord ? (
+                <a className="botao claro" href={perfil.discord} target="_blank" rel="noreferrer">
+                  <IconeDiscord tamanho={15} /> enviar pelo Discord
+                </a>
+              ) : null}
+              {perfil.tiktok ? (
+                <a className="botao claro" href={perfil.tiktok} target="_blank" rel="noreferrer">
+                  <IconeTikTok tamanho={15} /> enviar pelo TikTok
+                </a>
+              ) : null}
+            </div>
+
+            <p className="fraco" style={{ fontSize: "0.78rem", marginTop: "0.5rem" }}>
+              {guardado === "sim"
+                ? "Pedido registrado aqui — mas o combinado é na conversa: mande a mensagem no Discord."
+                : guardado === "falhou"
+                  ? "Não consegui registrar o pedido no site, mas a mensagem está pronta: copie e mande."
+                  : "O Discord e o TikTok não deixam o site escrever a mensagem sozinho: a mensagem fica aqui, você cola no chat."}
+            </p>
+          </div>
+        ) : null}
       </div>
 
       {/* ---------------- coluna do resumo ---------------- */}
@@ -254,7 +330,12 @@ export function Montagem({
         <div className="cartao resumo-cartao">
           <div className="resumo-cabeca">
             <div>
-              <div className="minusculo">seu pedido</div>
+              <div className="minusculo">
+                seu pedido
+                {resumo.linhas.length > 0
+                  ? ` · ${resumo.linhas.length} ${resumo.linhas.length === 1 ? "item" : "itens"}`
+                  : ""}
+              </div>
               <h2 style={{ fontSize: "1.25rem" }}>
                 {temEscolha ? "Pronto para enviar" : "Escolha ao lado"}
               </h2>
@@ -276,6 +357,7 @@ export function Montagem({
             ) : null}
           </div>
 
+          <div className={`resumo-lista ${rolavel ? "rolavel" : ""}`} ref={listaRef}>
           <ul className="resumo-linhas">
             {resumo.linhas.map((l, i) => (
               <li key={`${l.chave}-${i}`} className="surge">
@@ -300,6 +382,8 @@ export function Montagem({
               </li>
             ) : null}
           </ul>
+          </div>
+          {rolavel ? <span className="resumo-dica">role a lista para ver o resto</span> : null}
 
           <div className="resumo-total">
             <div className="entre">
@@ -319,82 +403,24 @@ export function Montagem({
           </div>
 
           <button className="botao acento largo" disabled={!temEscolha} onClick={guardar}>
-            gerar pedido
+            {guardado === "nao" ? "gerar pedido e mensagem" : "pedido gerado"}
           </button>
 
+          {/* o caminho do dinheiro, dito uma vez e na ordem certa */}
           {pagamento.chave && pagamento.chave !== "troque-esta-chave-no-painel" ? (
-            <p className="fraco" style={{ fontSize: "0.78rem", marginTop: "0.4rem" }}>
-              Pix de {pagamento.titular}: chave na aba{" "}
-              <Link href="/pagamento" style={{ textDecoration: "underline" }}>
-                Pagamento
+            <div className="pix-resumo">
+              <p style={{ fontSize: "0.8rem", margin: 0 }}>
+                <b>Como paga:</b> eu confirmo o prazo na conversa, você manda os{" "}
+                {dinheiro(resumo.entrada)} de entrada e eu começo. Os outros{" "}
+                {dinheiro(resumo.restante)} ficam para a entrega.
+              </p>
+              <Link className="botao claro pequeno largo" href="/pagamento">
+                ver a chave Pix
               </Link>
-              .
-            </p>
+            </div>
           ) : null}
         </div>
       </aside>
-
-      {/* ---------------- mensagem gerada ---------------- */}
-      {mensagem ? (
-        <div className="mensagem-area cartao" id="pedido">
-          <div className="linha entre" style={{ marginBottom: "0.5rem" }}>
-            <div>
-              <div className="minusculo">mensagem pronta</div>
-              <p className="fraco" style={{ fontSize: "0.82rem" }}>
-                Pode editar antes de enviar. Depois copia e manda no Discord ou no TikTok.
-              </p>
-            </div>
-          </div>
-
-          <textarea
-            id="mensagem-pedido"
-            value={mensagem}
-            rows={11}
-            aria-label="mensagem do pedido"
-            onChange={(e) => {
-              setMensagem(e.target.value);
-              setMensagemEditada(true);
-            }}
-          />
-
-          {recado ? (
-            <div className="aviso" style={{ marginTop: "0.5rem", fontSize: "0.82rem" }}>{recado}</div>
-          ) : null}
-
-          <div className="linha" style={{ gap: "0.5rem", marginTop: "0.6rem" }}>
-            <button className={`botao ${copiado ? "claro" : ""}`} onClick={copiar}>
-              {copiado ? (
-                <>
-                  <IconeCheck tamanho={15} /> copiado
-                </>
-              ) : (
-                <>
-                  <IconeCopiar tamanho={15} /> copiar mensagem
-                </>
-              )}
-            </button>
-
-            {perfil.discord ? (
-              <a className="botao claro" href={perfil.discord} target="_blank" rel="noreferrer">
-                <IconeDiscord tamanho={15} /> enviar pelo Discord
-              </a>
-            ) : null}
-            {perfil.tiktok ? (
-              <a className="botao claro" href={perfil.tiktok} target="_blank" rel="noreferrer">
-                <IconeTikTok tamanho={15} /> enviar pelo TikTok
-              </a>
-            ) : null}
-          </div>
-
-          <p className="fraco" style={{ fontSize: "0.78rem", marginTop: "0.5rem" }}>
-            {guardado === "sim"
-              ? "Pedido registrado aqui — mas o combinado é na conversa: mande a mensagem no Discord."
-              : guardado === "falhou"
-                ? "Não consegui registrar o pedido no site, mas a mensagem está pronta: copie e mande."
-                : "O Discord e o TikTok não deixam o site escrever a mensagem sozinho: a mensagem fica aqui, você cola no chat."}
-          </p>
-        </div>
-      ) : null}
     </div>
   );
 }

@@ -831,6 +831,43 @@ textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
 
 .montagem-resumo { position: sticky; top: 78px; }
 
+/* pedido grande: a lista rola dentro do cartão e o total/botão ficam à vista.
+   antes a lista crescia e empurrava o botão para fora da tela */
+.resumo-lista { position: relative; }
+
+.resumo-linhas {
+  max-height: 40vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-right: 0.2rem;
+}
+
+/* quando a lista rola, o corte ganha sombra: sem isso a linha cortada
+   parece defeito em vez de "tem mais coisa aqui" */
+.resumo-lista.rolavel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.2rem;
+  bottom: 0;
+  height: 2.2rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--papel-3));
+}
+
+.resumo-dica {
+  font-size: 0.71rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  margin-top: -0.3rem;
+}
+
+@media (max-height: 760px) {
+  .resumo-linhas { max-height: 30vh; }
+}
+
 .lista-escolha { display: grid; gap: 0.5rem; }
 
 .linha-escolha {
@@ -1472,3 +1509,18 @@ textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
 @media (max-width: 620px) {
   .qr-painel { grid-template-columns: 1fr; }
 }
+
+/* ---------- pix dentro do resumo do pedido ---------- */
+
+.pix-resumo {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+  padding: 0.6rem 0.65rem;
+  border: 1px dashed var(--linha);
+  border-radius: 10px;
+  background: var(--papel-2);
+  color: var(--tinta-suave);
+}
+
+.pix-resumo b { color: var(--tinta); }
