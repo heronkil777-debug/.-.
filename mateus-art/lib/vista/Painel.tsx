@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Categoria, Galeria, Pacote, Pagamento, Pedido, Perfil, Servico } from "../conteudo";
 import { dinheiro } from "../pedido";
 import { CampoImagem } from "./CampoImagem";
+import { QrPix } from "./QrPix";
 import {
   IconeCheck,
   IconeFechar,
@@ -552,15 +553,34 @@ export function Painel({
             />
           </div>
 
+          <div className="qr-painel">
+            <div>
+              <div className="minusculo" style={{ marginBottom: "0.35rem" }}>o QR que o site mostra</div>
+              <QrPix
+                chave={pagamento.chave}
+                tipoChave={pagamento.tipoChave}
+                titular={pagamento.titular}
+                tamanho={196}
+                comCodigo
+              />
+            </div>
+            <p className="fraco" style={{ fontSize: "0.82rem", margin: 0 }}>
+              O QR é desenhado a partir da chave acima — não precisa subir imagem. Se você trocar a
+              chave e salvar, o QR muda junto. O texto do “copia e cola” também sai daqui, com o
+              valor em aberto para quem paga digitar (ou o valor exato quando ele abre este QR).
+            </p>
+          </div>
+
           <CampoImagem
             valor={pagamento.qr.startsWith("http") ? pagamento.qr : ""}
             aoMudar={(qr) => setPagamento({ ...pagamento, qr })}
             pasta="pix"
-            rotulo="QR code do Pix"
+            rotulo="QR pronto do banco (opcional)"
             proporcao="1 / 1"
           />
           <p className="fraco" style={{ fontSize: "0.78rem" }}>
-            O QR é uma imagem: gere no app do banco e suba aqui. Também pode colar um link.
+            Só use isso se quiser o QR com valor fixo gerado pelo seu banco. Se tiver uma imagem
+            aqui, ela vale no lugar do QR automático.
           </p>
 
           <Barra salvar={() => salvar("pagamento", pagamento)} salvando={salvando} />

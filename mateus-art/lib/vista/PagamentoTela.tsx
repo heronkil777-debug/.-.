@@ -4,8 +4,9 @@ import { useState } from "react";
 import type { Pagamento } from "../conteudo";
 import { dinheiro } from "../pedido";
 import { IconeCheck, IconeCopiar } from "./Icones";
+import { QrPix } from "./QrPix";
 
-/** Pix + condições. O QR é imagem: sobe pelo painel, sem gerador acoplado. */
+/** Pix + condições. O QR é desenhado a partir da chave cadastrada no painel. */
 export function PagamentoTela({
   pagamento,
   exemplo,
@@ -75,14 +76,17 @@ export function PagamentoTela({
       </div>
 
       <div className="cartao pix-qr">
+        {/* imagem enviada pelo painel tem prioridade; sem ela, o QR sai da chave */}
         {pagamento.qr ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={pagamento.qr} alt="QR code do Pix" />
         ) : (
-          <div className="qr-vazio">
-            <span>QR code</span>
-            <small>o Mateus sobe a imagem pelo painel</small>
-          </div>
+          <QrPix
+            chave={pagamento.chave}
+            tipoChave={pagamento.tipoChave}
+            titular={pagamento.titular}
+            comCodigo
+          />
         )}
         <p className="fraco" style={{ fontSize: "0.8rem", textAlign: "center" }}>
           Aponte a câmera do banco ou copie a chave ao lado.

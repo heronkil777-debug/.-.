@@ -11,12 +11,17 @@
     "test:rotas": "node --experimental-strip-types lib/rotas.test.mts"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "next": "16.4.6",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
   "devDependencies": {
     "@types/node": "^22",
+    "@types/pngjs": "^6.0.5",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5"

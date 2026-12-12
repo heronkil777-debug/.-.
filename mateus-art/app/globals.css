@@ -1425,3 +1425,50 @@ textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
   .luz-fechar { background: rgba(255, 255, 255, 0.96); }
   .luz-seta { top: auto; bottom: 30%; }
 }
+
+/* ---------- QR do Pix desenhado a partir da chave ---------- */
+
+.qr-pix { display: grid; gap: 0.5rem; justify-items: center; width: 100%; }
+
+.qr-pix-desenho {
+  background: #fff;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  padding: 0.4rem;
+  display: grid;
+  place-items: center;
+  box-sizing: content-box;
+}
+
+.qr-pix-desenho svg { width: 100%; height: 100%; display: block; }
+
+.qr-pix-codigo { width: 100%; font-size: 0.76rem; }
+.qr-pix-codigo summary { cursor: pointer; color: var(--tinta-suave); }
+.qr-pix-codigo code {
+  display: block;
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  word-break: break-all;
+  max-height: 7rem;
+  overflow: auto;
+}
+
+.qr-painel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  margin: 1rem 0 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--linha);
+}
+
+@media (max-width: 620px) {
+  .qr-painel { grid-template-columns: 1fr; }
+}

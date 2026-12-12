@@ -109,7 +109,8 @@ O PAINEL
   Serviços    nome, descrição, preço, categoria, imagem, subir/descer, apagar
   Pacotes     nome, preço, resumo, itens e os "serviços já incluídos"
   Portfólio   subir/trocar/remover artes, título, descrição, categoria, ordem
-  Pagamento   titular, chave Pix, tipo, QR (imagem), instruções, condições
+  Pagamento   titular, chave Pix, tipo, instruções, condições e o QR do Pix
+              (o QR é desenhado a partir da chave; ver abaixo)
 
   "Salvar e publicar" grava no banco e o site público já mostra na próxima
   abertura de página (as páginas são dinâmicas: sem cache velho).
@@ -178,8 +179,10 @@ ONDE O SITE ESTÁ PUBLICADO
 O QUE AINDA NÃO ESTÁ PRONTO (sem enfeite)
 -----------------------------------------
   1. Upload de uma imagem por vez (sem arrastar várias).
-  2. O QR do Pix é imagem: ele precisa gerar no app do banco e subir. Não há
-     gerador de QR dentro do site.
+  2. O QR do Pix é gerado pelo próprio site, a partir da chave cadastrada
+     (padrão oficial do Banco Central, CRC16 conferido). Ele mostra o valor em
+     aberto — quem paga digita o valor. QR com valor fixo só se subir uma
+     imagem gerada pelo banco (campo opcional no painel).
   3. "Salvar" recarrega a página para mostrar o que veio do banco. Funciona,
      mas um dia isso vira atualização sem recarregar.
   4. Sem domínio próprio: publica no endereço *.vercel.app.
@@ -197,6 +200,23 @@ IMAGENS DE EXEMPLO
   propósito: colocar arte de exemplo como se fosse dele seria mentira.
 
 ====================================================================
+PIX: A CHAVE E O QR
+====================================================================
+A chave que está no site é o CPF do Mateus. O QR não é imagem: o site monta o
+"copia e cola" (padrão EMV do Banco Central, com CRC16) e desenha o QR com
+esse texto. Por isso:
+  - trocar a chave no painel troca o QR na hora;
+  - o "copia e cola" aparece em "ver o código" embaixo do QR;
+  - o QR é sempre branco e preto, para câmera ler — inclusive no tema escuro.
+
+O QR gerado aqui NÃO tem valor embutido: quem paga digita o valor (ou o valor
+exato aparece na montagem do pedido). Para QR com valor fixo, gere no app do
+banco e suba a imagem no campo opcional do painel — a imagem tem preferência
+sobre o QR automático.
+
+Se o Mateus puser uma chave aleatória em vez do CPF, troque só a chave e o tipo
+("aleatória") no painel: nada mais precisa mudar.
+
 APARÊNCIA: COR E FONTE (aba "Aparência" do painel)
 ====================================================================
 A aba "Aparência" (logo depois de Perfil) tem três escolhas. Todas
