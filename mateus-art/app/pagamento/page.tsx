@@ -11,7 +11,7 @@ export const metadata = { title: "Como pagar — Mateus" };
 export default async function PagamentoPagina({
   searchParams,
 }: {
-  searchParams: Promise<{ s?: string; p?: string; v?: string }>;
+  searchParams: Promise<{ s?: string; p?: string; v?: string; n?: string }>;
 }) {
   const { pagamento, pacotes, servicos } = await lerConteudo();
   const q = await searchParams;
@@ -40,6 +40,7 @@ export default async function PagamentoPagina({
           restante: conta.restante,
           itens: conta.linhas.length,
           modo: q.v === "inteiro" ? ("inteiro" as const) : ("entrada" as const),
+          cliente: (q.n ?? "").slice(0, 40),
         }
       : null;
 

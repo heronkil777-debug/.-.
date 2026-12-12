@@ -21,6 +21,7 @@ export function PagamentoTela({
     restante: number;
     itens: number;
     modo: "entrada" | "inteiro";
+    cliente: string;
   } | null;
 }) {
   const [copiado, setCopiado] = useState(false);
@@ -87,6 +88,11 @@ export function PagamentoTela({
                 <b>{dinheiro(pedido.modo === "inteiro" ? 0 : pedido.restante)}</b>
               </div>
             </div>
+            {pedido.cliente ? (
+              <p style={{ fontSize: "0.82rem", margin: "0.15rem 0 0" }}>
+                no nome de <b>{pedido.cliente}</b>
+              </p>
+            ) : null}
             <p className="fraco" style={{ fontSize: "0.78rem", marginTop: "0.3rem" }}>
               Pedido de {pedido.itens} {pedido.itens === 1 ? "item" : "itens"}, total{" "}
               {dinheiro(pedido.total)}.{" "}
@@ -132,6 +138,7 @@ export function PagamentoTela({
             tipoChave={pagamento.tipoChave}
             titular={pagamento.titular}
             valor={valorCobrado}
+            pagador={pedido?.cliente}
             comCodigo
           />
         )}

@@ -38,6 +38,7 @@ export function Montagem({
   const [guardado, setGuardado] = useState<"nao" | "sim" | "falhou">("nao");
   const [recado, setRecado] = useState("");
   const [categoria, setCategoria] = useState<string>(categorias[0]?.id ?? "");
+  const [cliente, setCliente] = useState("");
 
   const pacote = useMemo(() => pacotes.find((p) => p.id === pacoteId) ?? null, [pacotes, pacoteId]);
 
@@ -99,9 +100,10 @@ export function Montagem({
         adicionais: resumo.linhas.filter((l) => l.chave !== "pacote").map((l) => l.nome),
         inclusos: resumo.inclusos,
         total: resumo.total,
+        cliente,
       }),
     );
-  }, [pacote, resumo, mensagemEditada]);
+  }, [pacote, resumo, mensagemEditada, cliente]);
 
   async function copiar() {
     const area = document.getElementById("mensagem-pedido") as HTMLTextAreaElement | null;
@@ -409,9 +411,23 @@ export function Montagem({
              a mensagem do pedido fica como segundo caminho, para quem quer conversar antes. */}
           {chaveOk ? (
             <div className="pix-resumo">
+              {/* sem nome do cliente o Pix chega anônimo no extrato (só o banco
+                  mostra o nome do pagador). Pedir aqui é o único momento em que
+                  a pessoa ainda está com o pedido aberto. */}
+              <label className="pix-nome">
+                <span>seu nome (pra eu saber de quem é o Pix)</span>
+                <input
+                  type="text"
+                  value={cliente}
+                  onChange={(e) => setCliente(e.target.value)}
+                  placeholder="ex: Ana Souza"
+                  maxLength={40}
+                  autoComplete="name"
+                />
+              </label>
               <a
                 className="botao acento largo"
-                href={`/pagamento?s=${escolhidos.join(",")}${pacoteId ? `&p=${pacoteId}` : ""}&v=entrada`}
+                href={`/pagamento?s=${escolhidos.join(",")}${pacoteId ? `&p=${pacoteId}` : ""}&v=entrada${cliente.trim() ? `&n=${encodeURIComponent(cliente.trim())}` : ""}`}
                 aria-disabled={!temEscolha}
                 style={temEscolha ? undefined : { opacity: 0.55, pointerEvents: "none" }}
               >
@@ -419,14 +435,16 @@ export function Montagem({
               </a>
               <a
                 className="botao claro pequeno largo"
-                href={`/pagamento?s=${escolhidos.join(",")}${pacoteId ? `&p=${pacoteId}` : ""}&v=inteiro`}
+                href={`/pagamento?s=${escolhidos.join(",")}${pacoteId ? `&p=${pacoteId}` : ""}&v=inteiro${cliente.trim() ? `&n=${encodeURIComponent(cliente.trim())}` : ""}`}
                 aria-disabled={!temEscolha}
                 style={temEscolha ? undefined : { opacity: 0.55, pointerEvents: "none" }}
               >
                 ou pagar o total {dinheiro(resumo.total)}
               </a>
               <span className="fraco" style={{ fontSize: "0.72rem", textAlign: "center" }}>
-                o QR já sai com esse valor — {dinheiro(resumo.restante)} só na entrega
+                {cliente.trim()
+                  ? `o QR já sai com esse valor e com o nome ${cliente.trim().split(" ")[0]} — ${dinheiro(resumo.restante)} só na entrega`
+                  : `o QR já sai com esse valor — ${dinheiro(resumo.restante)} só na entrega`}
               </span>
 
               <details style={{ marginTop: "0.15rem" }}>

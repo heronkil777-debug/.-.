@@ -72,11 +72,31 @@ export type DadosPix = {
   cidade?: string;
   valor?: number | null; // em reais; vazio = quem paga digita
   descricao?: string;
+  pagador?: string; // nome do cliente; vai no campo 62-08 (quando o banco mostra)
   txid?: string; // identificador livre; "***" quando não há
 };
 
+/** Nome curto para o Pix: sem acento, no máximo 25 caracteres. */
+export function nomeDoPagador(nome: string): string {
+  return nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 25);
+}
+
 /** Monta o "copia e cola" do Pix. */
-export function pixCopiaECola({ chave, nome, cidade = "BRASIL", valor, descricao, txid }: DadosPix): string {
+export function pixCopiaECola({
+  chave,
+  nome,
+  cidade = "BRASIL",
+  valor,
+  descricao,
+  pagador,
+  txid,
+}: DadosPix): string {
   const conta =
     campo("00", "br.gov.bcb.pix") +
     campo("01", chave) +
@@ -91,7 +111,13 @@ export function pixCopiaECola({ chave, nome, cidade = "BRASIL", valor, descricao
     campo("58", "BR") +
     campo("59", limparNome(nome) || "RECEBEDOR") +
     campo("60", limparNome(cidade) || "BRASIL") +
-    campo("62", campo("05", (txid || "***").slice(0, 25)));
+    campo(
+      "62",
+      campo("05", (txid || "***").slice(0, 25)) +
+        // 08 = nome do pagador. Não é obrigatório e cada banco decide mostrar,
+        // mas quando mostra resolve "de quem é esse Pix" sem abrir conversa.
+        (pagador ? campo("08", nomeDoPagador(pagador)) : ""),
+    );
 
   texto += "6304";
   return texto + crc16(texto);

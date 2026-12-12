@@ -12,6 +12,7 @@ export function QrPix({
   tipoChave,
   titular,
   valor,
+  pagador,
   tamanho = 232,
   comCodigo = false,
 }: {
@@ -19,6 +20,7 @@ export function QrPix({
   tipoChave: string;
   titular: string;
   valor?: number | null;
+  pagador?: string;
   tamanho?: number;
   comCodigo?: boolean;
 }) {
@@ -38,6 +40,7 @@ export function QrPix({
       nome: titular || "RECEBEDOR",
       valor: valor && valor > 0 ? valor : null,
       descricao: "Comissao de arte",
+      pagador: pagador?.trim() || undefined,
     });
     setCodigo(texto);
 
@@ -62,7 +65,7 @@ export function QrPix({
     return () => {
       vivo = false;
     };
-  }, [chave, tipoChave, titular, valor, tamanho]);
+  }, [chave, tipoChave, titular, valor, pagador, tamanho]);
 
   if (!chaveValida(chave)) {
     return (

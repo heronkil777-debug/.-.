@@ -84,8 +84,9 @@ export function mensagemDoPedido(opcoes: {
   adicionais: string[];
   inclusos: string[];
   total: number;
+  cliente?: string;
 }): string {
-  const { pacote, adicionais, inclusos, total } = opcoes;
+  const { pacote, adicionais, inclusos, total, cliente } = opcoes;
   const lista = adicionais.length ? adicionais.join(", ") : "nenhum";
   const cobertos = inclusos.length
     ? `\nJá incluídos no pacote: ${inclusos.join(", ")}.`
@@ -94,6 +95,7 @@ export function mensagemDoPedido(opcoes: {
   return [
     "Olá! Gostaria de solicitar uma comissão de arte.",
     "",
+    ...(cliente?.trim() ? [`Meu nome: ${cliente.trim()}.`, ""] : []),
     `Pacote escolhido: ${pacote ?? "nenhum"}.`,
     "",
     `Adicionais: ${lista}.${cobertos}`,
