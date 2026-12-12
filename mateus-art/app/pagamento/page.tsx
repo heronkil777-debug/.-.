@@ -51,9 +51,9 @@ export default async function PagamentoPagina({
             <div className="minusculo">como pagar</div>
             <h1>Pix e condições</h1>
             <p className="fraco">
-              Metade para começar, metade na entrega. Combine o prazo comigo antes de pagar
-              qualquer coisa. O pagamento é feito no seu banco, pelo Pix — aqui só ficam a chave
-              e o combinado.
+              Metade para começar, metade na entrega — você escolhe pagar a entrada ou o total.
+              O pagamento sai do seu banco, pelo Pix: o site só monta o código e o valor. Prazo e
+              referências a gente combina na conversa.
             </p>
           </div>
         </Surgir>
