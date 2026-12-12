@@ -1,31 +1,65 @@
 import Link from "next/link";
 import { lerConteudo } from "@/lib/dados";
-import { dinheiro } from "@/lib/pedido";
+import { calcularPedido, dinheiro } from "@/lib/pedido";
 import { PagamentoTela } from "@/lib/vista/PagamentoTela";
 import { Surgir } from "@/lib/vista/Surgir";
 
 export const dynamic = "force-dynamic";
 
-export default async function PagamentoPagina() {
-  const { pagamento, pacotes } = await lerConteudo();
+export const metadata = { title: "Como pagar — Mateus" };
+
+export default async function PagamentoPagina({
+  searchParams,
+}: {
+  searchParams: Promise<{ s?: string; p?: string; v?: string }>;
+}) {
+  const { pagamento, pacotes, servicos } = await lerConteudo();
+  const q = await searchParams;
   const exemplo = pacotes.find((p) => p.destaque)?.preco ?? pacotes[0]?.preco ?? 120;
+
+  /* a montagem manda a escolha pela URL: assim o QR já nasce com o valor
+     certo, em vez de o cliente digitar o número na hora de pagar */
+  const pacote = pacotes.find((p) => p.id === q.p) ?? null;
+  const escolhidos = (q.s ?? "")
+    .split(",")
+    .filter(Boolean)
+    .map((id) => servicos.find((s) => s.id === id))
+    .filter((s): s is (typeof servicos)[number] => Boolean(s))
+    .map((s) => ({ nome: s.nome, preco: s.preco }));
+
+  const conta = calcularPedido(
+    pacote ? { nome: pacote.nome, preco: pacote.preco, inclui: pacote.inclui } : null,
+    escolhidos,
+  );
+
+  const pedido =
+    conta.total > 0
+      ? {
+          total: conta.total,
+          entrada: conta.entrada,
+          restante: conta.restante,
+          itens: conta.linhas.length,
+          modo: q.v === "inteiro" ? ("inteiro" as const) : ("entrada" as const),
+        }
+      : null;
 
   return (
     <section className="secao">
       <div className="faixa">
         <Surgir>
           <div className="cabeca-pagina">
-            <div className="minusculo">pagamento</div>
+            <div className="minusculo">como pagar</div>
             <h1>Pix e condições</h1>
             <p className="fraco">
               Metade para começar, metade na entrega. Combine o prazo comigo antes de pagar
-              qualquer coisa.
+              qualquer coisa. O pagamento é feito no seu banco, pelo Pix — aqui só ficam a chave
+              e o combinado.
             </p>
           </div>
         </Surgir>
 
         <Surgir atraso={70}>
-          <PagamentoTela pagamento={pagamento} exemplo={exemplo} />
+          <PagamentoTela pagamento={pagamento} exemplo={exemplo} pedido={pedido} />
         </Surgir>
 
         <Surgir atraso={140} className="secao-fina">
@@ -48,7 +82,9 @@ export default async function PagamentoPagina() {
             montar meu pedido
           </Link>
           <span className="fraco" style={{ fontSize: "0.85rem" }}>
-            o valor exato sai na montagem ({dinheiro(exemplo)} é só o exemplo do pacote em destaque)
+            {pedido
+              ? `este é o valor do seu pedido: ${dinheiro(pedido.total)}`
+              : `o valor exato sai na montagem (${dinheiro(exemplo)} é só o exemplo do pacote em destaque)`}
           </span>
         </Surgir>
       </div>

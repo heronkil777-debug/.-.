@@ -62,6 +62,9 @@ export function Montagem({
   );
 
   /* o que o pacote cobre não pode ser somado por fora */
+  const chaveOk =
+    Boolean(pagamento.chave) && pagamento.chave !== "troque-esta-chave-no-painel";
+
   const cobertos = useMemo(
     () => new Set((pacote?.inclui ?? []).map((n) => n.trim().toLowerCase())),
     [pacote],
@@ -402,23 +405,60 @@ export function Montagem({
             </div>
           </div>
 
-          <button className="botao acento largo" disabled={!temEscolha} onClick={guardar}>
-            {guardado === "nao" ? "gerar pedido e mensagem" : "pedido gerado"}
-          </button>
-
-          {/* o caminho do dinheiro, dito uma vez e na ordem certa */}
-          {pagamento.chave && pagamento.chave !== "troque-esta-chave-no-painel" ? (
+          {/* loja: o cliente escolhe o quanto paga e vai direto ao Pix com o valor pronto.
+             a mensagem do pedido fica como segundo caminho, para quem quer conversar antes. */}
+          {chaveOk ? (
             <div className="pix-resumo">
-              <p style={{ fontSize: "0.8rem", margin: 0 }}>
-                <b>Como paga:</b> eu confirmo o prazo na conversa, você manda os{" "}
-                {dinheiro(resumo.entrada)} de entrada e eu começo. Os outros{" "}
-                {dinheiro(resumo.restante)} ficam para a entrega.
-              </p>
-              <Link className="botao claro pequeno largo" href="/pagamento">
-                ver a chave Pix
-              </Link>
+              <a
+                className="botao acento largo"
+                href={`/pagamento?s=${escolhidos.join(",")}${pacoteId ? `&p=${pacoteId}` : ""}&v=entrada`}
+                aria-disabled={!temEscolha}
+                style={temEscolha ? undefined : { opacity: 0.55, pointerEvents: "none" }}
+              >
+                pagar {dinheiro(resumo.entrada)} de entrada
+              </a>
+              <a
+                className="botao claro pequeno largo"
+                href={`/pagamento?s=${escolhidos.join(",")}${pacoteId ? `&p=${pacoteId}` : ""}&v=inteiro`}
+                aria-disabled={!temEscolha}
+                style={temEscolha ? undefined : { opacity: 0.55, pointerEvents: "none" }}
+              >
+                ou pagar o total {dinheiro(resumo.total)}
+              </a>
+              <span className="fraco" style={{ fontSize: "0.72rem", textAlign: "center" }}>
+                o QR já sai com esse valor — {dinheiro(resumo.restante)} só na entrega
+              </span>
+
+              <details style={{ marginTop: "0.15rem" }}>
+                <summary style={{ fontSize: "0.78rem", color: "var(--tinta-suave)", cursor: "pointer" }}>
+                  prefiro falar antes de pagar
+                </summary>
+                <div style={{ display: "grid", gap: "0.45rem", marginTop: "0.5rem" }}>
+                  <button
+                    className="botao fantasma pequeno largo"
+                    disabled={!temEscolha}
+                    onClick={guardar}
+                  >
+                    {guardado === "nao" ? "gerar mensagem do pedido" : "mensagem gerada"}
+                  </button>
+                  <span style={{ fontSize: "0.75rem" }}>
+                    manda no <b>Discord</b> e a gente acerta prazo e referências — o pagamento fica
+                    para depois da conversa.
+                  </span>
+                </div>
+              </details>
             </div>
-          ) : null}
+          ) : (
+            <div className="pix-resumo">
+              <button className="botao acento largo" disabled={!temEscolha} onClick={guardar}>
+                {guardado === "nao" ? "gerar pedido e mensagem" : "pedido gerado"}
+              </button>
+              <p style={{ fontSize: "0.8rem", margin: 0 }}>
+                <b>Como paga:</b> {dinheiro(resumo.entrada)} agora e {dinheiro(resumo.restante)} na
+                entrega — o Mateus manda a chave do Pix na conversa.
+              </p>
+            </div>
+          )}
         </div>
       </aside>
     </div>

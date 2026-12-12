@@ -12,7 +12,7 @@ const PAGINAS = [
   { href: "/pacotes", nome: "Pacotes" },
   { href: "/montar", nome: "Montar pedido" },
   { href: "/portfolio", nome: "Portfólio" },
-  { href: "/pagamento", nome: "Pagamento" },
+  { href: "/pagamento", nome: "Como pagar" },
   { href: "/contato", nome: "Contato" },
 ];
 
