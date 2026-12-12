@@ -1,6 +1,7 @@
 import { estaLogado } from "@/lib/sessao";
 import { alterar, apagar, configurado, inserir, substituir } from "@/lib/servidor/supa";
 import { dinheiro, precoDigitado } from "@/lib/pedido";
+import { fonteValida, paletaValida } from "@/lib/conteudo";
 
 /* Salvar o conteúdo do site pelo painel.
    O painel manda o estado inteiro de uma seção; a rota traduz e grava.
@@ -47,6 +48,8 @@ export async function POST(req: Request) {
         foto: texto(p.foto),
         logo: texto(p.logo),
         tema: p.tema === "escuro" ? "escuro" : "claro",
+        fonte: fonteValida(p.fonte),
+        paleta: paletaValida(p.paleta),
       };
       const existe = await alterar("site_perfil", "id=eq.1", linha);
       if (!existe || (Array.isArray(existe) && existe.length === 0)) {

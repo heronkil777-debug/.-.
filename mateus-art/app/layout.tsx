@@ -27,7 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { perfil } = await lerConteudo();
   return (
-    <html lang="pt-BR" data-tema={perfil.tema === "escuro" ? "escuro" : "claro"}>
+    <html
+      lang="pt-BR"
+      data-tema={perfil.tema === "escuro" ? "escuro" : "claro"}
+      data-fonte={perfil.fonte}
+      data-paleta={perfil.paleta}
+    >
       <body>
         <Topo perfil={perfil} />
         <main>{children}</main>

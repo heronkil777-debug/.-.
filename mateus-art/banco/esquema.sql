@@ -20,6 +20,8 @@ create table if not exists site_perfil (
   foto         text not null default '',   -- "artes/x.jpg" (balde) ou link
   logo         text not null default '',
   tema         text not null default 'claro',  -- 'claro' ou 'escuro'
+  fonte        text not null default 'classica',   -- classica|elegante|moderna|impacto|geometrica
+  paleta       text not null default 'ferrugem',   -- ferrugem|vinho|floresta|oceano|grafite
   constraint site_perfil_uma_linha check (id = 1)
 );
 

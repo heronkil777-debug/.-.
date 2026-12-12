@@ -54,7 +54,28 @@ export type Perfil = {
   logo: string;
   /** cor principal do site: "claro" ou "escuro". Escolhido no painel. */
   tema: "claro" | "escuro";
+  /** conjunto de fontes do site. Escolhido no painel. */
+  fonte: Fonte;
+  /** cor de destaque (preço, botão, seleção). Escolhida no painel. */
+  paleta: Paleta;
 };
+
+/** Os conjuntos de fontes. "classica" é o que o site já usava. */
+export type Fonte = "classica" | "elegante" | "moderna" | "impacto" | "geometrica";
+export const FONTES: Fonte[] = ["classica", "elegante", "moderna", "impacto", "geometrica"];
+
+/** As cores de destaque. "ferrugem" é a que o site já usava. */
+export type Paleta = "ferrugem" | "vinho" | "floresta" | "oceano" | "grafite";
+export const PALETAS: Paleta[] = ["ferrugem", "vinho", "floresta", "oceano", "grafite"];
+
+/** Normaliza o que vem do banco/painel sem confiar no valor. */
+export function fonteValida(v: unknown): Fonte {
+  return FONTES.includes(v as Fonte) ? (v as Fonte) : "classica";
+}
+
+export function paletaValida(v: unknown): Paleta {
+  return PALETAS.includes(v as Paleta) ? (v as Paleta) : "ferrugem";
+}
 
 export type Pagamento = {
   titular: string;
@@ -87,6 +108,8 @@ export const PERFIL_INICIAL: Perfil = {
   foto: "",
   logo: "",
   tema: "claro",
+  fonte: "classica",
+  paleta: "ferrugem",
 };
 
 export const CATEGORIAS_INICIAIS: Categoria[] = [

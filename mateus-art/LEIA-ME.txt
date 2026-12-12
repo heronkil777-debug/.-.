@@ -197,18 +197,38 @@ IMAGENS DE EXEMPLO
   propósito: colocar arte de exemplo como se fosse dele seria mentira.
 
 ====================================================================
-COR DO SITE (claro / escuro)
+APARÊNCIA: COR E FONTE (aba "Aparência" do painel)
 ====================================================================
-O painel tem a aba "Aparência" (logo depois de Perfil). Lá o Mateus
-escolhe Claro ou Escuro e clica em "salvar e publicar".
+A aba "Aparência" (logo depois de Perfil) tem três escolhas. Todas
+valem na hora para o site inteiro e para todo visitante, porque ficam
+gravadas no banco (tabela site_perfil).
 
-  Claro  -> como o site está hoje (papel)
-  Escuro -> fundo escuro com texto claro; o laranja dos botões fica
-            um tom mais claro para continuar legível
+1) COR DE FUNDO
+   Claro  -> papel, como o site sempre foi (padrão)
+   Escuro -> fundo escuro com texto claro
 
-A escolha fica no banco (coluna site_perfil.tema), então vale para todo
-visitante em todas as páginas. As cores do tema escuro estão em
-app/tema.css — é o único arquivo que precisa mexer pra ajustar tom.
+2) FONTE (o conjunto de letras do site)
+   Clássica   -> como está hoje: nome cursivo, título serifado, texto limpo
+   Elegante   -> tudo serifado, leve (Cormorant + Lora + Great Vibes)
+   Moderna    -> título geométrico, texto reto (Space Grotesk + Inter)
+   Impacto    -> título grosso de cartaz, texto largo (Abril Fatface + Work Sans)
+   Geométrica -> título redondo e firme (Montserrat + Inter)
 
-Banco que já existia: rode uma vez
-  alter table site_perfil add column if not exists tema text not null default 'claro';
+   Em todos os conjuntos o preço, o botão e o campo continuam em fonte de
+   leitura. Letra cursiva só no nome artístico — é a regra que o Mateus pediu.
+
+3) COR DE DESTAQUE
+   Ferrugem (padrão) / Vinho / Floresta / Oceano / Grafite
+   Muda só o preço, o botão principal, o selo e o que está selecionado.
+
+ONDE MEXER NO CÓDIGO
+  app/tema.css       -> as cores do claro e do escuro
+  app/aparencia.css  -> os conjuntos de fonte e as paletas
+  As fontes ficam em public/fontes (Google Fonts, licença SIL OFL —
+  os arquivos OFL-*.txt estão junto). Nada é buscado no Google em tempo
+  de execução: o site serve a fonte do próprio projeto.
+
+BANCO QUE JÁ EXISTIA: rode uma vez (só o que ainda não existe)
+  alter table site_perfil add column if not exists tema   text not null default 'claro';
+  alter table site_perfil add column if not exists fonte  text not null default 'classica';
+  alter table site_perfil add column if not exists paleta text not null default 'ferrugem';

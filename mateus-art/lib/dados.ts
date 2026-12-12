@@ -16,6 +16,8 @@ import {
   type Pedido,
   type Perfil,
   type Servico,
+  fonteValida,
+  paletaValida,
 } from "./conteudo";
 
 export type Conteudo = {
@@ -105,6 +107,8 @@ export async function lerConteudo(): Promise<Conteudo> {
         foto: urlDaImagem(String(p.foto ?? "")),
         logo: urlDaImagem(String(p.logo ?? "")),
         tema: p.tema === "escuro" ? "escuro" : "claro",
+        fonte: fonteValida(p.fonte),
+        paleta: paletaValida(p.paleta),
       },
       categorias: categorias.map((c, i) => ({
         id: String(c.id ?? `cat-${i}`),

@@ -1,0 +1,309 @@
+/* ============================================================
+   APARÊNCIA — fontes e cor de destaque escolhidas no painel.
+   O tema (claro/escuro) fica em tema.css; aqui é o segundo nível:
+   a "personalidade" do site, sem mexer no desenho.
+
+   Tudo desemboca nas mesmas variáveis (--sans, --titulo, --script,
+   --acento). O resto do CSS não sabe que existe escolha.
+   ============================================================ */
+
+/* ---------- fontes novas (Google Fonts, SIL OFL, servidas do projeto) ---------- */
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fontes/CormorantGaramond.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lora";
+  src: url("/fontes/Lora.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Great Vibes";
+  src: url("/fontes/GreatVibes.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fontes/SpaceGrotesk.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Work Sans";
+  src: url("/fontes/WorkSans.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Abril Fatface";
+  src: url("/fontes/AbrilFatface.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fontes/Montserrat.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- conjunto de fontes ----------
+   Regra de ouro do cliente: cursiva só no nome/título decorativo.
+   Preço, botão, campo e tabela continuam sempre em fonte de leitura. */
+
+/* clássica = o que está no ar hoje; não precisa de regra nenhuma */
+
+html[data-fonte="elegante"] {
+  --sans: "Lora", ui-serif, Georgia, "Times New Roman", serif;
+  --titulo: "Cormorant Garamond", "Playfair Display", ui-serif, Georgia, serif;
+  --script: "Great Vibes", "Dancing Script", cursive;
+}
+
+html[data-fonte="moderna"] {
+  --sans: "Inter", ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  --titulo: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --script: "Dancing Script", cursive;
+}
+
+html[data-fonte="impacto"] {
+  --sans: "Work Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --titulo: "Abril Fatface", "Playfair Display", ui-serif, Georgia, serif;
+  --script: "Great Vibes", "Dancing Script", cursive;
+}
+
+html[data-fonte="geometrica"] {
+  --sans: "Inter", ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  --titulo: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --script: "Dancing Script", cursive;
+}
+
+/* títulos sem serifa ficam melhores um pouco mais fechados e sem
+   simular negrito (a fonte só tem um peso; o navegador engrossaria feio) */
+html[data-fonte="impacto"] h1,
+html[data-fonte="impacto"] h2,
+html[data-fonte="impacto"] h3,
+html[data-fonte="impacto"] h4 { font-weight: 400; letter-spacing: 0; }
+
+html[data-fonte="moderna"] h1,
+html[data-fonte="moderna"] h2,
+html[data-fonte="moderna"] h3,
+html[data-fonte="moderna"] h4,
+html[data-fonte="geometrica"] h1,
+html[data-fonte="geometrica"] h2,
+html[data-fonte="geometrica"] h3,
+html[data-fonte="geometrica"] h4 { font-weight: 700; letter-spacing: -0.01em; }
+
+/* nos conjuntos com fonte de leitura serifada, o texto pequeno ganha
+   um pouco de tamanho para não ficar apertado */
+html[data-fonte="elegante"] body { font-size: 16.5px; }
+
+/* ---------- cor de destaque (paletas) ----------
+   Só o acento muda: preço, botão principal, seleção, selo, marcador.
+   O papel e a tinta continuam os do tema claro/escuro. */
+
+:root {
+  /* cor do texto em cima do acento (botão, selo, caixa marcada) */
+  --marca-tinta: #fff;
+}
+
+/* o acento do tema escuro é claro; texto branco em cima dele sumiria */
+html[data-tema="escuro"] { --marca-tinta: #1a1712; }
+
+html[data-paleta="vinho"] { --acento: #a01f3a; --acento-fraco: #fbe7ec; }
+html[data-tema="escuro"][data-paleta="vinho"] { --acento: #ec8ba0; --acento-fraco: #3a1d26; }
+
+html[data-paleta="floresta"] { --acento: #1f6b45; --acento-fraco: #e3f2e9; }
+html[data-tema="escuro"][data-paleta="floresta"] { --acento: #6ec79b; --acento-fraco: #1c3128; }
+
+html[data-paleta="oceano"] { --acento: #1e4fa3; --acento-fraco: #e5ecfb; }
+html[data-tema="escuro"][data-paleta="oceano"] { --acento: #86b3f7; --acento-fraco: #1d2740; }
+
+html[data-paleta="grafite"] { --acento: #3b3742; --acento-fraco: #efecef; }
+html[data-tema="escuro"][data-paleta="grafite"] { --acento: #cfc8d2; --acento-fraco: #2c2830; }
+
+/* onde o acento virava texto branco fixo, obedece à paleta.
+   o "html" na frente é de propósito: estas regras são importadas antes do
+   resto do CSS, então precisam de um degrau a mais de especificidade. */
+html .botao.acento { --texto: var(--marca-tinta); }
+html .servico-selo { color: var(--marca-tinta); }
+html .caixa { color: var(--marca-tinta); }
+html ::selection { color: var(--marca-tinta); }
+
+/* no escuro, o "hover" do botão fantasma precisa clarear, não escurecer */
+html[data-tema="escuro"] .botao.fantasma:hover { background: rgba(236, 231, 223, 0.08); }
+
+/* contagem dentro da aba ativa: no escuro a aba fica clara, o círculo branco
+   e o número branco desapareciam */
+html[data-tema="escuro"] .aba.ativa .aba-conta {
+  background: rgba(0, 0, 0, 0.12);
+  color: inherit;
+}
+
+/* ============================================================
+   PAINEL — cartões de escolha
+   ============================================================ */
+
+.escolha-titulo {
+  font-size: 1.02rem;
+  margin-bottom: 0.25rem;
+}
+
+.escolha-dica {
+  font-size: 0.86rem;
+  color: var(--tinta-suave);
+  margin-bottom: 0.85rem;
+  max-width: 62ch;
+}
+
+.gostos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 0.4rem;
+}
+
+.gosto {
+  appearance: none;
+  cursor: pointer;
+  text-align: left;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.62rem 0.55rem;
+  border-radius: 12px;
+  border: 1px solid var(--linha);
+  background: var(--papel-3);
+  color: var(--tinta);
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.gosto:hover { transform: translateY(-1px); box-shadow: var(--sombra); }
+
+.gosto.ativa {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px var(--acento-fraco);
+}
+
+.gosto b { font-size: 0.9rem; }
+.gosto small { font-size: 0.74rem; color: var(--tinta-suave); line-height: 1.35; }
+
+.gosto-marca {
+  justify-self: start;
+  margin-top: 0.2rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acento);
+  font-weight: 700;
+}
+
+/* amostra de fonte: o nome em cima (fonte de título) e uma linha de texto */
+.amostra {
+  display: block;
+  border-radius: 8px;
+  border: 1px solid var(--linha);
+  background: var(--papel-2);
+  padding: 0.45rem 0.5rem 0.5rem;
+  margin-bottom: 0.4rem;
+  overflow: hidden;
+}
+
+.amostra-nome {
+  display: block;
+  font-size: 1.3rem;
+  line-height: 1.1;
+  font-weight: 600;
+  padding-bottom: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.amostra-texto {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--tinta-suave);
+  margin-top: 0.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.f-classica .amostra-nome { font-family: "Playfair Display", serif; }
+.f-classica .amostra-texto { font-family: "Inter", sans-serif; }
+
+.f-elegante .amostra-nome { font-family: "Cormorant Garamond", serif; font-weight: 600; }
+.f-elegante .amostra-texto { font-family: "Lora", serif; }
+
+.f-moderna .amostra-nome { font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+.f-moderna .amostra-texto { font-family: "Inter", sans-serif; }
+
+.f-impacto .amostra-nome { font-family: "Abril Fatface", serif; font-weight: 400; }
+.f-impacto .amostra-texto { font-family: "Work Sans", sans-serif; }
+
+.f-geometrica .amostra-nome { font-family: "Montserrat", sans-serif; font-weight: 800; }
+.f-geometrica .amostra-texto { font-family: "Inter", sans-serif; }
+
+/* amostra de paleta: bolinha com o acento e uma barrinha de texto */
+.paleta-amostra {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 8px;
+  border: 1px solid var(--linha);
+  background: var(--papel-2);
+  padding: 0.45rem 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.paleta-amostra i {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.paleta-amostra span {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  flex: 1;
+  background: var(--tinta);
+  opacity: 0.5;
+}
+
+.p-ferrugem i { background: #c2410c; }
+.p-vinho i { background: #a01f3a; }
+.p-floresta i { background: #1f6b45; }
+.p-oceano i { background: #1e4fa3; }
+.p-grafite i { background: #3b3742; }
+
+html[data-tema="escuro"] .p-ferrugem i { background: #f08a4b; }
+html[data-tema="escuro"] .p-vinho i { background: #ec8ba0; }
+html[data-tema="escuro"] .p-floresta i { background: #6ec79b; }
+html[data-tema="escuro"] .p-oceano i { background: #86b3f7; }
+html[data-tema="escuro"] .p-grafite i { background: #cfc8d2; }
+
+.separador-aparencia {
+  border: 0;
+  border-top: 1px solid var(--linha);
+  margin: 1.5rem 0 1.3rem;
+}

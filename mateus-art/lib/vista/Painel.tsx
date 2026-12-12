@@ -172,10 +172,10 @@ export function Painel({
       {/* ---------------- aparência ---------------- */}
       {aba === "aparencia" ? (
         <div className="cartao painel-bloco">
-          <h2 style={{ fontSize: "1.25rem", marginBottom: "0.3rem" }}>Cor do site</h2>
-          <p className="fraco" style={{ fontSize: "0.88rem", marginBottom: "0.9rem" }}>
-            Escolha a cor principal do site inteiro. O texto se ajusta sozinho para continuar
-            legível. Vale para todas as páginas e para todo visitante assim que salvar.
+          <h2 className="escolha-titulo">Cor de fundo</h2>
+          <p className="escolha-dica">
+            Papel claro ou fundo escuro, no site inteiro. O texto se ajusta sozinho para
+            continuar legível.
           </p>
 
           <div className="temas" role="radiogroup" aria-label="Cor do site">
@@ -201,6 +201,80 @@ export function Painel({
                 <b>{nome}</b>
                 <small>{desc}</small>
                 {perfil.tema === valor ? <span className="tema-marca">escolhido</span> : null}
+              </button>
+            ))}
+          </div>
+
+          <hr className="separador-aparencia" />
+
+          <h2 className="escolha-titulo">Fonte</h2>
+          <p className="escolha-dica">
+            O conjunto de letras do site: título, nome e texto. Só o nome artístico usa letra
+            cursiva — preço, botão e campo continuam em letra de leitura.
+          </p>
+
+          <div className="gostos" role="radiogroup" aria-label="Fonte do site">
+            {(
+              [
+                ["classica", "Clássica", "Como está hoje: nome cursivo, título serifado, texto limpo."],
+                ["elegante", "Elegante", "Tudo serifado, leve e fino. Ar de galeria."],
+                ["moderna", "Moderna", "Título geométrico e texto reto. Visual de estúdio."],
+                ["impacto", "Impacto", "Título grosso de cartaz, texto largo. Chama atenção."],
+                ["geometrica", "Geométrica", "Título redondo e firme, texto reto. Bem legível."],
+              ] as const
+            ).map(([valor, nome, desc]) => (
+              <button
+                key={valor}
+                type="button"
+                role="radio"
+                aria-checked={perfil.fonte === valor}
+                className={`gosto f-${valor} ${perfil.fonte === valor ? "ativa" : ""}`}
+                onClick={() => setPerfil({ ...perfil, fonte: valor })}
+              >
+                <span className="amostra" aria-hidden="true">
+                  <span className="amostra-nome">{perfil.nome || "Mateus"}</span>
+                  <span className="amostra-texto">Comissões abertas · a partir de R$ 30</span>
+                </span>
+                <b>{nome}</b>
+                <small>{desc}</small>
+                {perfil.fonte === valor ? <span className="gosto-marca">escolhida</span> : null}
+              </button>
+            ))}
+          </div>
+
+          <hr className="separador-aparencia" />
+
+          <h2 className="escolha-titulo">Cor de destaque</h2>
+          <p className="escolha-dica">
+            A cor do preço, do botão principal e do que está selecionado. O resto do site não
+            muda.
+          </p>
+
+          <div className="gostos" role="radiogroup" aria-label="Cor de destaque">
+            {(
+              [
+                ["ferrugem", "Ferrugem", "O laranja queimado de hoje"],
+                ["vinho", "Vinho", "Vermelho escuro, quente"],
+                ["floresta", "Floresta", "Verde profundo"],
+                ["oceano", "Oceano", "Azul firme"],
+                ["grafite", "Grafite", "Cinza escuro, discreto"],
+              ] as const
+            ).map(([valor, nome, desc]) => (
+              <button
+                key={valor}
+                type="button"
+                role="radio"
+                aria-checked={perfil.paleta === valor}
+                className={`gosto p-${valor} ${perfil.paleta === valor ? "ativa" : ""}`}
+                onClick={() => setPerfil({ ...perfil, paleta: valor })}
+              >
+                <span className="paleta-amostra" aria-hidden="true">
+                  <i />
+                  <span />
+                </span>
+                <b>{nome}</b>
+                <small>{desc}</small>
+                {perfil.paleta === valor ? <span className="gosto-marca">escolhida</span> : null}
               </button>
             ))}
           </div>
